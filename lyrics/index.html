@@ -153,6 +153,9 @@
 'use strict';
 
 /* ---------- Configuration ---------- */
+// Jio's Spotify developer app. A Client ID is public by design (PKCE has no secret); in Development
+// Mode only accounts listed under User Management in the Spotify dashboard can sign in with it.
+const DEFAULT_CLIENT_ID = 'd30acb6acac8486c9efc2a7b7eae6253';
 const SCOPES = 'user-read-currently-playing user-read-playback-state';
 const POLL_PLAYING_MS = 3000;     // how often to re-check Spotify while music plays
 const POLL_PAUSED_MS = 5000;      // while paused
@@ -179,6 +182,9 @@ const store = {
 };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
+function clientId() { return store.get(KEY.clientId) || DEFAULT_CLIENT_ID; }
+let editingClientId = false;
+
 function redirectUri() {
   // Normalise so /lyrics/ and /lyrics/index.html register as the same URI.
   return location.origin + location.pathname.replace(/index\.html$/, '');
@@ -195,15 +201,15 @@ function base64Url(buffer) {
     .replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 }
 async function startSignIn() {
-  const clientId = store.get(KEY.clientId);
-  if (!clientId) return;
+  const id = clientId();
+  if (!id) return;
   const verifier = randomString(64);
   const state = randomString(16);
   store.set(KEY.verifier, verifier);
   store.set(KEY.state, state);
   const challenge = base64Url(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier)));
   const params = new URLSearchParams({
-    client_id: clientId, response_type: 'code', redirect_uri: redirectUri(),
+    client_id: id, response_type: 'code', redirect_uri: redirectUri(),
     scope: SCOPES, code_challenge_method: 'S256', code_challenge: challenge, state,
   });
   location.assign('https://accounts.spotify.com/authorize?' + params);
@@ -241,7 +247,7 @@ async function handleCallback() {
   if (q.get('state') !== store.get(KEY.state)) throw new Error('Sign-in check failed (state mismatch). Please try again.');
   const data = await tokenRequest({
     grant_type: 'authorization_code', code: q.get('code'), redirect_uri: redirectUri(),
-    client_id: store.get(KEY.clientId), code_verifier: store.get(KEY.verifier),
+    client_id: clientId(), code_verifier: store.get(KEY.verifier),
   });
   store.del(KEY.verifier); store.del(KEY.state);
   saveTokens(data);
@@ -255,7 +261,7 @@ async function accessToken(forceRefresh = false) {
   if (!forceRefresh && Date.now() < tokens.expiresAt - 60000) return tokens.access;
   if (!refreshing) {
     refreshing = tokenRequest({
-      grant_type: 'refresh_token', refresh_token: tokens.refresh, client_id: store.get(KEY.clientId),
+      grant_type: 'refresh_token', refresh_token: tokens.refresh, client_id: clientId(),
     }).then((data) => saveTokens(data, tokens.refresh).access)
       .catch((err) => {
         if (err.code === 'invalid_grant' || err.code === 'invalid_client') {
@@ -598,13 +604,13 @@ function showSetup(errorText = '') {
   clearTimeout(pollTimer);
   stage.replaceChildren(); setMessage('');
   $('hud').hidden = true; $('hudInfo').hidden = true;
-  const hasId = !!store.get(KEY.clientId);
+  const hasId = !!clientId() && !editingClientId;
   $('clientBlock').hidden = hasId;
   $('btnChangeId').hidden = !hasId;
   $('setupIntro').textContent = hasId
     ? 'Connect your Spotify account to show lyrics for whatever you are playing.'
     : "One-off set-up. Paste the Client ID from your Spotify developer app, and add the redirect URI below to that app's settings.";
-  $('clientId').value = store.get(KEY.clientId) || '';
+  $('clientId').value = editingClientId ? '' : clientId();
   $('redirectUri').textContent = redirectUri();
   $('setupError').textContent = errorText;
   $('setup').hidden = false;
@@ -614,14 +620,16 @@ $('btnCopy').addEventListener('click', async () => {
   catch { $('btnCopy').textContent = 'Select and copy'; }
 });
 $('btnChangeId').addEventListener('click', () => {
-  store.del(KEY.clientId); store.del(KEY.tokens); store.del(KEY.cache);
+  store.del(KEY.tokens); store.del(KEY.cache);
+  editingClientId = true;
   showSetup();
 });
 $('btnConnect').addEventListener('click', () => {
-  if (!store.get(KEY.clientId)) {
+  if (editingClientId || !clientId()) {
     const id = $('clientId').value.trim();
     if (!/^[0-9a-f]{32}$/i.test(id)) { $('setupError').textContent = 'That does not look like a Client ID (it should be 32 letters and numbers).'; return; }
     store.set(KEY.clientId, id);
+    editingClientId = false;
   }
   startSignIn().catch((err) => { $('setupError').textContent = 'Could not start sign-in: ' + err.message; });
 });
@@ -639,7 +647,7 @@ async function main() {
     showSetup(err.message);
     return;
   }
-  if (!store.get(KEY.clientId) || !store.json(KEY.tokens)) { showSetup(); return; }
+  if (!clientId() || !store.json(KEY.tokens)) { showSetup(); return; }
   $('setup').hidden = true;
   setMessage('Connecting…');
   keepAwake();
