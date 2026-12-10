@@ -59,6 +59,9 @@
     --cur-mul: 1;                          /* size multipliers on top of Size */
     --ctx-mul: 1;
     --fs-fg: var(--fg);                    /* full-screen button icon */
+    --unsung: rgba(255, 255, 255, 0.36);   /* Karaoke: words not yet sung */
+    --bubble: #2A2E35;                     /* Chat bubbles */
+    --bubble-cur: #EDB183;
   }
   [data-style="amber"]   { --cur: #EDB183; }
   [data-style="paper"]   { --bg: #FBFBFA; --fg: #0D0B0A; --ctx: rgba(13, 11, 10, 0.40); --ctx-far: rgba(13, 11, 10, 0.20); }
@@ -118,6 +121,45 @@
     --ctx: rgba(251, 251, 250, 0.62); --ctx-far: rgba(251, 251, 250, 0.32);
     --ctx-fill: transparent; --ctx-far-fill: transparent; --ctx-stroke: max(1.5px, 0.025em);
   }
+  [data-style="spotlight"] {
+    --bg: #0E1116; --fg: #FFFFFF; --cur: #FFFFFF;
+    --ctx: rgba(255, 255, 255, 0.5); --ctx-far: rgba(255, 255, 255, 0.26);
+  }
+  [data-style="credits"] {
+    --bg: #000; --fg: #FFF; --cur: #FFF;
+    --ctx: rgba(255, 255, 255, 0.4); --ctx-far: rgba(255, 255, 255, 0.22);
+  }
+  [data-style="typewriter"] {
+    --bg: #F4EEDC; --fg: #2A2A2A;
+    --surface: radial-gradient(120% 95% at 50% 42%, transparent 62%, rgba(120, 95, 50, 0.14) 100%);
+    --cur: #262626; --ctx: rgba(38, 38, 38, 0.8); --ctx-far: rgba(38, 38, 38, 0.6);
+  }
+  [data-style="poster"] {
+    --bg: #EDB183; --fg: #0D0B0A; --cur: #0D0B0A;
+    --ctx: rgba(13, 11, 10, 0.66); --ctx-far: rgba(13, 11, 10, 0.4);
+    --case: uppercase; --ctx-mul: 0.72;
+  }
+  [data-style="duo"] { --bg: #0D0B0A; --cur: #FBFBFA; --fs-fg: #0D0B0A; }
+  @media (orientation: portrait) { [data-style="duo"] { --fs-fg: #FBFBFA; } }
+  [data-style="flash"] { --cur: #FFFFFF; --ctx: rgba(251, 251, 250, 0.45); }
+  [data-style="karaoke"] {
+    --bg: #120C16;
+    --surface: radial-gradient(80% 70% at 50% 45%, rgba(74, 32, 84, 0.5), transparent 75%);
+    --cur: #EDB183; --unsung: rgba(255, 255, 255, 0.4);
+    --ctx: rgba(255, 255, 255, 0.42); --ctx-far: rgba(255, 255, 255, 0.22);
+  }
+  [data-style="terminal"] {
+    --bg: #040A05; --fg: #33FF66; --cur: #33FF66;
+    --cur-shadow: 0 0 0.18em rgba(51, 255, 102, 0.45);
+    --ctx: rgba(51, 255, 102, 0.52); --ctx-far: rgba(51, 255, 102, 0.3);
+    --ctx-shadow: 0 0 0.2em rgba(51, 255, 102, 0.18);
+    --surface: repeating-linear-gradient(to bottom, transparent 0, transparent 2px, rgba(0, 0, 0, 0.3) 2px, rgba(0, 0, 0, 0.3) 3px),
+               radial-gradient(115% 95% at 50% 50%, transparent 55%, rgba(0, 0, 0, 0.6) 100%);
+  }
+  [data-style="chat"] {
+    --bg: #0F1114; --fg: #ECEDEF; --cur: #0D0B0A; --ctx: #E6E7EA;
+    --bubble: #2A2E35; --bubble-cur: #EDB183;
+  }
 
   /* ---------- Fonts ---------- */
   [data-font] {
@@ -135,6 +177,9 @@
   [data-font="atkinson"]   { --line-font: "Atkinson Hyperlegible", "Inter", system-ui, sans-serif; --line-weight: 700; --line-stretch: 100%; --line-tracking: 0; }
   [data-font="pressstart"] { --line-font: "Press Start 2P", "Space Mono", monospace; --line-weight: 400; --line-stretch: 100%; --line-tracking: 0; --font-fit: 0.6; --line-leading: 1.45; }
   [data-font="righteous"]  { --line-font: "Righteous", "Bricolage Grotesque", sans-serif; --line-weight: 400; --line-stretch: 100%; --line-tracking: 0.005em; }
+  [data-font="anton"]      { --line-font: "Anton", "Bebas Neue", Impact, sans-serif; --line-weight: 400; --line-stretch: 100%; --line-tracking: 0.005em; --line-leading: 1; --font-fit: 1.05; }
+  [data-font="vt323"]      { --line-font: "VT323", "Space Mono", ui-monospace, monospace; --line-weight: 400; --line-stretch: 100%; --line-tracking: 0; --line-leading: 1.05; --font-fit: 1.38; }
+  [data-font="specialelite"] { --line-font: "Special Elite", "Courier New", "Space Mono", monospace; --line-weight: 400; --line-stretch: 100%; --line-tracking: 0; --line-leading: 1.3; --font-fit: 0.92; }
 
   /* ---------- Page ---------- */
   * { box-sizing: border-box; }
@@ -210,6 +255,124 @@
   #stage[data-layout="notebook"] .line {
     font-size: var(--note-size); line-height: var(--rule); position: relative; top: 0.17em; text-align: left;
   }
+
+  /* ---------- Phase 2 layouts ---------- */
+  /* Spotlight and Credits: one long column of every line, moved with transform */
+  #stage[data-layout="spotlight"], #stage[data-layout="credits"],
+  #stage[data-layout="flash"], #stage[data-layout="chat"] { display: block; padding: 0; overflow: hidden; }
+  .roll {
+    position: absolute; left: 0; right: 0; top: 0;
+    display: flex; flex-direction: column; gap: var(--roll-gap, 3vh);
+    will-change: transform;
+  }
+  .roll .line { font-size: var(--roll-size); display: block; overflow: visible; max-width: none; }
+  #stage[data-layout="spotlight"] .roll {
+    align-items: flex-start; padding: 0 9vw;
+    transition: transform 560ms cubic-bezier(0.22, 0.7, 0.2, 1);
+  }
+  #stage[data-layout="spotlight"] .roll .line {
+    text-align: left; text-wrap: pretty; color: var(--cur); opacity: 0.55;
+    transition: opacity 420ms ease;
+  }
+  #stage[data-layout="spotlight"] .roll .line.sung { opacity: 0.28; }
+  #stage[data-layout="spotlight"] .roll .line.current { opacity: 1; }
+  #stage[data-layout="spotlight"] .roll .line.out { opacity: 0; }
+  #stage[data-layout="credits"] .roll { align-items: center; padding: 0 8vw; }
+  #stage[data-layout="credits"] .roll .line { text-align: center; color: var(--cur); opacity: 0.36; transition: opacity 500ms ease; }
+  #stage[data-layout="credits"] .roll .line.current { opacity: 1; }
+  /* soft fades at the top and bottom edges */
+  #stage[data-layout="spotlight"]::before, #stage[data-layout="spotlight"]::after,
+  #stage[data-layout="credits"]::before, #stage[data-layout="credits"]::after {
+    content: ""; position: absolute; left: 0; right: 0; height: 16vh; z-index: 2; pointer-events: none;
+  }
+  #stage[data-layout="spotlight"]::before, #stage[data-layout="credits"]::before { top: 0; background: linear-gradient(var(--bg), transparent); }
+  #stage[data-layout="spotlight"]::after, #stage[data-layout="credits"]::after { bottom: 0; background: linear-gradient(transparent, var(--bg)); }
+
+  /* Karaoke: each word is wiped from dim to amber with two opposite transforms */
+  #stage[data-layout="karaoke"] .line.current { color: var(--cur); }
+  .kw { position: relative; display: inline-block; }
+  .kw-base { color: var(--unsung); }
+  .kw-mask { position: absolute; top: -0.3em; bottom: -0.3em; left: -0.04em; right: -0.04em; overflow: hidden; }
+  .kw-fill { display: block; padding: 0.3em 0.04em; color: var(--cur); white-space: pre; }
+
+  /* Poster */
+  #stage[data-layout="poster"] { gap: 2.4vh; }
+  #stage[data-layout="poster"] .line.current { line-height: 0.96; text-wrap: balance; }
+
+  /* Terminal */
+  #stage[data-layout="terminal"] { align-items: flex-start; padding-left: 7vw; padding-right: 7vw; gap: 1.4vh; }
+  #stage[data-layout="terminal"] .line { text-align: left; text-wrap: pretty; }
+  .term { position: relative; }
+  .term .prompt { color: var(--ctx); }
+  .cursor {
+    position: absolute; left: 0; top: 0; width: 0.55em; height: 1em;
+    background: var(--cur); box-shadow: 0 0 0.3em rgba(51, 255, 102, 0.5); pointer-events: none;
+  }
+
+  /* Typewriter: a page that fills from the top */
+  #stage[data-layout="typewriter"] {
+    justify-content: flex-start; align-items: flex-start; gap: 1.2vh;
+    padding: max(12vh, 80px) 10vw 8vh;
+  }
+  #stage[data-layout="typewriter"] .line {
+    text-align: left; text-wrap: pretty; font-size: var(--tw-size); line-height: var(--line-leading);
+    color: var(--ctx); display: block; overflow: visible;
+  }
+  #stage[data-layout="typewriter"] .line.current { color: var(--cur); }
+  #stage[data-layout="typewriter"] .line.idle { color: var(--ctx-far); }
+  .tw-measure { position: absolute; visibility: hidden; left: 0; top: 0; display: flex; flex-direction: column; gap: 1.2vh; }
+
+  /* Duo: two panels */
+  #stage[data-layout="duo"] { flex-direction: row; padding: 0; gap: 0; align-items: stretch; }
+  .duo-panel {
+    flex: 1 1 0; min-width: 0; min-height: 0; overflow: hidden;
+    display: flex; align-items: center; justify-content: center; padding: max(7vh, 80px) 5vw 7vh;
+  }
+  .duo-panel.cur { background: #0D0B0A; }
+  .duo-panel.nxt { background: #FBFBFA; }
+  .duo-panel .line { max-width: none; }
+  .duo-panel .line.next { color: rgba(13, 11, 10, 0.74); }
+  .duo-panel .line.next.idle { color: rgba(13, 11, 10, 0.3); }
+  @media (orientation: portrait) {
+    #stage[data-layout="duo"] { flex-direction: column; }
+    .duo-panel { padding: 7vh 7vw; }
+    .duo-panel.cur { padding-top: max(7vh, 80px); }
+  }
+
+  /* Flash: one word (or a few) at a time */
+  .flash-box { position: absolute; left: 5vw; right: 5vw; top: 84px; bottom: 22vh; }
+  .flash-word {
+    position: absolute; left: 0; right: 0; top: 50%; translate: 0 -50%;
+    text-align: center; line-height: 1.02; text-wrap: balance;
+  }
+  .flash-box.whole .flash-word { line-height: var(--line-leading); }
+  .flash-caption {
+    position: absolute; left: 8vw; right: 8vw; bottom: 6vh; width: auto; max-width: none;
+    font-size: calc(var(--base-ctx) * 0.72 * var(--scale) * var(--font-fit));
+  }
+
+  /* Chat */
+  .thread {
+    position: absolute; left: 6vw; right: 6vw; bottom: 7vh;
+    display: flex; flex-direction: column; align-items: flex-start; gap: 1.4vh;
+  }
+  #stage[data-layout="chat"] .bubble {
+    width: auto; max-width: 82%; padding: 0.42em 0.8em 0.48em;
+    border-radius: 1.05em 1.05em 1.05em 0.28em; background: var(--bubble); color: var(--ctx);
+    font-size: var(--chat-size); line-height: 1.22; text-align: left; text-wrap: pretty; text-shadow: none;
+  }
+  #stage[data-layout="chat"] .bubble.current { background: var(--bubble-cur); color: var(--cur); }
+  .typing { display: inline-flex; gap: 0.28em; padding: 0.15em 0; }
+  .typing i { width: 0.42em; height: 0.42em; border-radius: 50%; background: currentColor; opacity: 0.35; animation: typing-dot 1.2s ease-in-out infinite; }
+  .typing i:nth-child(2) { animation-delay: 0.2s; }
+  .typing i:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes typing-dot { 0%, 60%, 100% { opacity: 0.3; } 30% { opacity: 0.95; } }
+
+  @media (prefers-reduced-motion: reduce) {
+    #stage[data-layout="spotlight"] .roll, .roll .line { transition: none !important; }
+    .typing i { animation: none; opacity: 0.6; }
+  }
+  .flash-box { width: auto; max-width: none; }
 
   @media (prefers-reduced-motion: reduce) {
     .line { transition: none; }
@@ -321,6 +484,35 @@
   .tile-art[data-layout="notebook"] { padding-left: 22px; --surface: linear-gradient(to right, transparent 15px, #E59A9A 15px, #E59A9A 16px, transparent 16px), repeating-linear-gradient(to bottom, transparent 0, transparent 12px, #B7C6E4 12px, #B7C6E4 13px); }
   .tile-art[data-layout="contrast"] .p { display: none; }
   .tile-art[data-layout="contrast"] .c { font-size: calc(17px * var(--font-fit)); }
+  .tile-art[data-layout="spotlight"], .tile-art[data-layout="terminal"], .tile-art[data-layout="typewriter"] { align-items: flex-start; text-align: left; padding-left: 14px; }
+  .tile-art[data-layout="spotlight"] .p { color: var(--cur); opacity: 0.28; }
+  .tile-art[data-layout="spotlight"] .n { color: var(--cur); opacity: 0.55; }
+  .tile-art[data-layout="credits"] .p, .tile-art[data-layout="credits"] .n { color: var(--cur); opacity: 0.36; }
+  .tile-art[data-layout="credits"] .c { font-size: calc(13px * var(--font-fit)); }
+  .tile-art[data-layout="typewriter"] { justify-content: flex-start; padding-top: 12px; }
+  .tile-art[data-layout="typewriter"] .n { display: none; }
+  .tile-art[data-layout="poster"] .p { display: none; }
+  .tile-art[data-layout="poster"] .c { font-size: calc(25px * var(--font-fit)); line-height: 0.95; white-space: normal; }
+  .tile-art[data-layout="poster"] .n { font-size: 8px; }
+  .tile-art[data-layout="duo"] { flex-direction: row; padding: 0; gap: 0; background: linear-gradient(to right, #0D0B0A 50%, #FBFBFA 50%); }
+  .tile-art[data-layout="duo"] .p { display: none; }
+  .tile-art[data-layout="duo"] .c, .tile-art[data-layout="duo"] .n { flex: 1 1 0; white-space: normal; padding: 0 8px; font-size: calc(13px * var(--font-fit)); }
+  .tile-art[data-layout="duo"] .n { color: rgba(13, 11, 10, 0.74); -webkit-text-fill-color: rgba(13, 11, 10, 0.74); }
+  .tile-art[data-layout="flash"] .p { display: none; }
+  .tile-art[data-layout="flash"] .c { font-size: calc(32px * var(--font-fit)); }
+  .tile-art[data-layout="flash"] .n { position: absolute; left: 0; right: 0; bottom: 6px; font-size: 8px; }
+  .tile-art[data-layout="karaoke"] .c {
+    background: linear-gradient(to right, var(--cur) 52%, var(--unsung) 52%);
+    -webkit-background-clip: text; background-clip: text; color: transparent; text-shadow: none;
+  }
+  .tile-art[data-layout="terminal"] .c::after {
+    content: ""; display: inline-block; width: 0.5em; height: 0.9em; margin-left: 2px; vertical-align: -0.1em; background: var(--cur);
+  }
+  .tile-art[data-layout="chat"] { align-items: flex-start; justify-content: flex-end; gap: 4px; padding: 8px 10px; }
+  .tile-art[data-layout="chat"] .p, .tile-art[data-layout="chat"] .c { border-radius: 9px 9px 9px 3px; padding: 3px 7px; max-width: 88%; }
+  .tile-art[data-layout="chat"] .p { background: var(--bubble); color: var(--ctx); font-size: 10px; }
+  .tile-art[data-layout="chat"] .c { background: var(--bubble-cur); color: var(--cur); font-size: 11px; }
+  .tile-art[data-layout="chat"] .n { display: none; }
   .chips { display: flex; flex-wrap: wrap; gap: 8px; }
   .chips button { padding: 9px 15px; background: #3a3a3a; color: #fff; font-size: 17px; }
   .chips button[aria-pressed="true"] { background: #EDB183; color: #0D0B0A; }
@@ -632,6 +824,7 @@ const player = {
   trackId: null, item: null, playing: false,
   progressMs: 0, sampledAt: 0, durationMs: 0,
   lyrics: { kind: 'loading' },
+  clockGen: 0,           // bumped whenever the playback clock is re-anchored
 };
 let offsetMs = Number(store.get(KEY.offset)) || 0;
 
@@ -647,6 +840,7 @@ function applySample(data, sampledAt) {
   if (!sameTrack || playStateChanged || Math.abs(predicted - reported) > RESYNC_THRESHOLD_MS) {
     player.progressMs = reported;
     player.sampledAt = sampledAt;
+    player.clockGen++;
   }
   player.playing = !!data.is_playing;
 }
@@ -672,6 +866,8 @@ function setMessage(text) {
   } else { el.hidden = true; }
 }
 function resetStage(layout, opts = {}) {
+  timeline.clear();
+  stage.replaceChildren();   // every rebuild starts from an empty screen
   stage.removeAttribute('style');
   stage.dataset.layout = layout;
   stage.dataset.align = opts.align || 'centre';
@@ -707,13 +903,21 @@ function fitHeight(el, maxH) {
     el.style.fontSize = size + 'px';
   }
 }
+/* Height of the text as drawn: glyphs can rise above or drop below a tight line height. */
+function inkHeight(el) {
+  const range = document.createRange();
+  range.selectNodeContents(el);
+  const rects = [...range.getClientRects()].filter((r) => r.height > 0);
+  if (!rects.length) return 0;
+  return Math.max(...rects.map((r) => r.bottom)) - Math.min(...rects.map((r) => r.top));
+}
 /* Find the largest font size (up to maxPx) at which the text fits maxW x maxH without breaking words. */
 function fillFit(el, maxW, maxH, maxPx, minPx = 16) {
   el.style.maxWidth = maxW + 'px';
   el.style.overflowWrap = 'normal';
   const fits = (px) => {
     el.style.fontSize = px + 'px';
-    return el.scrollHeight <= maxH + 1 && el.scrollWidth <= el.clientWidth + 1;
+    return el.scrollHeight <= maxH + 1 && inkHeight(el) <= maxH + 1 && el.scrollWidth <= el.clientWidth + 1;
   };
   if (fits(maxPx)) return maxPx;
   if (!fits(minPx)) {               // a single word too long even at the minimum: allow breaking it
@@ -857,6 +1061,435 @@ const LAYOUTS = {
   notebook: buildNotebook,
 };
 
+/* ---------- Song-clock animations ---------- */
+// Effects that follow the song (Karaoke fill, typing, Flash words, the Credits roll) are Web
+// Animations anchored to a song position (`origin`, in ms). Their start time on the page clock is
+// worked out from the playback position, so pausing, seeking and the sync offset keep them in step,
+// and an animation that has already finished is never restarted.
+const timeline = {
+  items: [], gen: -1, playing: null,
+  clear() {
+    for (const it of this.items) it.anim.cancel();
+    this.items = []; this.gen = -1;
+  },
+  add(el, keyframes, timing, origin) {
+    const anim = el.animate(keyframes, { fill: 'both', easing: 'linear', ...timing });
+    anim.pause();
+    this.items.push({ anim, origin });
+    this.gen = -1;
+    return anim;
+  },
+  sync() {
+    if (this.gen === player.clockGen && this.playing === player.playing) return;
+    const pos = positionMs();
+    const now = document.timeline.currentTime ?? performance.now();
+    for (const { anim, origin } of this.items) {
+      const local = pos - origin;
+      if (player.playing) anim.startTime = now - local;
+      else { anim.pause(); anim.currentTime = local; }
+    }
+    this.gen = player.clockGen; this.playing = player.playing;
+  },
+};
+// Timed effects only for synced lyrics, with motion allowed, once the first line has started.
+const animated = (view) => view.synced && !reducedMotion.matches && view.idx >= 0 && !!view.lines[view.idx].text;
+/* How long a line's effect may take: until the next line, at most 8 s (4 s for the last line). */
+function lineWindow(lines, idx) {
+  const start = lines[idx].t;
+  const nextT = idx + 1 < lines.length ? lines[idx + 1].t : null;
+  const end = nextT === null ? start + 4000 : Math.min(nextT, start + 8000);
+  return { start, dur: Math.max(end - start, 1) };
+}
+/* Shrink until the text fits both the height and its own width (long words in inline blocks). */
+function fitBox(el, maxH) {
+  let size = parseFloat(getComputedStyle(el).fontSize);
+  let guard = 0;
+  while ((el.scrollHeight > maxH || el.scrollWidth > el.clientWidth + 1) && size > 14 && guard++ < 40) {
+    size *= 0.92;
+    el.style.fontSize = size + 'px';
+  }
+}
+const textOf = (lines, i) => (i >= 0 && i < lines.length ? lines[i].text || '♪' : '');
+function currentEl(view) {
+  return view.idx >= 0 ? lineEl(view.lines[view.idx].text, 'current') : lineEl('♪', 'current idle');
+}
+function nextEl(view, cls = 'context') {
+  const text = textOf(view.lines, view.idx + 1);
+  const el = lineEl(text || ' ', cls);
+  if (!text) el.style.visibility = 'hidden';
+  return el;
+}
+function fontFit() { return parseFloat(getComputedStyle(root).getPropertyValue('--font-fit')) || 1; }
+
+/* Karaoke: the current line fills from dim to amber, word by word, over the line's duration. */
+function buildKaraoke(view) {
+  resetStage('karaoke');
+  const H = window.innerHeight;
+  const cur = currentEl(view);
+  const wipes = [];
+  if (animated(view)) {
+    const words = view.lines[view.idx].text.split(/\s+/).filter(Boolean);
+    const total = words.reduce((n, w) => n + w.length + 1, 0);
+    const { start, dur } = lineWindow(view.lines, view.idx);
+    cur.textContent = '';
+    let acc = 0;
+    words.forEach((w, i) => {
+      if (i) cur.appendChild(document.createTextNode(' '));
+      const kw = document.createElement('span'); kw.className = 'kw';
+      const base = document.createElement('span'); base.className = 'kw-base'; base.textContent = w;
+      const mask = document.createElement('span'); mask.className = 'kw-mask'; mask.setAttribute('aria-hidden', 'true');
+      const fill = document.createElement('span'); fill.className = 'kw-fill'; fill.textContent = w;
+      mask.style.transform = 'translateX(-100%)'; fill.style.transform = 'translateX(100%)';
+      mask.appendChild(fill); kw.append(base, mask); cur.appendChild(kw);
+      // Longer words take longer: each word's share is its length (plus the space after it).
+      const s = (dur * acc) / total; acc += w.length + 1;
+      wipes.push([mask, fill, s, Math.max((dur * acc) / total - s, 1), start]);
+    });
+  }
+  stage.append(cur, nextEl(view));
+  fitBox(cur, H * 0.55);
+  trimToFit(cur);
+  for (const [mask, fill, delay, duration, origin] of wipes) {
+    timeline.add(mask, [{ transform: 'translateX(-100%)' }, { transform: 'translateX(0)' }], { delay, duration }, origin);
+    timeline.add(fill, [{ transform: 'translateX(100%)' }, { transform: 'translateX(0)' }], { delay, duration }, origin);
+  }
+  enter(cur);
+}
+
+/* Poster: capitals scaled to span the width, with one small next line. */
+function buildPoster(view) {
+  resetStage('poster');
+  const H = window.innerHeight, W = window.innerWidth;
+  const cur = currentEl(view);
+  const nxt = nextEl(view);
+  stage.append(cur, nxt);
+  fitHeight(nxt, H * 0.14);
+  const usable = H - 104 - nxt.getBoundingClientRect().height - H * 0.024;
+  fillFit(cur, W * 0.92, usable * Math.min(1, 0.82 * currentScale), H * 0.5 * currentScale);
+  enter(cur);
+}
+
+/* Duo: current line on an ink panel, next line on a ground panel. */
+function buildDuo(view) {
+  resetStage('duo');
+  const a = document.createElement('div'); a.className = 'duo-panel cur';
+  const b = document.createElement('div'); b.className = 'duo-panel nxt';
+  const cur = currentEl(view);
+  const nextText = textOf(view.lines, view.idx + 1);
+  const nxt = lineEl(nextText || '♪', 'next' + (nextText ? '' : ' idle'));
+  a.appendChild(cur); b.appendChild(nxt);
+  stage.append(a, b);
+  const inner = (p) => {
+    const r = p.getBoundingClientRect(), cs = getComputedStyle(p);
+    return { w: r.width - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight), h: r.height - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) };
+  };
+  const ia = inner(a), ib = inner(b);
+  const px = fillFit(cur, ia.w, ia.h * Math.min(1, 0.78 * currentScale), Math.min(ia.h, ia.w) * 0.42 * currentScale);
+  fillFit(nxt, ib.w, ib.h * 0.7, Math.max(16, px * 0.78));
+  enter(cur);
+}
+
+/* Reveal text one character at a time; returns the character spans. */
+function typeOut(el, text, origin, duration) {
+  el.textContent = '';
+  const chars = [...text];
+  const spans = chars.map((ch) => {
+    const s = document.createElement('span');
+    s.textContent = ch; s.style.opacity = '0';
+    el.appendChild(s);
+    return s;
+  });
+  const step = duration / Math.max(chars.length, 1);
+  spans.forEach((s, i) => timeline.add(s, [{ opacity: 0 }, { opacity: 1 }], { delay: step * i, duration: 1 }, origin));
+  return spans;
+}
+/* Typing speed: about 45 ms a character, finishing within 55% of the line's time. */
+const typingTime = (chars, dur) => Math.max(250, Math.min(chars * 45, dur * 0.55));
+
+/* Terminal: earlier lines scroll up; the current line types out with a block cursor. */
+function buildTerminal(view) {
+  resetStage('terminal', { align: 'left' });
+  const H = window.innerHeight;
+  const { lines, idx } = view;
+  let before = isPortrait() ? 5 : 3;
+  if (currentScale > 1.1) before--;
+  for (let i = Math.max(0, idx - before); i < idx; i++) {
+    stage.appendChild(lineEl('> ' + (lines[i].text || '♪'), 'context' + (idx - i > 2 ? ' far' : '')));
+  }
+  const cur = document.createElement('div');
+  cur.className = 'line current term';
+  const prompt = document.createElement('span'); prompt.className = 'prompt'; prompt.textContent = '> ';
+  const txt = document.createElement('span');
+  const cursor = document.createElement('span'); cursor.className = 'cursor'; cursor.setAttribute('aria-hidden', 'true');
+  const text = idx >= 0 ? lines[idx].text || '♪' : '';
+  txt.textContent = text;
+  cur.append(prompt, txt, cursor);
+  stage.appendChild(cur);
+  fitBox(cur, H * 0.5);
+  trimToFit(cur);
+  // Cursor positions: after the prompt, then after each character in turn.
+  const box = cur.getBoundingClientRect();
+  const at = (r, right) => ({ x: (right ? r.right : r.left) - box.left, y: r.top - box.top, h: r.height });
+  let spans = [];
+  let T = 0, origin = 0;
+  if (animated(view)) {
+    const w = lineWindow(lines, idx);
+    origin = w.start;
+    T = typingTime([...text].length, w.dur);
+    spans = typeOut(txt, text, origin, T);
+  }
+  const promptRect = at(prompt.getBoundingClientRect(), true);
+  cursor.style.height = promptRect.h * 0.82 + 'px';
+  const place = (p) => `translate(${p.x + 2}px, ${p.y + p.h * 0.09}px)`;
+  if (spans.length) {
+    const pts = [promptRect, ...spans.map((s) => at(s.getBoundingClientRect(), true))];
+    const frames = pts.map((p, i) => ({ transform: place(p), offset: i / (pts.length - 1), easing: 'steps(1, end)' }));
+    timeline.add(cursor, frames, { duration: T }, origin);
+  } else {
+    // Not typing: the cursor waits after the last character.
+    const last = txt.getClientRects();
+    const r = last.length ? at(last[last.length - 1], true) : promptRect;
+    cursor.style.transform = place(r);
+  }
+  if (!reducedMotion.matches) {
+    // A steady blink once typing has finished (or straight away when nothing is being typed).
+    const blinkFrames = [{ opacity: 1 }, { opacity: 1, offset: 0.5 }, { opacity: 0, offset: 0.5 }, { opacity: 0 }];
+    if (spans.length) timeline.add(cursor, blinkFrames, { delay: T, duration: 1060, iterations: Infinity, composite: 'replace' }, origin);
+    else cursor.animate(blinkFrames, { duration: 1060, iterations: Infinity });
+  }
+}
+
+/* Typewriter: a page fills line by line, each typed in turn; a full page starts again at the top. */
+const twPages = { key: '', starts: [] };
+function buildTypewriter(view) {
+  resetStage('typewriter');
+  const H = window.innerHeight, W = window.innerWidth;
+  const { lines, idx } = view;
+  const size = (isPortrait() ? Math.min(W * 0.068, H * 0.042) : Math.min(W * 0.048, H * 0.066)) * currentScale * fontFit();
+  stage.style.setProperty('--tw-size', size + 'px');
+  const cs = getComputedStyle(stage);
+  const pageH = H - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+  const width = W - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+  const gap = parseFloat(cs.rowGap) || 0;
+  // Work out the pages once per song, style, size and screen: which line starts each page.
+  const key = [player.trackId, layoutGen, size, width, pageH].join('|');
+  if (twPages.key !== key) {
+    const m = document.createElement('div');
+    m.className = 'tw-measure'; m.style.width = width + 'px';
+    const els = lines.map((l) => { const e = lineEl(l.text, 'typed'); m.appendChild(e); return e; });
+    stage.appendChild(m);
+    const heights = els.map((e) => Math.min(e.getBoundingClientRect().height, pageH));
+    m.remove();
+    const starts = [0];
+    let used = 0;
+    heights.forEach((h, i) => {
+      if (i > 0 && used + gap + h > pageH) { starts.push(i); used = h; } else used += (i > 0 && used > 0 ? gap : 0) + h;
+    });
+    twPages.key = key; twPages.starts = starts;
+  }
+  if (idx < 0) { stage.appendChild(lineEl('♪', 'current idle')); return; }
+  let first = 0;
+  for (const s of twPages.starts) if (s <= idx) first = s;
+  let cur = null;
+  for (let i = first; i <= idx; i++) {
+    const el = lineEl(lines[i].text, i === idx ? 'current' : 'typed');
+    stage.appendChild(el);
+    if (i === idx) cur = el;
+  }
+  fitHeight(cur, pageH);
+  if (animated(view) && lines[idx].text) {
+    const w = lineWindow(lines, idx);
+    typeOut(cur, lines[idx].text, w.start, Math.max(250, Math.min([...lines[idx].text].length * 55, w.dur * 0.6)));
+  }
+}
+
+/* Spotlight and Credits: every line in one column, moved so the current line sits in place. */
+const roll = { key: '', rows: [], el: null, centres: [], tops: [], heights: [] };
+function buildRoll(view, sameBase, mode) {
+  const H = window.innerHeight, W = window.innerWidth;
+  const { lines, idx } = view;
+  const key = [mode, builtKeyFor(view)].join('|');
+  if (!(sameBase && roll.key === key && roll.el && roll.el.isConnected)) {
+    resetStage(mode);
+    const portrait = isPortrait();
+    const size = (mode === 'spotlight'
+      ? (portrait ? Math.min(W * 0.074, H * 0.046) : Math.min(W * 0.056, H * 0.076))
+      : (portrait ? Math.min(W * 0.066, H * 0.04) : Math.min(W * 0.048, H * 0.066))) * currentScale * fontFit();
+    const el = document.createElement('div');
+    el.className = 'roll';
+    el.style.setProperty('--roll-size', size + 'px');
+    el.style.setProperty('--roll-gap', (mode === 'spotlight' ? 2.8 : 3.4) * H / 100 + 'px');
+    // Row 0 is a note standing for the time before the first line.
+    const rows = [lineEl('♪', 'intro'), ...lines.map((l) => lineEl(l.text, ''))];
+    rows.forEach((r) => el.appendChild(r));
+    stage.appendChild(el);
+    rows.forEach((r) => { if (r.getBoundingClientRect().height > H * 0.5) fitHeight(r, H * 0.5); });
+    roll.key = key; roll.el = el; roll.rows = rows;
+    roll.tops = rows.map((r) => r.offsetTop);
+    roll.heights = rows.map((r) => r.offsetHeight);
+    roll.centres = rows.map((r, i) => roll.tops[i] + roll.heights[i] / 2);
+    if (mode === 'credits' && view.synced && !reducedMotion.matches) {
+      // One continuous roll for the whole song: each line crosses the middle at its timestamp.
+      const mid = H / 2;
+      const pts = [[0, mid - roll.centres[0]]];
+      lines.forEach((l, i) => {
+        const t = Math.max(l.t, pts[pts.length - 1][0]);
+        pts.push([t, mid - roll.centres[i + 1]]);
+      });
+      const lastT = pts[pts.length - 1][0] + 6000;
+      pts.push([lastT, pts[pts.length - 1][1] - H * 0.5]);
+      const D = Math.max(lastT, 1);
+      const frames = pts.map(([t, y]) => ({ transform: `translate3d(0, ${y}px, 0)`, offset: t / D }));
+      timeline.add(el, frames, { duration: D }, 0);
+    }
+  }
+  const row = idx + 1;   // the intro note is row 0
+  roll.rows.forEach((r, i) => {
+    r.classList.toggle('current', i === row);
+    if (mode === 'spotlight') {
+      r.classList.toggle('sung', i < row);
+      r.classList.toggle('out', i < row - 2 || i > row + 4);   // 5-7 lines in view
+    }
+  });
+  if (mode === 'spotlight') {
+    // The current line's top sits about 40% down, moved up if the line is too tall to fit below.
+    const anchor = Math.max(84, Math.min(H * 0.4, H - 24 - roll.heights[row]));
+    roll.el.style.transform = `translate3d(0, ${anchor - roll.tops[row]}px, 0)`;
+  } else if (!(view.synced && !reducedMotion.matches)) {
+    // Credits without timing or motion: step so the current line is in the middle.
+    roll.el.style.transform = `translate3d(0, ${H / 2 - roll.centres[row]}px, 0)`;
+  }
+}
+const builtKeyFor = () => [player.trackId, player.lyrics.kind, layoutGen, currentStyle].join('|');
+
+/* Flash: one word of the current line at a time (small groups when words come faster than 4 a second). */
+function buildFlash(view) {
+  resetStage('flash');
+  const H = window.innerHeight;
+  const { lines, idx } = view;
+  const box = document.createElement('div');
+  box.className = 'line current flash-box' + (idx < 0 ? ' idle' : '');
+  const caption = lineEl(idx >= 0 ? lines[idx].text : textOf(lines, 0), 'context flash-caption');
+  stage.append(box, caption);
+  if (caption.textContent.trim()) {
+    box.style.bottom = (H - caption.getBoundingClientRect().top + H * 0.03) + 'px';
+  }
+  const boxR = box.getBoundingClientRect();
+  const maxPx = H * 0.36 * currentScale;
+  const make = (text) => {
+    const w = document.createElement('div');
+    w.className = 'flash-word'; w.textContent = text;
+    box.appendChild(w);
+    fillFit(w, boxR.width, boxR.height, maxPx);
+    return w;
+  };
+  if (!animated(view)) {
+    box.classList.add('whole');
+    make(idx >= 0 ? lines[idx].text || '♪' : '♪');
+    if (idx >= 0) caption.style.visibility = 'hidden';
+    return;
+  }
+  const words = lines[idx].text.split(/\s+/).filter(Boolean);
+  const { start, dur } = lineWindow(lines, idx);
+  const per = Math.ceil(words.length / Math.max(1, Math.floor(dur / 250)));
+  const groups = [];
+  for (let i = 0; i < words.length; i += per) groups.push(words.slice(i, i + per).join(' '));
+  const slice = dur / groups.length;
+  const fade = Math.min(70, slice / 4);
+  groups.forEach((g, k) => {
+    const w = make(g);
+    w.style.opacity = '0';
+    const a = k * slice, b = (k + 1) * slice, last = k === groups.length - 1;
+    const f = (t) => Math.min(1, Math.max(0, t / dur));
+    const frames = [
+      { opacity: 0, transform: 'scale(0.94)', offset: 0 },
+      { opacity: 0, transform: 'scale(0.94)', offset: f(a) },
+      { opacity: 1, transform: 'scale(1)', offset: f(a + fade) },
+      ...(last ? [{ opacity: 1, transform: 'scale(1)', offset: 1 }]
+        : [{ opacity: 1, transform: 'scale(1)', offset: f(b - fade) }, { opacity: 0, transform: 'scale(1)', offset: f(b) }, { opacity: 0, transform: 'scale(1)', offset: 1 }]),
+    ];
+    timeline.add(w, frames, { duration: dur }, start);
+  });
+}
+
+/* Chat: each line arrives as a message bubble; older ones move up and leave at the top. */
+const chat = { idx: null, key: '' };
+function bubbleEl(text, current) {
+  const b = lineEl(text, 'bubble' + (current ? ' current' : ''));
+  return b;
+}
+function typingBubble() {
+  const b = document.createElement('div');
+  b.className = 'line bubble typing-bubble current idle';
+  const t = document.createElement('span'); t.className = 'typing';
+  for (let i = 0; i < 3; i++) t.appendChild(document.createElement('i'));
+  b.appendChild(t);
+  return b;
+}
+function buildChat(view, sameBase) {
+  const H = window.innerHeight, W = window.innerWidth;
+  const { lines, idx } = view;
+  const key = builtKeyFor(view);
+  let thread = stage.querySelector('.thread');
+  const size = (isPortrait() ? Math.min(W * 0.064, H * 0.039) : Math.min(W * 0.043, H * 0.06)) * currentScale * fontFit();
+  const fitBubble = (b) => fitHeight(b, H * 0.55);
+  const topLimit = 84;
+  if (sameBase && chat.key === key && thread && thread.isConnected && idx === chat.idx + 1 && idx >= 0) {
+    const old = [...thread.children];
+    const before = old.map((b) => b.getBoundingClientRect().top);
+    old.forEach((b) => b.classList.remove('current'));
+    old.filter((b) => b.classList.contains('typing-bubble')).forEach((b) => b.remove());
+    const kept = old.filter((b) => b.isConnected);
+    const nb = bubbleEl(lines[idx].text, true);
+    thread.appendChild(nb);
+    fitBubble(nb);
+    const after = kept.map((b) => b.getBoundingClientRect().top);
+    if (!reducedMotion.matches) {
+      kept.forEach((b, i) => {
+        const dy = before[old.indexOf(b)] - after[i];
+        if (dy) b.animate([{ transform: `translateY(${dy}px)` }, { transform: 'none' }], { duration: 340, easing: 'cubic-bezier(0.2, 0.7, 0.2, 1)' });
+      });
+      nb.animate([{ opacity: 0, transform: 'translateY(18px) scale(0.96)' }, { opacity: 1, transform: 'none' }], { duration: 300, easing: 'ease-out' });
+    }
+    // Bubbles pushed past the top fade away and are removed.
+    kept.forEach((b, i) => {
+      if (after[i] < topLimit) {
+        if (reducedMotion.matches) b.remove();
+        else b.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 260, fill: 'forwards' }).finished.then(() => b.remove()).catch(() => {});
+      }
+    });
+  } else {
+    resetStage('chat');
+    stage.style.setProperty('--chat-size', size + 'px');
+    thread = document.createElement('div');
+    thread.className = 'thread';
+    stage.appendChild(thread);
+    if (idx < 0) thread.appendChild(typingBubble());
+    else {
+      for (let i = Math.max(0, idx - 7); i <= idx; i++) {
+        const b = bubbleEl(lines[i].text, i === idx);
+        thread.appendChild(b);
+        if (i === idx) fitBubble(b);
+      }
+      while (thread.children.length > 1 && thread.firstElementChild.getBoundingClientRect().top < topLimit) thread.firstElementChild.remove();
+      enter(thread.lastElementChild);
+    }
+  }
+  chat.idx = idx; chat.key = key;
+}
+
+Object.assign(LAYOUTS, {
+  karaoke: buildKaraoke,
+  poster: buildPoster,
+  duo: buildDuo,
+  terminal: buildTerminal,
+  typewriter: buildTypewriter,
+  spotlight: (view, style, sameBase) => buildRoll(view, sameBase, 'spotlight'),
+  credits: (view, style, sameBase) => buildRoll(view, sameBase, 'credits'),
+  flash: buildFlash,
+  chat: (view, style, sameBase) => buildChat(view, sameBase),
+});
+
 function render() {
   if (!started || !$('setup').hidden) return;
   const L = player.lyrics;
@@ -873,11 +1506,13 @@ function render() {
   const style = STYLES[currentStyle];
   const base = [currentStyle, player.trackId, L.kind, layoutGen].join('|');
   const key = base + '|' + view.idx;
-  if (key === renderedKey) return;
+  if (key === renderedKey) { timeline.sync(); return; }
   setMessage('');
   (LAYOUTS[style.layout] || buildWindow)(view, style, base === builtKey);
   renderedKey = key;
   builtKey = base;
+  timeline.gen = -1;
+  timeline.sync();
 }
 
 function loadLyrics(item) {
@@ -1006,6 +1641,7 @@ const STYLES = {
   ink:      { name: 'Ink', group: 'Classic', font: 'bricolage', layout: 'window' },
   amber:    { name: 'Amber', group: 'Classic', font: 'bricolage', layout: 'window' },
   paper:    { name: 'Paper', group: 'Classic', font: 'bricolage', layout: 'window' },
+  spotlight: { name: 'Spotlight', group: 'Classic', font: 'inter', layout: 'spotlight', tile: 'spotlight' },
   subtitle: { name: 'Subtitle', group: 'Classic', font: 'inter', layout: 'window', tile: 'subtitle',
               win: { before: [0, 0], after: [1, 1], place: 'bottom', maxCur: 0.3 } },
   songbook: { name: 'Songbook', group: 'Calm', font: 'fraunces', layout: 'window', tile: 'left',
@@ -1013,13 +1649,27 @@ const STYLES = {
   notebook: { name: 'Notebook', group: 'Calm', font: 'caveat', layout: 'notebook', tile: 'notebook' },
   aurora:   { name: 'Aurora', group: 'Calm', font: 'bricolage', layout: 'window' },
   night:    { name: 'Night', group: 'Calm', font: 'inter', layout: 'window' },
+  credits:  { name: 'Credits', group: 'Calm', font: 'inter', layout: 'credits', tile: 'credits' },
+  typewriter: { name: 'Typewriter', group: 'Calm', font: 'specialelite', layout: 'typewriter', tile: 'typewriter',
+              sample: ['and the city lights go low', 'Sing it back to me', ''] },
   solo:     { name: 'Solo', group: 'Bold', font: 'bricolage', layout: 'solo', tile: 'solo' },
+  poster:   { name: 'Poster', group: 'Bold', font: 'anton', layout: 'poster', tile: 'poster',
+              sample: ['', 'Sing it back', 'under a silver sky'] },
   contrast: { name: 'High Contrast', group: 'Bold', font: 'atkinson', layout: 'window', tile: 'contrast',
               win: { before: [0, 0], after: [1, 1], maxCur: 0.6 } },
   outline:  { name: 'Outline', group: 'Bold', font: 'bricolage', layout: 'window' },
+  duo:      { name: 'Duo', group: 'Bold', font: 'bricolage', layout: 'duo', tile: 'duo',
+              sample: ['', 'Sing it back to me', 'under a silver sky'] },
+  flash:    { name: 'Flash', group: 'Bold', font: 'bricolage', layout: 'flash', tile: 'flash',
+              sample: ['', 'Sing', 'Sing it back to me'] },
   neon:     { name: 'Neon', group: 'Bold', font: 'tiltneon', layout: 'window' },
+  karaoke:  { name: 'Karaoke', group: 'Playful', font: 'bricolage', layout: 'karaoke', tile: 'karaoke' },
   arcade:   { name: 'Arcade', group: 'Playful', font: 'pressstart', layout: 'window' },
   retro:    { name: 'Retro', group: 'Playful', font: 'righteous', layout: 'window' },
+  terminal: { name: 'Terminal', group: 'Playful', font: 'vt323', layout: 'terminal', tile: 'terminal',
+              sample: ['> the city lights go low', '> Sing it back', ''] },
+  chat:     { name: 'Chat', group: 'Playful', font: 'inter', layout: 'chat', tile: 'chat',
+              sample: ['the city lights go low', 'Sing it back to me', ''] },
 };
 const SCALES = [0.85, 1, 1.15, 1.3];
 // Google Fonts families for each choice; Bricolage is already loaded by the page head.
@@ -1035,6 +1685,9 @@ const FONTS = {
   atkinson:   { name: 'Atkinson', css: "'Atkinson Hyperlegible'", weight: 700, family: 'Atkinson+Hyperlegible:wght@400;700' },
   pressstart: { name: 'Press Start', css: "'Press Start 2P'", weight: 400, family: 'Press+Start+2P', size: 12 },
   righteous:  { name: 'Righteous', css: 'Righteous', weight: 400, family: 'Righteous' },
+  anton:      { name: 'Anton', css: 'Anton', weight: 400, family: 'Anton' },
+  vt323:      { name: 'VT323', css: 'VT323', weight: 400, family: 'VT323', size: 21 },
+  specialelite: { name: 'Special Elite', css: "'Special Elite'", weight: 400, family: 'Special+Elite' },
 };
 
 // Saved choices. Before styles existed there was a "Look" (ink, amber, paper, or the older "serif"):
@@ -1095,7 +1748,7 @@ function buildChooser() {
       art.setAttribute('aria-hidden', 'true');
       ['p', 'c', 'n'].forEach((cls, i) => {
         const t = document.createElement('span');
-        t.className = cls; t.textContent = SAMPLE[i];
+        t.className = cls; t.textContent = (s.sample || SAMPLE)[i];
         art.appendChild(t);
       });
       const name = document.createElement('span');
