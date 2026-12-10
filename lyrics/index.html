@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,300..800&display=swap" rel="stylesheet">
-<title>Sing along with Miguel</title>
+<title>Lyrical</title>
 <!--
   Private tablet tool: shows the lyrics of whatever Jio is playing on Spotify, full screen.
   Not linked from the site, not in the sitemap, and marked noindex.
@@ -72,7 +72,7 @@
   [data-style="neon"] {
     --bg: #07060B; --fg: #FFE9FA;
     --cur: #FF6AD5;
-    --cur-shadow: 0 0 0.04em #FFD3F2, 0 0 0.18em rgba(255, 106, 213, 0.85), 0 0 0.45em rgba(255, 106, 213, 0.45);
+    --cur-shadow: 0 0 0.3em rgba(255, 106, 213, 0.45), 0 0 0.7em rgba(255, 106, 213, 0.25);   /* soft glow: 4.5:1 or more at the letters' edges */
     --ctx: rgba(98, 232, 255, 0.62); --ctx-far: rgba(98, 232, 255, 0.3);
     --ctx-shadow: 0 0 0.3em rgba(98, 232, 255, 0.35);
   }
@@ -107,14 +107,14 @@
   }
   [data-style="arcade"] {
     --bg: #000; --fg: #FFE14D;
-    --cur: #FFE14D; --cur-shadow: 0.09em 0.09em 0 #E0307E;
+    --cur: #FFE14D; --cur-shadow: 0.09em 0.09em 0 #B0225F;   /* deep magenta: 4.5:1 or more where heavy letters meet it */
     --ctx: rgba(61, 224, 255, 0.62); --ctx-far: rgba(61, 224, 255, 0.3);
   }
   [data-style="retro"] {
     --bg: #3B2314; --fg: #F6E7C8;
     --surface: linear-gradient(to bottom, #B4462B 0, #B4462B var(--band), #E3A72F var(--band), #E3A72F calc(var(--band) * 2), #E8742B calc(var(--band) * 2), #E8742B calc(var(--band) * 3), transparent calc(var(--band) * 3)),
                linear-gradient(to top, #B4462B 0, #B4462B var(--band), #E3A72F var(--band), #E3A72F calc(var(--band) * 2), #E8742B calc(var(--band) * 2), #E8742B calc(var(--band) * 3), transparent calc(var(--band) * 3));
-    --cur: #F6E7C8; --cur-shadow: 0.05em 0.05em 0 #B4462B;
+    --cur: #F6E7C8; --cur-shadow: 0.05em 0.05em 0 #9E3C24;   /* darker than the stripes: 4.5:1 or more against the letters */
     --ctx: rgba(227, 167, 47, 0.78); --ctx-far: rgba(227, 167, 47, 0.42);
   }
   [data-style="outline"] {
@@ -159,6 +159,49 @@
   [data-style="chat"] {
     --bg: #0F1114; --fg: #ECEDEF; --cur: #0D0B0A; --ctx: #E6E7EA;
     --bubble: #2A2E35; --bubble-cur: #EDB183;
+  }
+
+  /* Playful styles added 10 Dec: Sticker, Comic, Bounce, Flipboard, Label maker, Echo, Sticky notes */
+  [data-style="sticker"] {
+    --bg: #1E555C; --fg: #FBFBFA; --cur: #0D0B0A;
+    --ctx: rgba(251, 251, 250, 0.72); --ctx-far: rgba(251, 251, 250, 0.42);
+    /* the die-cut white border: two rings of offset copies of the letters, then a soft shadow under it */
+    --cur-shadow: 0.045em 0em 0 #FBFBFA, 0.032em 0.032em 0 #FBFBFA, 0em 0.045em 0 #FBFBFA, -0.032em 0.032em 0 #FBFBFA, -0.045em 0em 0 #FBFBFA, -0.032em -0.032em 0 #FBFBFA, 0em -0.045em 0 #FBFBFA, 0.032em -0.032em 0 #FBFBFA,
+      0.090em 0em 0 #FBFBFA, 0.083em 0.034em 0 #FBFBFA, 0.064em 0.064em 0 #FBFBFA, 0.034em 0.083em 0 #FBFBFA, 0em 0.090em 0 #FBFBFA, -0.034em 0.083em 0 #FBFBFA, -0.064em 0.064em 0 #FBFBFA, -0.083em 0.034em 0 #FBFBFA, -0.090em 0em 0 #FBFBFA, -0.083em -0.034em 0 #FBFBFA, -0.064em -0.064em 0 #FBFBFA, -0.034em -0.083em 0 #FBFBFA, 0em -0.090em 0 #FBFBFA, 0.034em -0.083em 0 #FBFBFA, 0.064em -0.064em 0 #FBFBFA, 0.083em -0.034em 0 #FBFBFA,
+      0 0.13em 0.12em rgba(0, 0, 0, 0.32);
+  }
+  [data-style="comic"] {
+    --bg: #EDB183; --fg: #0D0B0A; --cur: #0D0B0A; --fs-fg: #0D0B0A;
+    --ctx: rgba(13, 11, 10, 0.8); --ctx-far: rgba(13, 11, 10, 0.5);
+    /* halftone: two offset grids of darker amber dots */
+    --surface: radial-gradient(circle, #D8925C 0 23%, transparent 25%) 0 0 / 2.2vmin 2.2vmin,
+               radial-gradient(circle, #D8925C 0 23%, transparent 25%) 1.1vmin 1.1vmin / 2.2vmin 2.2vmin;
+    --surface-pos: 0 0, 1.1vmin 1.1vmin;
+    --case: uppercase;
+  }
+  [data-style="bounce"] {
+    --bg: #0D0B0A; --cur: #FBFBFA; --w2: #EDB183; --w3: #D4636E;
+    --ctx: rgba(251, 251, 250, 0.45);
+  }
+  [data-style="flipboard"] {
+    --bg: #0A0A0B; --fg: #FBFBFA; --cur: #FBFBFA;
+    --ctx: rgba(251, 251, 250, 0.45); --ctx-far: rgba(251, 251, 250, 0.25);
+    --board: #161618; --cell: #28282C; --case: uppercase;
+  }
+  [data-style="labelmaker"] {
+    --bg: #FBFBFA; --fg: #0D0B0A; --cur: #FBFBFA; --fs-fg: #0D0B0A;
+    --ctx: rgba(13, 11, 10, 0.62); --ctx-far: rgba(13, 11, 10, 0.36);
+    --tape: #0D0B0A; --case: uppercase;
+    --cur-shadow: 0.025em 0.035em 0 rgba(0, 0, 0, 0.7), -0.012em -0.018em 0 rgba(255, 255, 255, 0.22);   /* raised letters */
+  }
+  [data-style="echo"] {
+    --bg: #0D0B0A; --cur: #FBFBFA; --e1: #D4636E; --e2: #EDB183; --e3: #D4636E;
+    --ctx: rgba(251, 251, 250, 0.45); --ctx-far: rgba(251, 251, 250, 0.25);
+  }
+  [data-style="stickynotes"] {
+    --bg: #1E555C; --fg: #FBFBFA; --cur: #0D0B0A;
+    --ctx: rgba(251, 251, 250, 0.72); --ctx-far: rgba(251, 251, 250, 0.42);
+    --note-a: #EDB183; --note-b: #FFF0A6; --note-c: #F3C6CB;
   }
 
   /* ---------- Fonts ---------- */
@@ -387,6 +430,94 @@
   .typing i:nth-child(3) { animation-delay: 0.4s; }
   @keyframes typing-dot { 0%, 60%, 100% { opacity: 0.3; } 30% { opacity: 0.95; } }
 
+  /* ---------- Playful layouts (10 Dec) ---------- */
+  /* Comic and Sticky notes place their parts themselves */
+  #stage[data-layout="comic"], #stage[data-layout="stickynotes"] { display: block; padding: 0; overflow: hidden; }
+  .sr {
+    position: absolute; left: 0; top: 0; width: 1px; height: 1px; overflow: hidden;
+    clip-path: inset(50%); white-space: nowrap; font-size: 1px; text-transform: none;   /* read as written */
+  }
+
+  /* Comic: one speech balloon with a tail, the next line in a caption box */
+  .comic-art { position: absolute; inset: 0; }
+  .balloon {
+    position: absolute; display: grid; place-items: center;
+    background: #FBFBFA; border: var(--bw, 4px) solid #0D0B0A; border-radius: 50%;
+  }
+  .balloon .line { width: auto; }
+  .tail { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; }
+  .caption {
+    position: absolute; left: 50%; bottom: 4.5vh; translate: -50% 0; max-width: 84vw;
+    background: #FBFBFA; border: max(2px, 0.3vmin) solid #0D0B0A; padding: 0.6vmin 1.8vmin;
+    box-shadow: 0.5vmin 0.5vmin 0 #0D0B0A;
+  }
+  .caption .line { width: auto; font-size: calc(var(--base-ctx) * 0.7 * var(--scale) * var(--font-fit)); }
+
+  /* Bounce: every word is its own box, so it can drop in */
+  .bw { display: inline-block; max-width: 100%; color: var(--cur); }
+  .bw[data-c="1"] { color: var(--w2); }
+  .bw[data-c="2"] { color: var(--w3); }
+  .line.current.idle .bw { color: inherit; }
+
+  /* Flipboard: a grid of split-flap cells; sizes are set by JavaScript in em of the board's font size */
+  #stage[data-layout="flipboard"] { gap: 0; }
+  .board {
+    position: relative; width: auto; max-width: none; display: grid;
+    grid-template-columns: repeat(var(--cols), var(--cw)); gap: var(--rg) var(--g);
+    padding: var(--pad); border-radius: 0.16em; background: var(--board);
+    box-shadow: 0 0.1em 0.4em rgba(0, 0, 0, 0.5); letter-spacing: 0; text-wrap: nowrap; text-shadow: none;
+  }
+  .board.prev { display: grid; overflow: visible; opacity: 0.45; box-shadow: none; margin-bottom: var(--prev-gap); }
+  .cell {
+    position: relative; width: var(--cw); height: var(--ch);
+    background: var(--cell); border-radius: 0.07em; perspective: 4em;
+  }
+  .cell::after {   /* the gap between the two flaps */
+    content: ""; position: absolute; left: 0; right: 0; top: 50%; height: max(1px, 0.03em);
+    translate: 0 -50%; background: rgba(0, 0, 0, 0.6);
+  }
+  .cell .ch {
+    display: block; height: 100%; line-height: var(--ch); text-align: center; color: var(--cur);
+    position: relative; top: var(--shift);
+  }
+
+  /* Label maker: each word on its own strip of tape */
+  .tapes { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0.34em 0.3em; }
+  .tape {
+    display: block; min-width: 0; padding: 0.16em 0.42em 0.12em; border-radius: 0.07em; line-height: 1.12;
+    background: linear-gradient(to bottom, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0) 40%, rgba(0, 0, 0, 0.22)), var(--tape);
+    color: #FBFBFA; box-shadow: 0 0.04em 0.08em rgba(0, 0, 0, 0.28);
+  }
+  .line.current.idle .tape { opacity: 0.55; }
+
+  /* Echo: three outlined copies behind the line */
+  #stage[data-layout="echo"] .line.current { position: relative; }
+  /* a thin ink edge keeps the outlines from showing right against the letters (or through dotted fonts) */
+  .echo-main { display: block; position: relative; text-shadow: 0.03em 0em 0 #0D0B0A, 0.021em 0.021em 0 #0D0B0A, 0em 0.03em 0 #0D0B0A, -0.021em 0.021em 0 #0D0B0A, -0.03em 0em 0 #0D0B0A, -0.021em -0.021em 0 #0D0B0A, 0em -0.03em 0 #0D0B0A, 0.021em -0.021em 0 #0D0B0A; }
+  .echo-copy {
+    position: absolute; inset: 0; pointer-events: none; text-shadow: none;
+    -webkit-text-fill-color: transparent; -webkit-text-stroke: max(1.5px, 0.022em) var(--e1);
+  }
+  .echo-copy.e1 { transform: translate(0.05em, 0.05em); }
+  .echo-copy.e2 { transform: translate(0.1em, 0.1em); -webkit-text-stroke-color: var(--e2); opacity: 0.72; }
+  .echo-copy.e3 { transform: translate(0.15em, 0.15em); -webkit-text-stroke-color: var(--e3); opacity: 0.45; }
+
+  /* Sticky notes: one note per line, the two before it peeking out behind */
+  .note {
+    --tone: var(--note-a);
+    position: absolute; display: grid; place-items: center; padding: var(--note-pad);
+    background: linear-gradient(to bottom, rgba(0, 0, 0, 0.07), rgba(0, 0, 0, 0) 15%), var(--tone);
+    box-shadow: 0 0.6vmin 1.8vmin rgba(0, 0, 0, 0.35);
+  }
+  .note[data-tone="1"] { --tone: var(--note-b); }
+  .note[data-tone="2"] { --tone: var(--note-c); }
+  .note .line {
+    width: 100%; max-width: none; display: block; overflow: visible; -webkit-line-clamp: none;
+    color: #0D0B0A; -webkit-text-fill-color: #0D0B0A; text-shadow: none;
+  }
+  .note .line.idle { opacity: 0.5; }
+  .note .shade { position: absolute; inset: 0; background: rgba(13, 11, 10, 0.3); pointer-events: none; }
+
   @media (prefers-reduced-motion: reduce) {
     #stage[data-layout="spotlight"] .roll, .roll .line { transition: none !important; }
     .typing i { animation: none; opacity: 0.6; }
@@ -533,6 +664,67 @@
   .tile-art[data-layout="chat"] .p { background: var(--bubble); color: var(--ctx); font-size: 10px; }
   .tile-art[data-layout="chat"] .c { background: var(--bubble-cur); color: var(--cur); font-size: 11px; }
   .tile-art[data-layout="chat"] .n { display: none; }
+  /* Playful additions */
+  .tile-art[data-layout="sticker"] .p, .tile-art[data-layout="sticker"] .n,
+  .tile-art[data-layout="bounce"] .p, .tile-art[data-layout="bounce"] .n,
+  .tile-art[data-layout="flipboard"] .n,
+  .tile-art[data-layout="labelmaker"] .p, .tile-art[data-layout="labelmaker"] .n,
+  .tile-art[data-layout="echo"] .p, .tile-art[data-layout="comic"] .p { display: none; }
+  .tile-art[data-layout="sticker"] .c { font-size: calc(23px * var(--font-fit)); white-space: normal; overflow: visible; rotate: -4deg; }
+  .tile-art[data-layout="comic"] { justify-content: flex-start; padding-top: 11px; }
+  .tile-art[data-layout="comic"] .c {
+    position: relative; overflow: visible; white-space: normal; max-width: 86%;
+    font-size: calc(12px * var(--font-fit)); line-height: 1.1; padding: 7px 14px 8px;
+    background: #FBFBFA; border: 2px solid #0D0B0A; border-radius: 50%;
+  }
+  .tile-art[data-layout="comic"] .c::before, .tile-art[data-layout="comic"] .c::after {
+    content: ""; position: absolute; left: 24%; clip-path: polygon(0 0, 100% 0, 0 100%);
+  }
+  .tile-art[data-layout="comic"] .c::before { bottom: -12px; width: 16px; height: 13px; margin-left: -3px; background: #0D0B0A; }
+  .tile-art[data-layout="comic"] .c::after { bottom: -8px; width: 10px; height: 10px; background: #FBFBFA; }
+  .tile-art[data-layout="comic"] .n {
+    position: absolute; left: 50%; bottom: 7px; translate: -50% 0; max-width: 84%;
+    font-size: 8px; padding: 1px 6px; background: #FBFBFA; border: 1.5px solid #0D0B0A;
+    color: #0D0B0A; -webkit-text-fill-color: #0D0B0A;
+  }
+  .tile-art[data-layout="bounce"] .c { font-size: calc(21px * var(--font-fit)); white-space: normal; overflow: visible; }
+  .tile-art[data-layout="bounce"] .w:nth-child(3n+2) { color: var(--w2); }
+  .tile-art[data-layout="bounce"] .w:nth-child(3n+3) { color: var(--w3); }
+  .tile-art[data-layout="bounce"] .w:last-child { display: inline-block; translate: 0 -0.3em; }
+  .tile-art[data-layout="flipboard"] .p { font-size: 8px; opacity: 0.5; color: #FBFBFA; -webkit-text-fill-color: #FBFBFA; }
+  .tile-art[data-layout="flipboard"] .c {
+    display: flex; flex-wrap: wrap; justify-content: center; gap: 2px; white-space: normal; overflow: visible;
+    padding: 4px; background: var(--board); border-radius: 4px; font-size: calc(15px * var(--font-fit)); line-height: 1.45;
+  }
+  .tile-art[data-layout="flipboard"] .kw { display: flex; gap: 2px; }
+  .tile-art[data-layout="flipboard"] .k { position: relative; width: 0.95em; height: 1.45em; background: var(--cell); border-radius: 2px; text-align: center; }
+  .tile-art[data-layout="flipboard"] .k::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 1px; background: rgba(0, 0, 0, 0.6); }
+  .tile-art[data-layout="labelmaker"] .c {
+    display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 4px; white-space: normal; overflow: visible;
+    font-size: calc(13px * var(--font-fit));
+  }
+  .tile-art[data-layout="labelmaker"] .w { background: var(--tape); color: #FBFBFA; padding: 2px 6px 1px; border-radius: 2px; rotate: -1.6deg; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3); }
+  .tile-art[data-layout="labelmaker"] .w:nth-child(2n) { rotate: 1.3deg; }
+  .tile-art[data-layout="echo"] .c { position: relative; overflow: visible; white-space: normal; font-size: calc(20px * var(--font-fit)); }
+  .tile-art[data-layout="echo"] .e { position: absolute; inset: 0; -webkit-text-fill-color: transparent; -webkit-text-stroke: 1px var(--e1); text-shadow: none; }
+  .tile-art[data-layout="echo"] .e1 { translate: 1.5px 1.5px; }
+  .tile-art[data-layout="echo"] .e2 { translate: 3px 3px; -webkit-text-stroke-color: var(--e2); opacity: 0.72; }
+  .tile-art[data-layout="echo"] .e3 { translate: 4.5px 4.5px; -webkit-text-stroke-color: var(--e3); opacity: 0.45; }
+  .tile-art[data-layout="echo"] .m { position: relative; }
+  .tile-art[data-layout="echo"] .n { font-size: calc(8px * var(--font-fit)); margin-top: 4px; }
+  .tile-art[data-layout="stickynotes"] .p, .tile-art[data-layout="stickynotes"] .n {
+    position: absolute; top: 12px; width: 62px; height: 62px; padding: 6px; white-space: normal;
+    font-size: 8px; color: #0D0B0A; -webkit-text-fill-color: #0D0B0A; text-shadow: none;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3); filter: brightness(0.8);
+  }
+  .tile-art[data-layout="stickynotes"] .p { left: calc(50% - 52px); background: var(--note-b); rotate: -8deg; }
+  .tile-art[data-layout="stickynotes"] .n { left: calc(50% - 6px); top: 7px; background: var(--note-c); rotate: 7deg; }
+  .tile-art[data-layout="stickynotes"] .c {
+    position: relative; z-index: 1; width: 70px; height: 70px; margin-top: 10px; padding: 6px; white-space: normal;
+    display: flex; align-items: center; justify-content: center; background: var(--note-a); rotate: 2.5deg;
+    font-size: calc(12px * var(--font-fit)); line-height: 1.1; box-shadow: 0 3px 6px rgba(0, 0, 0, 0.35);
+  }
+
   /* Font tiles: a sample line in each font, in the colours of the style now selected */
   .sheet h4 { font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: #8a8a8a; margin: 14px 0 8px; font-weight: 700; }
   .tiles.fonts { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
@@ -543,6 +735,12 @@
   }
   .tile-art[data-layout="font"][data-style="chat"] .c { background: var(--bubble-cur); padding: 2px 9px; border-radius: 9px 9px 9px 3px; }
   .tile-art[data-layout="font"][data-style="duo"] { background: #0D0B0A; }
+  .tile-art[data-layout="font"][data-style="sticker"] .c { rotate: -3deg; }
+  .tile-art[data-layout="font"][data-style="comic"] .c { background: #FBFBFA; border: 2px solid #0D0B0A; border-radius: 50%; padding: 4px 12px; }
+  .tile-art[data-layout="font"][data-style="flipboard"] .c { background: var(--cell); padding: 2px 8px; border-radius: 4px; }
+  .tile-art[data-layout="font"][data-style="labelmaker"] .c { background: var(--tape); padding: 3px 9px; border-radius: 2px; rotate: -1.5deg; }
+  .tile-art[data-layout="font"][data-style="stickynotes"] .c { background: var(--note-a); padding: 4px 10px; rotate: -2deg; box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3); }
+
   .chips { display: flex; flex-wrap: wrap; gap: 8px; }
   .chips button { padding: 9px 15px; background: #3a3a3a; color: #fff; font-size: 17px; }
   .chips button[aria-pressed="true"] { background: #EDB183; color: #0D0B0A; }
@@ -1112,7 +1310,7 @@ const timeline = {
   sync() {
     if (this.gen === player.clockGen && this.playing === player.playing) return;
     const pos = positionMs();
-    const now = document.timeline.currentTime ?? performance.now();
+    const now = performance.now();   // same clock as positionMs(); the frame time is stale after a slow rebuild
     for (const { anim, origin } of this.items) {
       const local = pos - origin;
       if (player.playing) anim.startTime = now - local;
@@ -1360,10 +1558,18 @@ function buildRoll(view, sameBase, mode) {
     roll.centres = rows.map((r, i) => roll.tops[i] + roll.heights[i] / 2);
     if (mode === 'credits' && view.synced && !reducedMotion.matches) {
       // One continuous roll for the whole song: each line crosses the middle at its timestamp.
-      const mid = H / 2;
+      const mid = H / 2, top = Math.max(84, H * 0.16);   // while current, a line stays below the top fade (16vh)
       const pts = [[0, mid - roll.centres[0]]];
       lines.forEach((l, i) => {
-        const t = Math.max(l.t, pts[pts.length - 1][0]);
+        let t = Math.max(l.t, pts[pts.length - 1][0]);
+        // A tall line would otherwise end its time partly off the top: hold its top at `top` until the next
+        // line starts, then catch up quickly (that next line reaches the middle up to 0.45 s late).
+        const hold = top - roll.tops[i];
+        if (mid - roll.centres[i + 1] < hold) {
+          pts.push([t, hold]);
+          const nextT = i + 1 < lines.length ? lines[i + 1].t : t + 4000;
+          t += Math.max(1, Math.min(450, (nextT - t) * 0.3));
+        }
         pts.push([t, mid - roll.centres[i + 1]]);
       });
       const lastT = pts[pts.length - 1][0] + 6000;
@@ -1518,6 +1724,456 @@ Object.assign(LAYOUTS, {
   credits: (view, style, sameBase) => buildRoll(view, sameBase, 'credits'),
   flash: buildFlash,
   chat: (view, style, sameBase) => buildChat(view, sameBase),
+});
+
+/* ---------- Playful layouts: Sticker, Comic, Bounce, Flipboard, Label maker, Echo, Sticky notes ---------- */
+// Each new line gets one short entrance effect, anchored to the line's start on the song clock, so pause,
+// seek and the sync buttons keep it in step and it never runs past its own line. With reduced motion, or
+// lyrics without timings, the line is simply shown.
+function lineFx(view) {
+  if (!animated(view)) return null;
+  const { start, dur } = lineWindow(view.lines, view.idx);
+  return { start, dur, ms: (want) => Math.max(1, Math.min(want, dur)) };
+}
+const lineText = (view) => (view.idx >= 0 ? view.lines[view.idx].text || '♪' : '♪');
+/* Where the text is drawn (glyph boxes, after any tilt or offset). */
+function textBox(el) {
+  const range = document.createRange();
+  range.selectNodeContents(el);
+  const rects = [...range.getClientRects()].filter((r) => r.width > 0 && r.height > 0);
+  if (!rects.length) return el.getBoundingClientRect();
+  return {
+    left: Math.min(...rects.map((r) => r.left)), right: Math.max(...rects.map((r) => r.right)),
+    top: Math.min(...rects.map((r) => r.top)), bottom: Math.max(...rects.map((r) => r.bottom)),
+  };
+}
+/* Keep a tilted or decorated line, with `padEm` of decoration round it, on screen and clear of the
+   full-screen button, writing it smaller if needed. */
+function keepClear(el, padEm, sizeEl = el) {
+  const fs = $('btnFs').getBoundingClientRect();
+  const W = window.innerWidth, H = window.innerHeight;
+  for (let i = 0; i < 40; i++) {
+    const px = parseFloat(getComputedStyle(sizeEl).fontSize);
+    const pad = padEm * px, r = textBox(el);
+    const under = fs.width > 0 && r.right + pad > fs.left - 6 && r.top - pad < fs.bottom + 6;
+    if (r.left - pad >= 6 && r.right + pad <= W - 6 && r.top - pad >= 6 && r.bottom + pad <= H - 6 && !under) return;
+    if (px <= 12) return;
+    sizeEl.style.fontSize = px * 0.95 + 'px';
+  }
+}
+
+/* Sticker: one line as a die-cut sticker, tilted left and right in turn, slapped on with a small overshoot. */
+function buildSticker(view) {
+  resetStage('sticker');
+  const H = window.innerHeight, W = window.innerWidth;
+  const el = currentEl(view);
+  const n = Math.max(view.idx, 0);
+  el.style.rotate = (n % 2 ? 1 : -1) * (2.2 + (n % 3) * 0.7) + 'deg';
+  stage.replaceChildren(el);
+  fillFit(el, W * 0.82, (H - 104) * Math.min(1, 0.7 * currentScale), H * 0.3 * currentScale);
+  keepClear(el, 0.26);
+  const fx = lineFx(view);
+  if (fx) {
+    timeline.add(el, [
+      { opacity: 0, transform: 'scale(1.32)', easing: 'cubic-bezier(0.3, 0, 0.7, 1)' },
+      { opacity: 1, transform: 'scale(0.95)', offset: 0.62, easing: 'cubic-bezier(0.2, 0.6, 0.4, 1)' },
+      { opacity: 1, transform: 'scale(1)' },
+    ], { duration: fx.ms(380) }, fx.start);
+  }
+}
+
+/* Comic: the line in a speech balloon (an ellipse round the text, with a tail), the next line in a caption. */
+const SVG_NS = 'http://www.w3.org/2000/svg';
+function buildComic(view) {
+  resetStage('comic');
+  const H = window.innerHeight, W = window.innerWidth;
+  const art = document.createElement('div'); art.className = 'comic-art';
+  const balloon = document.createElement('div'); balloon.className = 'balloon';
+  const cur = currentEl(view);
+  balloon.appendChild(cur); art.appendChild(balloon);
+  const nextText = textOf(view.lines, view.idx + 1);
+  const cap = document.createElement('div'); cap.className = 'caption';
+  const nxt = lineEl(nextText || ' ', 'context');
+  cap.appendChild(nxt);
+  if (!nextText) cap.hidden = true;
+  stage.append(art, cap);
+  fitHeight(nxt, H * 0.1);
+  const bw = Math.max(3, Math.min(7, Math.min(W, H) * 0.006));
+  const tailH = H * 0.075;
+  const top = 80;
+  const bottom = (nextText ? cap.getBoundingClientRect().top - H * 0.025 : H - 20) - tailH;
+  const availW = W * 0.9, availH = (bottom - top) * Math.min(1, 0.9 * currentScale);
+  // The text uses the middle of the balloon, so an ellipse drawn round it clears every corner of the text.
+  const K = 1.47;
+  balloon.style.setProperty('--bw', bw + 'px');
+  fillFit(cur, availW / K - 2 * bw, availH / K - 2 * bw, H * 0.26 * currentScale);
+  const t = textBox(cur);
+  const tw = t.right - t.left, th = t.bottom - t.top;
+  const BW = Math.min(availW, Math.max(tw * K + 2 * bw, (th * K + 2 * bw) * 1.25));
+  const BH = Math.min(availH, Math.max(th * K + 2 * bw, BW * 0.36));
+  const cx = W / 2, cy = top + (bottom - top) / 2;
+  Object.assign(balloon.style, { width: BW + 'px', height: BH + 'px', left: cx - BW / 2 + 'px', top: cy - BH / 2 + 'px' });
+  // Tail: drawn over the balloon so it joins without a line; its white covers the border where it meets.
+  const a = BW / 2, b = BH / 2;
+  const edgeY = (x) => cy + b * Math.sqrt(Math.max(0, 1 - ((x - cx) / a) ** 2));
+  const x1 = cx - a * 0.46, x2 = cx - a * 0.16;
+  const tip = { x: Math.max(W * 0.04, cx - a * 0.7), y: cy + b + tailH * 0.92 };
+  const y1 = edgeY(x1) - bw / 2, y2 = edgeY(x2) - bw / 2;
+  const svg = document.createElementNS(SVG_NS, 'svg');
+  svg.setAttribute('class', 'tail'); svg.setAttribute('aria-hidden', 'true');
+  svg.setAttribute('width', W); svg.setAttribute('height', H); svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  const fill = document.createElementNS(SVG_NS, 'path');
+  fill.setAttribute('d', `M${x1} ${y1 - bw} L${tip.x} ${tip.y} L${x2} ${y2 - bw} Z`);
+  fill.setAttribute('fill', '#FBFBFA');
+  const edge = document.createElementNS(SVG_NS, 'path');
+  edge.setAttribute('d', `M${x1} ${y1} L${tip.x} ${tip.y} L${x2} ${y2}`);
+  edge.setAttribute('fill', 'none'); edge.setAttribute('stroke', '#0D0B0A');
+  edge.setAttribute('stroke-width', bw); edge.setAttribute('stroke-linejoin', 'round');
+  svg.append(fill, edge);
+  art.appendChild(svg);
+  art.style.transformOrigin = `${tip.x}px ${tip.y}px`;
+  const fx = lineFx(view);
+  if (fx) {
+    timeline.add(art, [
+      { opacity: 0, transform: 'scale(0.25)', easing: 'cubic-bezier(0.2, 0.7, 0.3, 1)' },
+      { opacity: 1, transform: 'scale(1.05)', offset: 0.7, easing: 'ease-in-out' },
+      { opacity: 1, transform: 'scale(1)' },
+    ], { duration: fx.ms(340) }, fx.start);
+  }
+}
+
+/* Bounce: the line sized to fill; its words drop in one at a time and stay. */
+function buildBounce(view) {
+  resetStage('bounce');
+  const H = window.innerHeight, W = window.innerWidth;
+  const el = currentEl(view);
+  const words = el.textContent.split(/\s+/).filter(Boolean);
+  el.textContent = '';
+  const spans = words.map((w, i) => {
+    if (i) el.appendChild(document.createTextNode(' '));
+    const s = document.createElement('span');
+    s.className = 'bw'; s.dataset.c = String(i % 3); s.textContent = w;
+    el.appendChild(s);
+    return s;
+  });
+  stage.replaceChildren(el);
+  fillFit(el, W * 0.9, (H - 104) * Math.min(1, 0.72 * currentScale), H * 0.3 * currentScale);
+  const fx = lineFx(view);
+  if (!fx) return;
+  // Each word lands at its share of the line (longer words take longer); the last lands well before the end.
+  const anim = Math.min(420, Math.max(fx.dur * 0.3, Math.min(120, fx.dur)));
+  const spread = Math.max(0, Math.min(fx.dur * 0.7, fx.dur - anim));
+  const total = words.reduce((n, w) => n + w.length + 1, 0);
+  let acc = 0;
+  spans.forEach((s) => {
+    const delay = (spread * acc) / total;
+    acc += s.textContent.length + 1;
+    timeline.add(s, [
+      { opacity: 0, transform: 'translateY(-0.75em)', easing: 'cubic-bezier(0.5, 0, 1, 0.6)' },
+      { opacity: 1, transform: 'translateY(0)', offset: 0.5, easing: 'cubic-bezier(0, 0.4, 0.5, 1)' },
+      { opacity: 1, transform: 'translateY(-0.17em)', offset: 0.74, easing: 'cubic-bezier(0.5, 0, 1, 0.6)' },
+      { opacity: 1, transform: 'translateY(0)' },
+    ], { delay, duration: anim }, fx.start);
+  });
+}
+
+/* Flipboard: a split-flap board in capitals, one character per cell, flipping left to right. */
+const flipCanvas = document.createElement('canvas').getContext('2d');
+function flipMetrics(el, chars) {
+  const cs = getComputedStyle(el);
+  flipCanvas.font = `${cs.fontWeight} 100px ${cs.fontFamily}`;
+  let w = 0, asc = 0, desc = 0;
+  for (const ch of new Set(chars)) {
+    if (!ch.trim()) continue;
+    const m = flipCanvas.measureText(ch);
+    w = Math.max(w, m.width, m.actualBoundingBoxLeft + m.actualBoundingBoxRight);
+    asc = Math.max(asc, m.actualBoundingBoxAscent); desc = Math.max(desc, m.actualBoundingBoxDescent);
+  }
+  const f = flipCanvas.measureText('H');
+  // Cell width: the widest character plus a margin. Height: every glyph, accents included, plus a margin.
+  return {
+    kw: Math.max(w, 30) / 100 + 0.16, kh: Math.max((asc + desc) / 100, 0.75) + 0.3,
+    asc: asc / 100, desc: desc / 100, fa: f.fontBoundingBoxAscent / 100, fd: f.fontBoundingBoxDescent / 100,
+  };
+}
+/* Rows of at most `cols` characters, keeping words whole where they fit. */
+function flipRows(text, cols) {
+  const rows = [];
+  let row = [], broke = false;
+  for (let w of text.split(' ').filter(Boolean).map((x) => [...x])) {
+    while (w.length > cols) {
+      if (row.length) { rows.push(row); row = []; }
+      rows.push(w.slice(0, cols)); w = w.slice(cols); broke = true;
+    }
+    if (!w.length) continue;
+    if (!row.length) row = w;
+    else if (row.length + 1 + w.length <= cols) row = [...row, ' ', ...w];
+    else { rows.push(row); row = w; }
+  }
+  if (row.length) rows.push(row);
+  return { rows: rows.length ? rows : [[' ']], broke };
+}
+function fillBoard(board, rows, cols, px, M, centre) {
+  const pad = 0.32, g = 0.1 * M.kw + 0.03;
+  board.style.fontSize = px + 'px';
+  board.style.setProperty('--cols', cols);
+  board.style.setProperty('--cw', M.kw + 'em'); board.style.setProperty('--ch', M.kh + 'em');
+  board.style.setProperty('--g', g + 'em'); board.style.setProperty('--rg', g * 1.3 + 'em');
+  board.style.setProperty('--pad', pad + 'em');
+  // Centre the glyphs' ink (capitals, accents and descenders) in each cell.
+  const base = (M.kh - (M.fa + M.fd)) / 2 + M.fa;
+  board.style.setProperty('--shift', (M.kh / 2 - (base + (M.desc - M.asc) / 2)) + 'em');
+  const cells = [];
+  const frag = document.createDocumentFragment();
+  rows.forEach((row, r) => {
+    const off = centre ? Math.floor((cols - row.length) / 2) : 0;
+    for (let c = 0; c < cols; c++) {
+      const ch = row[c - off] ?? ' ';
+      const cell = document.createElement('span');
+      cell.className = 'cell'; cell.setAttribute('aria-hidden', 'true');
+      let glyph = null;
+      if (ch.trim()) {
+        glyph = document.createElement('span');
+        glyph.className = 'ch'; glyph.textContent = ch;
+        cell.appendChild(glyph);
+      }
+      frag.appendChild(cell);
+      cells.push({ glyph, r, c });
+    }
+  });
+  board.appendChild(frag);
+  return { cells, wU: cols * M.kw + (cols - 1) * g + 2 * pad, hU: rows.length * M.kh + (rows.length - 1) * g * 1.3 + 2 * pad };
+}
+function buildFlipboard(view) {
+  resetStage('flipboard');
+  const H = window.innerHeight, W = window.innerWidth;
+  const text = lineText(view);
+  const board = currentEl(view);
+  board.classList.add('board');
+  board.textContent = '';
+  const sr = document.createElement('span'); sr.className = 'sr'; sr.textContent = text;   // read once, as words
+  board.appendChild(sr);
+  stage.replaceChildren(board);
+  const upper = getComputedStyle(board).textTransform === 'uppercase';
+  const shown = (t) => (upper ? t.toLocaleUpperCase('es') : t);
+  const prevText = view.idx > 0 ? view.lines[view.idx - 1].text || '♪' : '';
+  const M = flipMetrics(board, [...shown(text + prevText)]);
+  const g = 0.1 * M.kw + 0.03, pad = 0.32;
+  const availW = W * 0.92, availH = (H - 84 - 24) * Math.min(1, 0.84 * currentScale);
+  const maxPx = H * 0.24 * currentScale;
+  const size = (cols, n) => Math.min(availW / (cols * M.kw + (cols - 1) * g + 2 * pad), availH / (n * M.kh + (n - 1) * g * 1.3 + 2 * pad), maxPx);
+  let best;
+  if (text.trim() === '♪') best = { cols: 7, rows: [['♪']], px: size(7, 1), centre: true };
+  else {
+    // Words stay whole unless that would make the board too small to read; at equal size, fewer rows.
+    const chars = [...shown(text)].length;
+    let whole = null, split = null;
+    for (let cols = 1; cols <= Math.max(1, chars); cols++) {
+      const { rows, broke } = flipRows(shown(text), cols);
+      const used = Math.max(...rows.map((r) => r.length));
+      const px = size(used, rows.length);
+      const score = px - rows.length * 0.01;
+      const cand = { cols: used, rows, px, score };
+      if (broke) { if (!split || score > split.score) split = cand; }
+      else if (!whole || score > whole.score) whole = cand;
+    }
+    best = whole && (whole.px >= Math.max(22, H * 0.03) || !split) ? whole : split;
+  }
+  const { cells, hU, wU } = fillBoard(board, best.rows, best.cols, best.px, M, best.centre);
+  // The line before stays on a dimmed row above, when there is room.
+  if (prevText) {
+    const pPx = Math.max(12, best.px * 0.36);
+    const cols = Math.max(1, Math.floor(((wU * best.px) / pPx - 2 * pad + g) / (M.kw + g)));
+    let chars = [...shown(prevText)];
+    if (chars.length > cols) {
+      chars = chars.slice(0, Math.max(1, cols - 1));
+      const sp = chars.lastIndexOf(' ');
+      if (sp > cols * 0.5) chars = chars.slice(0, sp);
+      chars.push('…');
+    }
+    const gap = best.px * 0.3;
+    const prevH = (M.kh + 2 * pad) * pPx;
+    if (prevH + gap + hU * best.px <= (H - 84 - 24) * Math.min(1, 0.92 * currentScale)) {
+      const prev = lineEl('', 'context board prev');
+      prev.textContent = '';
+      const psr = document.createElement('span'); psr.className = 'sr'; psr.textContent = prevText;
+      prev.appendChild(psr);
+      prev.style.setProperty('--prev-gap', gap + 'px');
+      fillBoard(prev, [chars], cols, pPx, M, false);
+      stage.insertBefore(prev, board);
+    }
+  }
+  const fx = lineFx(view);
+  if (!fx) return;
+  const flip = Math.min(240, fx.dur * 0.3);
+  const spread = Math.max(0, Math.min(800, fx.dur * 0.55, fx.dur - flip));
+  const R = best.rows.length;
+  for (const { glyph, r, c } of cells) {
+    if (!glyph) continue;
+    const delay = spread * 0.9 * (best.cols > 1 ? c / (best.cols - 1) : 0) + spread * 0.1 * (R > 1 ? r / (R - 1) : 0);
+    timeline.add(glyph, [
+      { transform: 'rotateX(-90deg)', opacity: 0 },
+      { transform: 'rotateX(-90deg)', opacity: 1, offset: 0.01 },
+      { transform: 'rotateX(14deg)', offset: 0.72 },
+      { transform: 'rotateX(0deg)' },
+    ], { delay, duration: flip }, fx.start);
+  }
+}
+
+/* Label maker: each word on its own strip of embossed tape, a degree or two off straight. */
+const TAPE_TILT = [-1.6, 1.1, -0.7, 1.8, -1.2, 0.8, -1.9, 1.4];
+function buildLabel(view) {
+  resetStage('labelmaker');
+  const H = window.innerHeight, W = window.innerWidth;
+  const el = currentEl(view);
+  el.classList.add('tapes');
+  const words = el.textContent.split(/\s+/).filter(Boolean);
+  el.textContent = '';
+  const first = Math.max(view.idx, 0) * 3;
+  const tapes = words.map((w, i) => {
+    if (i) el.appendChild(document.createTextNode(' '));
+    const t = document.createElement('span');
+    t.className = 'tape'; t.textContent = w;
+    t.style.rotate = TAPE_TILT[(first + i) % TAPE_TILT.length] + 'deg';
+    el.appendChild(t);
+    return t;
+  });
+  stage.replaceChildren(el);
+  fillFit(el, W * 0.88, (H - 104) * Math.min(1, 0.7 * currentScale), H * 0.2 * currentScale);
+  keepClear(el, 0.5);
+  const fx = lineFx(view);
+  if (!fx) return;
+  const anim = Math.min(180, fx.dur * 0.4);
+  const step = tapes.length > 1 ? Math.max(0, Math.min(110, (Math.min(fx.dur * 0.5, 1100) - anim) / (tapes.length - 1))) : 0;
+  tapes.forEach((t, i) => timeline.add(t, [
+    { opacity: 0, transform: 'translateY(-0.3em) scale(1.08)' },
+    { opacity: 1, transform: 'translateY(0.03em) scale(0.99)', offset: 0.7 },
+    { opacity: 1, transform: 'none' },
+  ], { delay: step * i, duration: anim }, fx.start));
+}
+
+/* Echo: the line solid, with three outlined copies stacked behind it that spring out on each new line. */
+function buildEcho(view) {
+  resetStage('echo');
+  const H = window.innerHeight, W = window.innerWidth;
+  const cur = currentEl(view);
+  const text = cur.textContent;
+  cur.textContent = '';
+  const main = document.createElement('span');
+  main.className = 'echo-main'; main.textContent = text;
+  cur.appendChild(main);
+  const nxt = nextEl(view);
+  stage.append(cur, nxt);
+  fitHeight(nxt, H * 0.12);
+  const usable = H - 104 - nxt.getBoundingClientRect().height - H * 0.024;
+  fillFit(cur, W * 0.84, usable * Math.min(1, 0.76 * currentScale), H * 0.3 * currentScale);
+  // Copies are added after sizing (their offsets would otherwise count as overflow); screen readers skip them.
+  const copies = [3, 2, 1].map((k) => {
+    const c = document.createElement('span');
+    c.className = 'echo-copy e' + k; c.dataset.k = String(k); c.textContent = text;
+    c.setAttribute('aria-hidden', 'true');
+    return c;
+  });
+  cur.prepend(...copies);
+  keepClear(cur, 0.14);
+  const fx = lineFx(view);
+  if (!fx) return;
+  const duration = Math.max(1, Math.min(560, fx.dur - 90));
+  for (const c of copies) {
+    const k = Number(c.dataset.k), d = 0.05 * k, op = [1, 0.72, 0.45][k - 1];
+    timeline.add(c, [
+      { transform: 'translate(0em, 0em)', opacity: 0 },
+      { transform: `translate(${d * 1.7}em, ${d * 1.7}em)`, opacity: op, offset: 0.45, easing: 'cubic-bezier(0.3, 0, 0.4, 1)' },
+      { transform: `translate(${d * 0.85}em, ${d * 0.85}em)`, opacity: op, offset: 0.75 },
+      { transform: `translate(${d}em, ${d}em)`, opacity: op },
+    ], { delay: (k - 1) * Math.min(45, fx.dur * 0.04), duration }, fx.start);
+  }
+}
+
+/* Sticky notes: each line on its own note; the two before it peek out behind, dimmed. */
+const NOTE_TILT = [-3.2, 2.6, -1.8, 3.4, -2.6, 1.9];
+const NOTE_SPOTS = [{ x: 0, y: 0 }, { x: -0.11, y: -0.065 }, { x: 0.1, y: -0.1 }, { x: 0.18, y: -0.2 }];
+function buildNotes(view) {
+  resetStage('stickynotes');
+  const H = window.innerHeight, W = window.innerWidth;
+  const { lines, idx } = view;
+  const fsr = $('btnFs').getBoundingClientRect();
+  const tilt = (i) => NOTE_TILT[((i % 6) + 6) % 6];
+  const place = (spot, i, side) => `translate(${spot.x * side}px, ${spot.y * side}px) rotate(${tilt(i)}deg)`;
+  const cx = W / 2, cy = 84 + (H - 84 - 24) / 2;
+  const tall = isPortrait() ? 1.3 : 1;          // portrait: a taller note uses the height
+  let side = Math.min(W * (isPortrait() ? 0.74 : 0.56), ((H - 84 - 24) * 0.84) / tall);
+  let notes = [];
+  for (let attempt = 0; attempt < 12; attempt++) {
+    stage.replaceChildren();
+    notes = [];
+    for (let back = 2; back >= 0; back--) {
+      const i = idx - back;
+      if (back > 0 && i < 0) continue;            // nothing sung before it yet
+      const n = document.createElement('div');
+      n.className = 'note' + (back ? ' back' : ' front');
+      n.dataset.tone = String((((i < 0 ? 0 : i) % 3) + 3) % 3);
+      Object.assign(n.style, { width: side + 'px', height: side * tall + 'px', left: cx - side / 2 + 'px', top: cy - (side * tall) / 2 + 'px' });
+      n.style.setProperty('--note-pad', side * 0.09 + 'px');
+      n.style.transform = place(NOTE_SPOTS[back], i, side);
+      const line = back ? lineEl(lines[i].text, 'context') : currentEl(view);
+      n.appendChild(line);
+      if (back) {
+        const shade = document.createElement('div'); shade.className = 'shade';
+        n.appendChild(shade);
+      }
+      stage.appendChild(n);
+      fillFit(line, side * 0.82, (side * tall - side * 0.18) * (back ? 1 : Math.min(1, 0.8 * currentScale)), H * 0.22 * currentScale);
+      notes.push({ el: n, back, i, line });
+    }
+    const boxes = notes.map((n) => n.el.getBoundingClientRect());
+    const front = textBox(notes[notes.length - 1].line);
+    const inside = boxes.every((b) => b.left >= 8 && b.right <= W - 8 && b.top >= 8 && b.bottom <= H - 8);
+    const under = fsr.width > 0 && boxes.some((b) => b.right > fsr.left - 6 && b.top < fsr.bottom + 6)
+      && front.right > fsr.left - 6 && front.top < fsr.bottom + 6;
+    if (inside && !under) break;
+    side *= 0.93;
+  }
+  const fx = lineFx(view);
+  if (!fx) return;
+  const d = fx.ms(440);
+  for (const { el, back, i } of notes) {
+    const to = place(NOTE_SPOTS[back], i, side);
+    if (!back) {
+      timeline.add(el, [
+        { opacity: 0, transform: `translate(0px, ${-0.35 * side}px) rotate(${tilt(i) - 9}deg) scale(1.06)`, easing: 'cubic-bezier(0.3, 0.1, 0.4, 1)' },
+        { opacity: 1, transform: `translate(0px, ${0.012 * side}px) rotate(${tilt(i) + 0.8}deg) scale(1)`, offset: 0.78 },
+        { opacity: 1, transform: to },
+      ], { duration: d }, fx.start);
+    } else {
+      // the notes underneath move back one place as the new one lands
+      timeline.add(el, [{ transform: place(NOTE_SPOTS[back - 1], i, side) }, { transform: to }], { duration: d, easing: 'cubic-bezier(0.3, 0.6, 0.3, 1)' }, fx.start);
+      if (back === 1) timeline.add(el.querySelector('.shade'), [{ opacity: 0 }, { opacity: 1 }], { duration: d }, fx.start);
+    }
+  }
+  // The note that was third slides away and fades.
+  if (idx - 3 >= 0) {
+    const n = document.createElement('div');
+    n.className = 'note gone'; n.dataset.tone = String((idx - 3) % 3); n.setAttribute('aria-hidden', 'true');
+    Object.assign(n.style, { width: side + 'px', height: side * tall + 'px', left: cx - side / 2 + 'px', top: cy - (side * tall) / 2 + 'px', opacity: '0' });
+    const shade = document.createElement('div'); shade.className = 'shade';
+    n.appendChild(shade);
+    stage.prepend(n);
+    timeline.add(n, [
+      { opacity: 1, transform: place(NOTE_SPOTS[2], idx - 3, side) },
+      { opacity: 0, transform: place(NOTE_SPOTS[3], idx - 3, side) },
+    ], { duration: d }, fx.start);
+  }
+}
+
+Object.assign(LAYOUTS, {
+  sticker: buildSticker,
+  comic: buildComic,
+  bounce: buildBounce,
+  flipboard: buildFlipboard,
+  labelmaker: buildLabel,
+  echo: buildEcho,
+  stickynotes: buildNotes,
 });
 
 function render() {
@@ -1700,6 +2356,14 @@ const STYLES = {
               sample: ['> the city lights go low', '> Sing it back', ''] },
   chat:     { name: 'Chat', group: 'Playful', font: 'inter', layout: 'chat', tile: 'chat',
               sample: ['the city lights go low', 'Sing it back to me', ''] },
+  sticker:  { name: 'Sticker', group: 'Playful', font: 'fredoka', layout: 'sticker', tile: 'sticker' },
+  comic:    { name: 'Comic', group: 'Playful', font: 'marker', layout: 'comic', tile: 'comic' },
+  bounce:   { name: 'Bounce', group: 'Playful', font: 'poppins', layout: 'bounce', tile: 'bounce' },
+  flipboard: { name: 'Flipboard', group: 'Playful', font: 'bebas', layout: 'flipboard', tile: 'flipboard',
+               sample: ['the city lights', 'Sing it back', ''] },
+  labelmaker: { name: 'Label maker', group: 'Playful', font: 'mono', layout: 'labelmaker', tile: 'labelmaker' },
+  echo:     { name: 'Echo', group: 'Playful', font: 'archivoblack', layout: 'echo', tile: 'echo' },
+  stickynotes: { name: 'Sticky notes', group: 'Playful', font: 'kalam', layout: 'stickynotes', tile: 'stickynotes' },
 };
 const SCALES = [0.85, 1, 1.15, 1.3];
 // Google Fonts families for each choice; Bricolage is already loaded by the page head.
@@ -1786,6 +2450,28 @@ function applyStyle() {
 
 /* ---------- Style chooser ---------- */
 const SAMPLE = ['and the city lights go low', 'Sing it back to me', 'under a silver sky'];
+/* Some previews need their sample split into words or letters, or copied for an echo. */
+function decorateTile(art, kind) {
+  const c = art.querySelector('.c');
+  const text = c.textContent;
+  const span = (cls, t) => { const e = document.createElement('span'); e.className = cls; e.textContent = t; return e; };
+  if (kind === 'bounce' || kind === 'labelmaker') {
+    c.textContent = '';
+    text.split(' ').forEach((w, i) => { if (i) c.append(' '); c.appendChild(span('w', w)); });
+  } else if (kind === 'flipboard') {
+    c.textContent = '';
+    text.split(' ').forEach((w, i) => {   // words stay whole when the preview wraps
+      if (i) c.appendChild(span('k', ''));
+      const g = span('kw', '');
+      [...w].forEach((ch) => g.appendChild(span('k', ch)));
+      c.appendChild(g);
+    });
+  } else if (kind === 'echo') {
+    c.textContent = '';
+    [3, 2, 1].forEach((k) => c.appendChild(span('e e' + k, text)));
+    c.appendChild(span('m', text));
+  }
+}
 function buildChooser() {
   const groups = $('styleGroups');
   for (const group of GROUPS) {
@@ -1808,6 +2494,7 @@ function buildChooser() {
         t.className = cls; t.textContent = (s.sample || SAMPLE)[i];
         art.appendChild(t);
       });
+      decorateTile(art, s.tile || s.layout);
       const name = document.createElement('span');
       name.className = 'tile-name'; name.textContent = s.name;
       btn.append(art, name);
