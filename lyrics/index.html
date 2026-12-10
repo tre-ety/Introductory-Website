@@ -611,9 +611,10 @@
   .tile-name { padding: 7px 10px 8px; font-weight: 700; font-size: 14px; }
   .tile-art {
     --rule: 13px; --band: 4px;
-    position: relative; height: 100px; overflow: hidden;
+    /* the top 32px is kept clear for the favourite star */
+    position: relative; height: 124px; overflow: hidden;
     display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 3px;
-    padding: 8px 10px; text-align: center;
+    padding: 32px 10px 8px; text-align: center;
     background: var(--surface), var(--bg);
     font-family: var(--line-font); font-weight: var(--line-weight); font-stretch: var(--line-stretch);
     letter-spacing: var(--line-tracking); text-transform: var(--case); line-height: 1.15;
@@ -640,7 +641,7 @@
   .tile-art[data-layout="spotlight"] .n { color: var(--cur); opacity: 0.55; }
   .tile-art[data-layout="credits"] .p, .tile-art[data-layout="credits"] .n { color: var(--cur); opacity: 0.36; }
   .tile-art[data-layout="credits"] .c { font-size: calc(13px * var(--font-fit)); }
-  .tile-art[data-layout="typewriter"] { justify-content: flex-start; padding-top: 12px; }
+  .tile-art[data-layout="typewriter"] { justify-content: flex-start; padding-top: 38px; }
   .tile-art[data-layout="typewriter"] .n { display: none; }
   .tile-art[data-layout="poster"] .p { display: none; }
   .tile-art[data-layout="poster"] .c { font-size: calc(25px * var(--font-fit)); line-height: 0.95; white-space: normal; }
@@ -671,7 +672,7 @@
   .tile-art[data-layout="labelmaker"] .p, .tile-art[data-layout="labelmaker"] .n,
   .tile-art[data-layout="echo"] .p, .tile-art[data-layout="comic"] .p { display: none; }
   .tile-art[data-layout="sticker"] .c { font-size: calc(23px * var(--font-fit)); white-space: normal; overflow: visible; rotate: -4deg; }
-  .tile-art[data-layout="comic"] { justify-content: flex-start; padding-top: 11px; }
+  .tile-art[data-layout="comic"] { justify-content: flex-start; padding-top: 36px; }
   .tile-art[data-layout="comic"] .c {
     position: relative; overflow: visible; white-space: normal; max-width: 86%;
     font-size: calc(12px * var(--font-fit)); line-height: 1.1; padding: 7px 14px 8px;
@@ -713,12 +714,12 @@
   .tile-art[data-layout="echo"] .m { position: relative; }
   .tile-art[data-layout="echo"] .n { font-size: calc(8px * var(--font-fit)); margin-top: 4px; }
   .tile-art[data-layout="stickynotes"] .p, .tile-art[data-layout="stickynotes"] .n {
-    position: absolute; top: 12px; width: 62px; height: 62px; padding: 6px; white-space: normal;
+    position: absolute; top: 40px; width: 62px; height: 62px; padding: 6px; white-space: normal;
     font-size: 8px; color: #0D0B0A; -webkit-text-fill-color: #0D0B0A; text-shadow: none;
     box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3); filter: brightness(0.8);
   }
   .tile-art[data-layout="stickynotes"] .p { left: calc(50% - 52px); background: var(--note-b); rotate: -8deg; }
-  .tile-art[data-layout="stickynotes"] .n { left: calc(50% - 6px); top: 7px; background: var(--note-c); rotate: 7deg; }
+  .tile-art[data-layout="stickynotes"] .n { left: calc(50% - 6px); top: 35px; background: var(--note-c); rotate: 7deg; }
   .tile-art[data-layout="stickynotes"] .c {
     position: relative; z-index: 1; width: 70px; height: 70px; margin-top: 10px; padding: 6px; white-space: normal;
     display: flex; align-items: center; justify-content: center; background: var(--note-a); rotate: 2.5deg;
@@ -728,7 +729,7 @@
   /* Font tiles: a sample line in each font, in the colours of the style now selected */
   .sheet h4 { font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: #8a8a8a; margin: 14px 0 8px; font-weight: 700; }
   .tiles.fonts { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
-  .tile-art[data-layout="font"] { height: 78px; padding: 6px 10px; }
+  .tile-art[data-layout="font"] { height: 96px; padding: 34px 10px 8px; }   /* top band clear for the star */
   .tile-art[data-layout="font"] .c {
     font-size: calc(18px * var(--font-fit)); line-height: min(var(--line-leading), 1.3);
     white-space: normal; text-wrap: balance; overflow: visible;
@@ -741,6 +742,26 @@
   .tile-art[data-layout="font"][data-style="labelmaker"] .c { background: var(--tape); padding: 3px 9px; border-radius: 2px; rotate: -1.5deg; }
   .tile-art[data-layout="font"][data-style="stickynotes"] .c { background: var(--note-a); padding: 4px 10px; rotate: -2deg; box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3); }
 
+  /* Favourites: a star at the top right of every card. The star is its own button beside the card's
+     button (never inside it); its touch area is 44 x 44 px and the visible chip sits in its corner. */
+  .card { position: relative; display: flex; min-width: 0; }
+  .card > .tile { flex: 1 1 auto; min-width: 0; }
+  .fav {
+    position: absolute; top: 0; right: 0; z-index: 1; width: 44px; height: 44px; padding: 0;
+    border-radius: 0 14px 0 14px; background: none; color: #FBFBFA;
+  }
+  .fav::before {
+    content: ""; position: absolute; top: 5px; right: 5px; width: 26px; height: 26px; border-radius: 50%;
+    background: rgba(13, 11, 10, 0.82); box-shadow: 0 0 0 1.5px rgba(251, 251, 250, 0.6);
+  }
+  .fav svg {
+    position: absolute; top: 9px; right: 9px; width: 18px; height: 18px;
+    fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linejoin: round;
+  }
+  .fav[aria-pressed="true"] { color: #EDB183; }
+  .fav[aria-pressed="true"] svg { fill: currentColor; }
+  .fav:focus-visible { outline: 3px solid #EDB183; outline-offset: -3px; }
+  .sheet-body { overflow-anchor: none; }   /* the page keeps a starred card in place itself */
   .chips { display: flex; flex-wrap: wrap; gap: 8px; }
   .chips button { padding: 9px 15px; background: #3a3a3a; color: #fff; font-size: 17px; }
   .chips button[aria-pressed="true"] { background: #EDB183; color: #0D0B0A; }
@@ -840,6 +861,8 @@ const KEY = {
   style: 'lyricsScreen.style',
   font: 'lyricsScreen.font',
   scale: 'lyricsScreen.scale',
+  favStyles: 'lyricsScreen.favStyles',   // favourites, oldest first
+  favFonts: 'lyricsScreen.favFonts',
 };
 
 /* ---------- Small helpers ---------- */
@@ -2440,10 +2463,7 @@ function applyStyle() {
   loadFont(currentFont);
   const bg = getComputedStyle(root).getPropertyValue('--bg').trim() || '#0D0B0A';
   document.querySelector('meta[name="theme-color"]').content = bg;
-  document.querySelectorAll('#styleSheet [data-pick-style]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.pickStyle === currentStyle)));
-  document.querySelectorAll('#styleSheet [data-pick-font]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.pickFont === currentFont)));
-  document.querySelectorAll('#fontGroups .tile-art').forEach((a) => { a.dataset.style = currentStyle; });
-  document.querySelectorAll('#styleSheet [data-pick-scale]').forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.pickScale) === currentScale)));
+  markChooser();
   invalidate();
   render();
 }
@@ -2472,6 +2492,106 @@ function decorateTile(art, kind) {
     c.appendChild(span('m', text));
   }
 }
+/* A card: the button that chooses (a preview and the name) and, beside it, the favourite star. */
+const STAR_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2.6l2.8 6 6.5.75-4.85 4.45 1.32 6.42L12 16.98l-5.77 3.24 1.32-6.42L2.7 9.35l6.5-.75z"/></svg>';
+function card(pick, art, label, kind, id) {
+  const wrap = document.createElement('div');
+  wrap.className = 'card';
+  const btn = document.createElement('button');
+  btn.type = 'button'; btn.className = 'tile' + (kind === 'font' ? ' font-tile' : '');
+  btn.dataset[pick] = id;
+  const name = document.createElement('span');
+  name.className = 'tile-name'; name.textContent = label;
+  btn.append(art, name);
+  const star = document.createElement('button');
+  star.type = 'button'; star.className = 'fav'; star.dataset.fav = kind + ':' + id; star.dataset.name = label;
+  star.innerHTML = STAR_SVG;            // fixed markup, no lyrics or saved data in it
+  wrap.append(btn, star);
+  return wrap;
+}
+function styleCard(id) {
+  const s = STYLES[id];
+  const art = document.createElement('span');
+  art.className = 'tile-art';
+  art.dataset.style = id; art.dataset.font = s.font; art.dataset.layout = s.tile || s.layout;
+  art.setAttribute('aria-hidden', 'true');
+  ['p', 'c', 'n'].forEach((cls, i) => {
+    const t = document.createElement('span');
+    t.className = cls; t.textContent = (s.sample || SAMPLE)[i];
+    art.appendChild(t);
+  });
+  decorateTile(art, s.tile || s.layout);
+  return card('pickStyle', art, s.name, 'style', id);
+}
+// Font tiles: the sample line in each font, in the colours of the style now selected.
+function fontCard(key) {
+  const art = document.createElement('span');
+  art.className = 'tile-art';
+  art.dataset.style = currentStyle; art.dataset.font = key; art.dataset.layout = 'font';
+  art.setAttribute('aria-hidden', 'true');
+  const t = document.createElement('span');
+  t.className = 'c'; t.textContent = SAMPLE[1];
+  art.appendChild(t);
+  return card('pickFont', art, FONTS[key].name, 'font', key);
+}
+
+/* Favourites: two lists (styles, fonts), oldest first, saved with the other choices on this device.
+   Names that no longer exist are dropped; an unreadable value starts empty. */
+function loadFavs(key, known) {
+  const v = store.json(key);
+  const list = Array.isArray(v) ? [...new Set(v.filter((id) => typeof id === 'string' && Object.hasOwn(known, id)))] : [];
+  if (Array.isArray(v) && list.length !== v.length) store.set(key, JSON.stringify(list));
+  return list;
+}
+const favs = { style: loadFavs(KEY.favStyles, STYLES), font: loadFavs(KEY.favFonts, FONTS) };
+/* The Favourites row at the top of the Style or Font section; not shown when empty. */
+function renderFavs(kind) {
+  const host = kind === 'style' ? $('styleGroups') : $('fontGroups');
+  host.querySelector(':scope > .fav-block')?.remove();
+  if (!favs[kind].length) return;
+  const block = document.createElement('div');
+  block.className = 'fav-block';
+  const h = document.createElement(kind === 'style' ? 'h3' : 'h4');
+  h.textContent = 'Favourites';
+  const grid = document.createElement('div');
+  grid.className = kind === 'style' ? 'tiles' : 'tiles fonts';
+  for (const id of favs[kind]) grid.appendChild(kind === 'style' ? styleCard(id) : fontCard(id));
+  block.append(h, grid);
+  host.prepend(block);
+}
+/* Selected marks and stars, on every copy of a card. */
+function markChooser() {
+  document.querySelectorAll('#styleSheet [data-pick-style]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.pickStyle === currentStyle)));
+  document.querySelectorAll('#styleSheet [data-pick-font]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.pickFont === currentFont)));
+  document.querySelectorAll('#fontGroups .tile-art').forEach((a) => { a.dataset.style = currentStyle; });
+  document.querySelectorAll('#styleSheet [data-pick-scale]').forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.pickScale) === currentScale)));
+  document.querySelectorAll('#styleSheet [data-fav]').forEach((b) => {
+    const [kind, id] = b.dataset.fav.split(':');
+    const on = favs[kind].includes(id);
+    b.setAttribute('aria-pressed', String(on));
+    b.setAttribute('aria-label', (on ? 'Remove ' : 'Add ') + b.dataset.name + (on ? ' from favourites' : ' to favourites'));
+  });
+}
+/* Star or un-star. Only stars: never chooses the card or changes the lyrics. The card tapped stays where
+   it is on screen while the Favourites row above it appears, grows, shrinks or goes. */
+function toggleFav(star, fromKeyboard) {
+  const [kind, id] = star.dataset.fav.split(':');
+  const list = favs[kind];
+  const at = list.indexOf(id);
+  if (at >= 0) list.splice(at, 1); else list.push(id);
+  store.set(kind === 'style' ? KEY.favStyles : KEY.favFonts, JSON.stringify(list));
+  const body = document.querySelector('.sheet-body');
+  const before = star.getBoundingClientRect().top;
+  renderFavs(kind);
+  markChooser();
+  if (star.isConnected) body.scrollTop += star.getBoundingClientRect().top - before;
+  else if (fromKeyboard) {
+    // Un-starred from the Favourites row with a keyboard: carry on from the same card in its group.
+    const twin = [...document.querySelectorAll('#styleSheet [data-fav]')].find((b) => b.dataset.fav === star.dataset.fav);
+    twin?.focus();
+  }
+}
+
 function buildChooser() {
   const groups = $('styleGroups');
   for (const group of GROUPS) {
@@ -2481,51 +2601,19 @@ function buildChooser() {
     h.textContent = group;
     const grid = document.createElement('div');
     grid.className = 'tiles';
-    for (const id of ids) {
-      const s = STYLES[id];
-      const btn = document.createElement('button');
-      btn.type = 'button'; btn.className = 'tile'; btn.dataset.pickStyle = id;
-      const art = document.createElement('span');
-      art.className = 'tile-art';
-      art.dataset.style = id; art.dataset.font = s.font; art.dataset.layout = s.tile || s.layout;
-      art.setAttribute('aria-hidden', 'true');
-      ['p', 'c', 'n'].forEach((cls, i) => {
-        const t = document.createElement('span');
-        t.className = cls; t.textContent = (s.sample || SAMPLE)[i];
-        art.appendChild(t);
-      });
-      decorateTile(art, s.tile || s.layout);
-      const name = document.createElement('span');
-      name.className = 'tile-name'; name.textContent = s.name;
-      btn.append(art, name);
-      grid.appendChild(btn);
-    }
+    for (const id of ids) grid.appendChild(styleCard(id));
     groups.append(h, grid);
   }
-  // Font tiles: the sample line in each font, in the colours of the style now selected.
   for (const group of FONT_GROUPS) {
     const h = document.createElement('h4');
     h.textContent = group;
     const grid = document.createElement('div');
     grid.className = 'tiles fonts';
-    for (const [key, f] of Object.entries(FONTS)) {
-      if (f.group !== group) continue;
-      const btn = document.createElement('button');
-      btn.type = 'button'; btn.className = 'tile font-tile'; btn.dataset.pickFont = key;
-      const art = document.createElement('span');
-      art.className = 'tile-art';
-      art.dataset.style = currentStyle; art.dataset.font = key; art.dataset.layout = 'font';
-      art.setAttribute('aria-hidden', 'true');
-      const t = document.createElement('span');
-      t.className = 'c'; t.textContent = SAMPLE[1];
-      art.appendChild(t);
-      const name = document.createElement('span');
-      name.className = 'tile-name'; name.textContent = f.name;
-      btn.append(art, name);
-      grid.appendChild(btn);
-    }
+    for (const [key, f] of Object.entries(FONTS)) if (f.group === group) grid.appendChild(fontCard(key));
     $('fontGroups').append(h, grid);
   }
+  renderFavs('style');
+  renderFavs('font');
   [['S', 0.85], ['M', 1], ['L', 1.15], ['XL', 1.3]].forEach(([label, v]) => {
     const b = document.createElement('button');
     b.type = 'button'; b.dataset.pickScale = String(v); b.textContent = label;
@@ -2552,6 +2640,7 @@ $('styleSheet').addEventListener('click', (e) => {
   if (e.target === $('styleSheet')) { closeChooser(); return; }   // tap outside the sheet
   const b = e.target.closest('button');
   if (!b) return;
+  if (b.dataset.fav) { toggleFav(b, e.detail === 0); return; }   // detail 0: Enter or Space, not a tap
   if (b.dataset.pickStyle) {
     // A style resets the font to its own; Size stays as chosen.
     currentStyle = b.dataset.pickStyle; currentFont = STYLES[currentStyle].font;
