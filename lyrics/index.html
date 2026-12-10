@@ -191,6 +191,12 @@
   [data-font="robotoslab"]   { --line-font: "Roboto Slab", "Fraunces", Georgia, serif; --line-weight: 700; --line-stretch: 100%; --line-tracking: -0.01em; --font-fit: 0.95; --line-leading: 1.15; }
   [data-font="marker"]       { --line-font: "Permanent Marker", "Caveat", cursive; --line-weight: 400; --line-stretch: 100%; --line-tracking: 0; --font-fit: 0.92; --line-leading: 1.18; }
   [data-font="pacifico"]     { --line-font: "Pacifico", "Caveat", cursive; --line-weight: 400; --line-stretch: 100%; --line-tracking: 0; --line-leading: 1.55; }
+  [data-font="youngserif"]   { --line-font: "Young Serif", "Fraunces", Georgia, serif; --line-weight: 400; --line-stretch: 100%; --line-tracking: -0.01em; --font-fit: 0.96; --line-leading: 1.15; }
+  [data-font="alfaslab"]     { --line-font: "Alfa Slab One", "Roboto Slab", Georgia, serif; --line-weight: 400; --line-stretch: 100%; --line-tracking: 0; --font-fit: 0.9; --line-leading: 1.14; }
+  [data-font="kalam"]        { --line-font: "Kalam", "Caveat", cursive; --line-weight: 700; --line-stretch: 100%; --line-tracking: 0; --line-leading: 1.24; }
+  [data-font="amatic"]       { --line-font: "Amatic SC", "Caveat", cursive; --line-weight: 700; --line-stretch: 100%; --line-tracking: 0.02em; --font-fit: 1.2; --line-leading: 1.1; }
+  [data-font="gochi"]        { --line-font: "Gochi Hand", "Caveat", cursive; --line-weight: 400; --line-stretch: 100%; --line-tracking: 0; --font-fit: 1.1; --line-leading: 1.12; }
+  [data-font="doto"]         { --line-font: "Doto", "VT323", "Space Mono", ui-monospace, monospace; --line-weight: 900; --line-stretch: 100%; --line-tracking: 0; --font-fit: 0.95; --line-leading: 1.12; }
 
   /* ---------- Page ---------- */
   * { box-sizing: border-box; }
@@ -1705,25 +1711,31 @@ const FONTS = {
   poppins:      { name: 'Poppins', group: 'Sans', css: 'Poppins', weight: 700, family: 'Poppins:wght@700' },
   spacegrotesk: { name: 'Space Grotesk', group: 'Sans', css: "'Space Grotesk'", weight: 700, family: 'Space+Grotesk:wght@700' },
   atkinson:     { name: 'Atkinson', group: 'Sans', css: "'Atkinson Hyperlegible'", weight: 700, family: 'Atkinson+Hyperlegible:wght@400;700' },
+  fredoka:      { name: 'Fredoka', group: 'Sans', css: 'Fredoka', weight: 600, family: 'Fredoka:wght@600' },
   fraunces:     { name: 'Fraunces', group: 'Serif', css: 'Fraunces', weight: 600, family: 'Fraunces:opsz,wght@9..144,400..700' },
   playfair:     { name: 'Playfair', group: 'Serif', css: "'Playfair Display'", weight: 700, family: 'Playfair+Display:wght@400..900' },
   instrument:   { name: 'Instrument Serif', group: 'Serif', css: "'Instrument Serif'", weight: 400, family: 'Instrument+Serif' },
   robotoslab:   { name: 'Roboto Slab', group: 'Serif', css: "'Roboto Slab'", weight: 700, family: 'Roboto+Slab:wght@700' },
+  youngserif:   { name: 'Young Serif', group: 'Serif', css: "'Young Serif'", weight: 400, family: 'Young+Serif' },
+  alfaslab:     { name: 'Alfa Slab One', group: 'Serif', css: "'Alfa Slab One'", weight: 400, family: 'Alfa+Slab+One' },
   bebas:        { name: 'Bebas', group: 'Display', css: "'Bebas Neue'", weight: 400, family: 'Bebas+Neue' },
   anton:        { name: 'Anton', group: 'Display', css: 'Anton', weight: 400, family: 'Anton' },
   oswald:       { name: 'Oswald', group: 'Display', css: 'Oswald', weight: 600, family: 'Oswald:wght@600' },
   archivoblack: { name: 'Archivo Black', group: 'Display', css: "'Archivo Black'", weight: 400, family: 'Archivo+Black' },
   syne:         { name: 'Syne', group: 'Display', css: 'Syne', weight: 800, family: 'Syne:wght@800' },
-  righteous:    { name: 'Righteous', group: 'Display', css: 'Righteous', weight: 400, family: 'Righteous' },
   tiltneon:     { name: 'Tilt Neon', group: 'Display', css: "'Tilt Neon'", weight: 400, family: 'Tilt+Neon' },
-  fredoka:      { name: 'Fredoka', group: 'Display', css: 'Fredoka', weight: 600, family: 'Fredoka:wght@600' },
   caveat:       { name: 'Caveat', group: 'Handwriting', css: 'Caveat', weight: 700, family: 'Caveat:wght@400..700' },
   marker:       { name: 'Permanent Marker', group: 'Handwriting', css: "'Permanent Marker'", weight: 400, family: 'Permanent+Marker' },
   pacifico:     { name: 'Pacifico', group: 'Handwriting', css: 'Pacifico', weight: 400, family: 'Pacifico' },
+  kalam:        { name: 'Kalam', group: 'Handwriting', css: 'Kalam', weight: 700, family: 'Kalam:wght@700' },
+  amatic:       { name: 'Amatic SC', group: 'Handwriting', css: "'Amatic SC'", weight: 700, family: 'Amatic+SC:wght@700' },
+  gochi:        { name: 'Gochi Hand', group: 'Handwriting', css: "'Gochi Hand'", weight: 400, family: 'Gochi+Hand' },
   mono:         { name: 'Space Mono', group: 'Mono and retro', css: "'Space Mono'", weight: 700, family: 'Space+Mono:wght@400;700' },
   vt323:        { name: 'VT323', group: 'Mono and retro', css: 'VT323', weight: 400, family: 'VT323' },
   specialelite: { name: 'Special Elite', group: 'Mono and retro', css: "'Special Elite'", weight: 400, family: 'Special+Elite' },
   pressstart:   { name: 'Press Start', group: 'Mono and retro', css: "'Press Start 2P'", weight: 400, family: 'Press+Start+2P' },
+  righteous:    { name: 'Righteous', group: 'Mono and retro', css: 'Righteous', weight: 400, family: 'Righteous' },
+  doto:         { name: 'Doto', group: 'Mono and retro', css: 'Doto', weight: 900, family: 'Doto:wght@900' },
 };
 
 // Saved choices. Before styles existed there was a "Look" (ink, amber, paper, or the older "serif"):
