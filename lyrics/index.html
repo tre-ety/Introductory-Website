@@ -2,6 +2,8 @@
 <html lang="en-GB">
 <head>
 <meta charset="utf-8">
+<!-- Only Spotify (sign-in, now playing) and LRCLIB (lyrics) may be contacted; fonts from Google Fonts. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src 'self' https://api.spotify.com https://accounts.spotify.com https://lrclib.net; img-src 'self' data:; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0D0B0A">
 <meta name="robots" content="noindex, nofollow">
@@ -17,6 +19,8 @@
   Private tablet tool: shows the lyrics of whatever Jio is playing on Spotify, full screen.
   Not linked from the site, not in the sitemap, and marked noindex. Deliberately dark: it is a
   single full-screen ink plate for a desk display, not a content page (see DESIGN.md, plates).
+  The Style menu adds a Fraunces serif look: a deliberate exception to the one-typeface rule,
+  allowed only on this private page.
 -->
 <style>
   :root {
@@ -25,12 +29,31 @@
     --amber: #EDB183;
     --dim: rgba(251, 251, 250, 0.34);
     --dimmer: rgba(251, 251, 250, 0.16);
-    --current-size: min(8.6vw, 12.5vh);
-    --context-size: min(4.4vw, 6.2vh);
+    --scale: 1;                            /* Style menu: S 0.85, M 1, L 1.15, XL 1.3 */
+    --current-colour: var(--fg);
+    --line-font: "Bricolage Grotesque", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --line-weight: 800;
+    --line-stretch: 84%;
+    --line-tracking: -0.015em;
+    --current-size: calc(min(8.6vw, 12.5vh) * var(--scale));
+    --context-size: calc(min(4.4vw, 6.2vh) * var(--scale));
   }
   @media (orientation: portrait) {
     /* Tall screen: bigger words that wrap, and more lines of context to fill the height. */
-    :root { --current-size: min(12vw, 8.5vh); --context-size: min(6.2vw, 4.4vh); }
+    :root {
+      --current-size: calc(min(12vw, 8.5vh) * var(--scale));
+      --context-size: calc(min(6.2vw, 4.4vh) * var(--scale));
+    }
+  }
+  /* Looks, chosen from the Style menu and remembered on the device */
+  html[data-theme="amber"] { --current-colour: var(--amber); }
+  html[data-theme="serif"] {
+    --line-font: "Fraunces", Georgia, "Times New Roman", serif;
+    --line-weight: 600; --line-stretch: 100%; --line-tracking: -0.01em;
+  }
+  html[data-theme="paper"] {
+    --bg: #FBFBFA; --fg: #0D0B0A;
+    --dim: rgba(13, 11, 10, 0.40); --dimmer: rgba(13, 11, 10, 0.20);
   }
   * { box-sizing: border-box; }
   html, body {
@@ -48,7 +71,8 @@
   }
   .line {
     width: 100%; max-width: 94vw; text-align: center;
-    font-weight: 800; font-stretch: 84%; letter-spacing: -0.015em; line-height: 1.1;
+    font-family: var(--line-font); font-weight: var(--line-weight);
+    font-stretch: var(--line-stretch); letter-spacing: var(--line-tracking); line-height: 1.1;
     text-wrap: balance; overflow-wrap: anywhere;
     transition: opacity 260ms ease, transform 260ms ease;
   }
@@ -58,7 +82,7 @@
     display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
   }
   .line.far { color: var(--dimmer); }
-  .line.current { font-size: var(--current-size); color: var(--fg); }
+  .line.current { font-size: var(--current-size); color: var(--current-colour); }
   .line.current.idle { color: var(--dim); }
   .line.enter { opacity: 0; transform: translateY(1.2vh); }
   @media (prefers-reduced-motion: reduce) {
@@ -75,7 +99,8 @@
 
   /* Set-up and sign-in screen */
   #setup {
-    position: fixed; inset: 0; overflow: auto; background: var(--bg);
+    --bg: #0D0B0A; --fg: #FBFBFA;          /* set-up screen always uses the dark look */
+    position: fixed; inset: 0; overflow: auto; background: var(--bg); color: var(--fg);
     display: flex; align-items: center; justify-content: center; padding: 5vh 6vw;
     user-select: text; -webkit-user-select: text;
   }
@@ -103,19 +128,48 @@
   /* Hidden controls, shown for a few seconds after a tap */
   #hud {
     position: fixed; left: 50%; bottom: 4vh; transform: translateX(-50%);
-    display: flex; align-items: center; gap: 10px; padding: 10px 12px;
-    background: rgba(30, 30, 30, 0.92); border-radius: 999px;
-    font-size: 15px; color: #eee; cursor: default;
+    display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 10px; padding: 10px 12px;
+    max-width: 94vw; background: rgba(30, 30, 30, 0.94); border-radius: 28px;
+    font-size: 15px; color: #eee; cursor: default; z-index: 6;
   }
   #hud[hidden] { display: none; }
   #hud button { padding: 10px 16px; background: #3a3a3a; color: #fff; font-size: 15px; }
   #hud .offset { min-width: 110px; text-align: center; font-variant-numeric: tabular-nums; }
   #hudInfo {
     position: fixed; top: 3vh; left: 50%; transform: translateX(-50%);
-    max-width: 90vw; text-align: center; color: #aaa; font-size: 15px;
+    max-width: 70vw; text-align: center; color: var(--fg); opacity: 0.6; font-size: 15px;
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
   #hudInfo[hidden] { display: none; }
+
+  /* Style menu */
+  #stylePanel {
+    position: fixed; left: 50%; bottom: calc(4vh + 84px); transform: translateX(-50%);
+    display: grid; gap: 12px; padding: 14px 16px; max-width: 94vw;
+    background: rgba(30, 30, 30, 0.96); color: #eee; border-radius: 20px; font-size: 15px; z-index: 6;
+  }
+  #stylePanel[hidden] { display: none; }
+  #stylePanel .group { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  #stylePanel .group > span { min-width: 46px; color: #bbb; font-weight: 700; }
+  #stylePanel button { padding: 9px 15px; background: #3a3a3a; color: #fff; font-size: 15px; }
+  #stylePanel button[aria-pressed="true"] { background: #EDB183; color: #0D0B0A; }
+
+  /* Full-screen button, top right */
+  #btnFs {
+    position: fixed; z-index: 7;
+    top: max(16px, env(safe-area-inset-top)); right: max(16px, env(safe-area-inset-right));
+    width: 52px; height: 52px; padding: 0; display: grid; place-items: center;
+    border-radius: 14px; background: rgba(128, 128, 128, 0.18); color: var(--fg);
+    opacity: 0.75; transition: opacity 300ms ease;
+  }
+  html.in-setup #btnFs { color: #FBFBFA; }
+  #btnFs svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+  #btnFs .collapse { display: none; }
+  html.is-fs #btnFs .expand { display: none; }
+  html.is-fs #btnFs .collapse { display: inline; }
+  #btnFs.faded { opacity: 0; pointer-events: none; }
+  #btnFs[hidden] { display: none; }
+  @media (prefers-reduced-motion: reduce) { #btnFs { transition: none; } }
 </style>
 </head>
 <body>
@@ -127,8 +181,23 @@
   <button id="btnEarlier" type="button">Lyrics earlier</button>
   <span class="offset" id="offsetLabel">In sync</span>
   <button id="btnLater" type="button">Lyrics later</button>
-  <button id="btnFullscreen" type="button">Full screen</button>
+  <button id="btnStyle" type="button" aria-expanded="false" aria-controls="stylePanel">Style</button>
   <button id="btnSignOut" type="button">Sign out</button>
+</div>
+
+<div id="stylePanel" hidden role="group" aria-label="Lyrics style">
+  <div class="group"><span>Look</span>
+    <button type="button" data-theme="ink">Ink</button>
+    <button type="button" data-theme="amber">Amber</button>
+    <button type="button" data-theme="serif">Serif</button>
+    <button type="button" data-theme="paper">Paper</button>
+  </div>
+  <div class="group"><span>Size</span>
+    <button type="button" data-scale="0.85">S</button>
+    <button type="button" data-scale="1">M</button>
+    <button type="button" data-scale="1.15">L</button>
+    <button type="button" data-scale="1.3">XL</button>
+  </div>
 </div>
 
 <section id="setup" hidden>
@@ -148,6 +217,13 @@
     <div class="error" id="setupError" role="alert"></div>
   </div>
 </section>
+
+<button id="btnFs" type="button" aria-label="Enter full screen" title="Full screen">
+  <svg viewBox="0 0 24 24" aria-hidden="true">
+    <path class="expand" d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/>
+    <path class="collapse" d="M9 4v5H4M15 4v5h5M20 15h-5v5M4 15h5v5"/>
+  </svg>
+</button>
 
 <script>
 'use strict';
@@ -170,6 +246,8 @@ const KEY = {
   state: 'lyricsScreen.oauthState',
   offset: 'lyricsScreen.offsetMs',
   cache: 'lyricsScreen.lyricsCache',
+  theme: 'lyricsScreen.theme',
+  scale: 'lyricsScreen.scale',
 };
 
 /* ---------- Small helpers ---------- */
@@ -442,8 +520,9 @@ function renderWindow(lines, idx, key) {
   renderedKey = key;
   setMessage('');
   const portrait = window.innerHeight > window.innerWidth;
-  const before = portrait ? 3 : 1;   // portrait has room for more context lines
-  const after = portrait ? 4 : 2;
+  const big = currentScale > 1.1;    // large text: fewer neighbouring lines so nothing is cut off
+  const before = portrait ? (big ? 2 : 3) : 1;   // portrait has room for more context lines
+  const after = portrait ? (big ? 3 : 4) : (big ? 1 : 2);
   const frag = document.createDocumentFragment();
   let current = null;
   // idx is -1 before the first sung line: show a dim note as the "current" line.
@@ -557,10 +636,28 @@ async function keepAwake() {
     }
   } catch { /* not supported or refused; the tablet's own settings still apply */ }
 }
-function enterFullscreen() {
+const installedFullscreen = () => matchMedia('(display-mode: fullscreen)').matches;
+function toggleFullscreen() {
+  if (document.fullscreenElement) { document.exitFullscreen().catch(() => {}); return; }
   const el = document.documentElement;
-  if (!document.fullscreenElement && el.requestFullscreen) el.requestFullscreen({ navigationUI: 'hide' }).catch(() => {});
+  if (el.requestFullscreen) el.requestFullscreen({ navigationUI: 'hide' }).catch(() => {});
 }
+let fsTimer = null;
+function refreshFsButton() {
+  const btn = $('btnFs');
+  const fs = !!document.fullscreenElement;
+  // Opened from the home-screen icon it is already full screen, so the button has nothing to do.
+  btn.hidden = installedFullscreen() && !fs;
+  document.documentElement.classList.toggle('is-fs', fs);
+  btn.setAttribute('aria-label', fs ? 'Exit full screen' : 'Enter full screen');
+  btn.title = fs ? 'Exit full screen' : 'Full screen';
+  btn.classList.remove('faded');
+  clearTimeout(fsTimer);
+  // In full screen the button fades after 3 seconds and comes back on a tap.
+  if (fs) fsTimer = setTimeout(() => btn.classList.add('faded'), 3000);
+}
+document.addEventListener('fullscreenchange', refreshFsButton);
+$('btnFs').addEventListener('click', (e) => { e.stopPropagation(); toggleFullscreen(); });
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) { clearTimeout(pollTimer); }
   else { keepAwake(); if ($('setup').hidden && store.json(KEY.tokens)) poll(); }
@@ -579,19 +676,69 @@ function showHud() {
   $('hud').hidden = false; $('hudInfo').hidden = false;
   stage.style.cursor = 'default';
   clearTimeout(hudTimer);
-  hudTimer = setTimeout(() => { $('hud').hidden = true; $('hudInfo').hidden = true; stage.style.cursor = 'none'; }, HUD_TIMEOUT_MS);
+  // Stay open longer while the Style menu is open.
+  hudTimer = setTimeout(hideHud, $('stylePanel').hidden ? HUD_TIMEOUT_MS : HUD_TIMEOUT_MS * 3);
 }
+function hideHud() {
+  clearTimeout(hudTimer);
+  $('hud').hidden = true; $('hudInfo').hidden = true; $('stylePanel').hidden = true;
+  $('btnStyle').setAttribute('aria-expanded', 'false');
+  stage.style.cursor = 'none';
+}
+
+/* ---------- Style menu ---------- */
+const THEMES = ['ink', 'amber', 'serif', 'paper'];
+const SCALES = [0.85, 1, 1.15, 1.3];
+let currentTheme = THEMES.includes(store.get(KEY.theme)) ? store.get(KEY.theme) : 'ink';
+let currentScale = SCALES.includes(Number(store.get(KEY.scale))) ? Number(store.get(KEY.scale)) : 1;
+function loadSerifFont() {
+  if (document.getElementById('serifFont')) return;
+  const link = document.createElement('link');
+  link.id = 'serifFont'; link.rel = 'stylesheet';
+  link.href = 'https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400..700&display=swap';
+  link.addEventListener('load', () => { document.fonts.ready.then(() => { renderedKey = ''; }); });
+  document.head.appendChild(link);
+}
+function applyStyle() {
+  const root = document.documentElement;
+  root.dataset.theme = currentTheme;
+  root.style.setProperty('--scale', String(currentScale));
+  if (currentTheme === 'serif') loadSerifFont();
+  document.querySelector('meta[name="theme-color"]').content = currentTheme === 'paper' ? '#FBFBFA' : '#0D0B0A';
+  document.querySelectorAll('#stylePanel [data-theme]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.theme === currentTheme)));
+  document.querySelectorAll('#stylePanel [data-scale]').forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.scale) === currentScale)));
+  renderedKey = ''; // re-render so the current line is re-fitted at the new size
+}
+$('btnStyle').addEventListener('click', (e) => {
+  e.stopPropagation();
+  const open = $('stylePanel').hidden;
+  $('stylePanel').hidden = !open;
+  $('btnStyle').setAttribute('aria-expanded', String(open));
+  showHud();
+});
+$('stylePanel').addEventListener('click', (e) => {
+  e.stopPropagation();
+  const b = e.target.closest('button');
+  if (!b) return;
+  if (b.dataset.theme) { currentTheme = b.dataset.theme; store.set(KEY.theme, currentTheme); }
+  if (b.dataset.scale) { currentScale = Number(b.dataset.scale); store.set(KEY.scale, String(currentScale)); }
+  applyStyle(); showHud();
+});
+applyStyle();
 function nudge(ms) {
   offsetMs = Math.round((offsetMs + ms) / 50) * 50;
   store.set(KEY.offset, String(offsetMs));
   updateOffsetLabel(); renderedKey = ''; showHud();
 }
-stage.addEventListener('click', () => { enterFullscreen(); keepAwake(); showHud(); });
+// Tap the lyrics to show the controls; tap again to hide them.
+stage.addEventListener('click', () => {
+  keepAwake(); refreshFsButton();
+  if ($('hud').hidden) showHud(); else hideHud();
+});
 $('message').style.pointerEvents = 'none';
 // position = progress + offset, so a larger offset makes each line appear earlier.
 $('btnEarlier').addEventListener('click', (e) => { e.stopPropagation(); nudge(+250); });
 $('btnLater').addEventListener('click', (e) => { e.stopPropagation(); nudge(-250); });
-$('btnFullscreen').addEventListener('click', (e) => { e.stopPropagation(); enterFullscreen(); showHud(); });
 $('btnSignOut').addEventListener('click', (e) => {
   e.stopPropagation();
   store.del(KEY.tokens);
@@ -603,7 +750,7 @@ $('btnSignOut').addEventListener('click', (e) => {
 function showSetup(errorText = '') {
   clearTimeout(pollTimer);
   stage.replaceChildren(); setMessage('');
-  $('hud').hidden = true; $('hudInfo').hidden = true;
+  hideHud();
   const hasId = !!clientId() && !editingClientId;
   $('clientBlock').hidden = hasId;
   $('btnChangeId').hidden = !hasId;
@@ -614,6 +761,7 @@ function showSetup(errorText = '') {
   $('redirectUri').textContent = redirectUri();
   $('setupError').textContent = errorText;
   $('setup').hidden = false;
+  document.documentElement.classList.add('in-setup');
 }
 $('btnCopy').addEventListener('click', async () => {
   try { await navigator.clipboard.writeText(redirectUri()); $('btnCopy').textContent = 'Copied'; }
@@ -637,6 +785,7 @@ $('btnConnect').addEventListener('click', () => {
 /* ---------- Start ---------- */
 async function main() {
   updateOffsetLabel();
+  refreshFsButton();
   if (!window.isSecureContext || !crypto.subtle) {
     showSetup('This page must be opened over HTTPS for Spotify sign-in to work.');
     return;
@@ -649,6 +798,7 @@ async function main() {
   }
   if (!clientId() || !store.json(KEY.tokens)) { showSetup(); return; }
   $('setup').hidden = true;
+  document.documentElement.classList.remove('in-setup');
   setMessage('Connecting…');
   keepAwake();
   poll();
