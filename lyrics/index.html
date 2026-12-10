@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en-GB">
+<html lang="en-GB" data-style="ink" data-font="bricolage">
 <head>
 <meta charset="utf-8">
 <!-- Only Spotify (sign-in, now playing) and LRCLIB (lyrics) may be contacted; fonts from Google Fonts. -->
@@ -17,52 +17,126 @@
 <title>Lyrics — Jio Miguel Ong</title>
 <!--
   Private tablet tool: shows the lyrics of whatever Jio is playing on Spotify, full screen.
-  Not linked from the site, not in the sitemap, and marked noindex. Deliberately dark: it is a
-  single full-screen ink plate for a desk display, not a content page (see DESIGN.md, plates).
-  The Style menu offers five fonts besides Bricolage Grotesque: a deliberate exception to the
-  one-typeface rule in DESIGN.md, allowed only on this private page.
+  Not linked from the site, not in the sitemap, and marked noindex.
+  Deliberate exceptions to DESIGN.md, allowed only on this private page: dark and light full-screen
+  styles, motion, and typefaces other than Bricolage Grotesque (chosen from the Style menu).
+
+  How styles work: a style is a bundle of CSS custom properties (colours, background, text
+  treatment) set by [data-style="…"], plus a layout chosen in JavaScript (STYLES). Every element
+  carrying data-style gets the full default set first, so a preview tile in the Style menu never
+  inherits the style the page is currently showing. Fonts work the same way through data-font.
 -->
 <style>
   :root {
-    --bg: #0D0B0A;                         /* site ink */
-    --fg: #FBFBFA;                         /* site ground */
+    --scale: 1;                            /* Size: S 0.85, M 1, L 1.15, XL 1.3 */
     --amber: #EDB183;
-    --dim: rgba(251, 251, 250, 0.34);
-    --dimmer: rgba(251, 251, 250, 0.16);
-    --scale: 1;                            /* Style menu: S 0.85, M 1, L 1.15, XL 1.3 */
-    --current-colour: var(--fg);
-    --line-font: "Bricolage Grotesque", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-    --line-weight: 800;
-    --line-stretch: 84%;
-    --line-tracking: -0.015em;
-    --font-fit: 1;
-    --current-size: calc(min(8.6vw, 12.5vh) * var(--scale) * var(--font-fit));
-    --context-size: calc(min(4.4vw, 6.2vh) * var(--scale) * var(--font-fit));
+    --rule: 40px;                          /* Notebook line spacing, set by JavaScript */
+    --band: 2.6vh;                         /* Retro stripe height */
+    --base-cur: min(8.6vw, 12.5vh);
+    --base-ctx: min(4.4vw, 6.2vh);
   }
   @media (orientation: portrait) {
     /* Tall screen: bigger words that wrap, and more lines of context to fill the height. */
-    :root {
-      --current-size: calc(min(12vw, 8.5vh) * var(--scale) * var(--font-fit));
-      --context-size: calc(min(6.2vw, 4.4vh) * var(--scale) * var(--font-fit));
-    }
+    :root { --base-cur: min(12vw, 8.5vh); --base-ctx: min(6.2vw, 4.4vh); }
   }
-  /* Looks, chosen from the Style menu and remembered on the device */
-  html[data-theme="amber"] { --current-colour: var(--amber); }
-  /* Fonts, chosen from the Style menu. Bricolage (the site font) is the default above. */
-  html[data-font="fraunces"] { --line-font: "Fraunces", Georgia, serif; --line-weight: 600; --line-stretch: 100%; --line-tracking: -0.01em; }
-  html[data-font="inter"]    { --line-font: "Inter", system-ui, sans-serif; --line-weight: 800; --line-stretch: 100%; --line-tracking: -0.025em; }
-  html[data-font="bebas"]    { --line-font: "Bebas Neue", Impact, "Arial Narrow", sans-serif; --line-weight: 400; --line-stretch: 100%; --line-tracking: 0.01em; }
-  html[data-font="caveat"]   { --line-font: "Caveat", "Comic Sans MS", cursive; --line-weight: 700; --line-stretch: 100%; --line-tracking: 0; }
-  html[data-font="mono"]     { --line-font: "Space Mono", ui-monospace, Consolas, monospace; --line-weight: 700; --line-stretch: 100%; --line-tracking: -0.03em; }
-  html[data-font="playfair"] { --line-font: "Playfair Display", Georgia, serif; --line-weight: 700; --line-stretch: 100%; --line-tracking: -0.01em; }
-  /* Some fonts look smaller or larger at the same size; this evens them out. */
-  html[data-font="bebas"]  { --font-fit: 1.18; }
-  html[data-font="caveat"] { --font-fit: 1.15; }
-  html[data-font="mono"]   { --font-fit: 0.88; }
-  html[data-theme="paper"] {
+
+  /* ---------- Styles: defaults every style starts from ---------- */
+  [data-style] {
+    --bg: #0D0B0A;                         /* site ink */
+    --fg: #FBFBFA;                         /* site ground */
+    --surface: none;                       /* decorative background layers over --bg */
+    --surface-pos: 0 0;
+    --cur: var(--fg);                      /* current line */
+    --ctx: rgba(251, 251, 250, 0.34);      /* neighbouring lines */
+    --ctx-far: rgba(251, 251, 250, 0.16);
+    --ctx-fill: var(--ctx);                /* Outline sets these to transparent */
+    --ctx-far-fill: var(--ctx-far);
+    --ctx-stroke: 0;
+    --cur-shadow: none;
+    --ctx-shadow: none;
+    --case: none;
+    --accent: #EDB183;
+    --cur-mul: 1;                          /* size multipliers on top of Size */
+    --ctx-mul: 1;
+    --fs-fg: var(--fg);                    /* full-screen button icon */
+  }
+  [data-style="amber"]   { --cur: #EDB183; }
+  [data-style="paper"]   { --bg: #FBFBFA; --fg: #0D0B0A; --ctx: rgba(13, 11, 10, 0.40); --ctx-far: rgba(13, 11, 10, 0.20); }
+  [data-style="subtitle"] {
+    --bg: #000; --fg: #FFF; --ctx: rgba(255, 255, 255, 0.62); --ctx-far: rgba(255, 255, 255, 0.4);
+    --cur-mul: 0.5; --ctx-mul: 0.86;
+  }
+  [data-style="neon"] {
+    --bg: #07060B; --fg: #FFE9FA;
+    --cur: #FF6AD5;
+    --cur-shadow: 0 0 0.04em #FFD3F2, 0 0 0.18em rgba(255, 106, 213, 0.85), 0 0 0.45em rgba(255, 106, 213, 0.45);
+    --ctx: rgba(98, 232, 255, 0.62); --ctx-far: rgba(98, 232, 255, 0.3);
+    --ctx-shadow: 0 0 0.3em rgba(98, 232, 255, 0.35);
+  }
+  [data-style="songbook"] {
     --bg: #FBFBFA; --fg: #0D0B0A;
-    --dim: rgba(13, 11, 10, 0.40); --dimmer: rgba(13, 11, 10, 0.20);
+    --ctx: rgba(13, 11, 10, 0.42); --ctx-far: rgba(13, 11, 10, 0.24);
+    --cur-mul: 0.62; --ctx-mul: 1.08;
   }
+  [data-style="aurora"] {
+    --bg: #0C2327;
+    --surface: radial-gradient(60% 55% at 28% 32%, rgba(30, 85, 92, 0.95), transparent 72%),
+               radial-gradient(55% 60% at 74% 70%, rgba(118, 38, 56, 0.92), transparent 72%),
+               radial-gradient(40% 40% at 70% 20%, rgba(22, 70, 78, 0.8), transparent 70%),
+               linear-gradient(135deg, #0B2226 0%, #1B1A2A 50%, #2A1220 100%);
+    --cur: #FFFFFF; --ctx: rgba(255, 255, 255, 0.5); --ctx-far: rgba(255, 255, 255, 0.26);
+  }
+  [data-style="night"] {
+    --bg: #000; --fg: #B5482B;
+    --cur: #B5482B; --ctx: rgba(181, 72, 43, 0.42); --ctx-far: rgba(181, 72, 43, 0.2);
+    --cur-mul: 0.87; --ctx-mul: 0.87;
+  }
+  [data-style="notebook"] {
+    --bg: #FBF6E9; --fg: #1B3A8C;
+    --surface: linear-gradient(to right, transparent calc(7vw - 1px), #E59A9A calc(7vw - 1px), #E59A9A calc(7vw + 1px), transparent calc(7vw + 1px)),
+               repeating-linear-gradient(to bottom, transparent 0, transparent calc(var(--rule) - 2px), #B7C6E4 calc(var(--rule) - 2px), #B7C6E4 var(--rule));
+    --cur: #16307A; --ctx: rgba(27, 58, 140, 0.55); --ctx-far: rgba(27, 58, 140, 0.32);
+  }
+  [data-style="contrast"] {
+    --bg: #000; --fg: #FFE600;
+    --cur: #FFE600; --ctx: rgba(255, 255, 255, 0.86); --ctx-far: rgba(255, 255, 255, 0.6);
+    --cur-mul: 1.15; --ctx-mul: 1.35;
+  }
+  [data-style="arcade"] {
+    --bg: #000; --fg: #FFE14D;
+    --cur: #FFE14D; --cur-shadow: 0.09em 0.09em 0 #E0307E;
+    --ctx: rgba(61, 224, 255, 0.62); --ctx-far: rgba(61, 224, 255, 0.3);
+  }
+  [data-style="retro"] {
+    --bg: #3B2314; --fg: #F6E7C8;
+    --surface: linear-gradient(to bottom, #B4462B 0, #B4462B var(--band), #E3A72F var(--band), #E3A72F calc(var(--band) * 2), #E8742B calc(var(--band) * 2), #E8742B calc(var(--band) * 3), transparent calc(var(--band) * 3)),
+               linear-gradient(to top, #B4462B 0, #B4462B var(--band), #E3A72F var(--band), #E3A72F calc(var(--band) * 2), #E8742B calc(var(--band) * 2), #E8742B calc(var(--band) * 3), transparent calc(var(--band) * 3));
+    --cur: #F6E7C8; --cur-shadow: 0.05em 0.05em 0 #B4462B;
+    --ctx: rgba(227, 167, 47, 0.78); --ctx-far: rgba(227, 167, 47, 0.42);
+  }
+  [data-style="outline"] {
+    --ctx: rgba(251, 251, 250, 0.62); --ctx-far: rgba(251, 251, 250, 0.32);
+    --ctx-fill: transparent; --ctx-far-fill: transparent; --ctx-stroke: max(1.5px, 0.025em);
+  }
+
+  /* ---------- Fonts ---------- */
+  [data-font] {
+    --line-font: "Bricolage Grotesque", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --line-weight: 800; --line-stretch: 84%; --line-tracking: -0.015em; --line-leading: 1.1;
+    --font-fit: 1;                         /* evens out fonts that look smaller or larger at one size */
+  }
+  [data-font="inter"]      { --line-font: "Inter", "Bricolage Grotesque", system-ui, sans-serif; --line-stretch: 100%; --line-tracking: -0.025em; }
+  [data-font="fraunces"]   { --line-font: "Fraunces", Georgia, serif; --line-weight: 600; --line-stretch: 100%; --line-tracking: -0.01em; }
+  [data-font="playfair"]   { --line-font: "Playfair Display", "Fraunces", Georgia, serif; --line-weight: 700; --line-stretch: 100%; --line-tracking: -0.01em; }
+  [data-font="bebas"]      { --line-font: "Bebas Neue", Impact, "Arial Narrow", sans-serif; --line-weight: 400; --line-stretch: 100%; --line-tracking: 0.01em; --font-fit: 1.18; --line-leading: 1.02; }
+  [data-font="caveat"]     { --line-font: "Caveat", "Comic Sans MS", cursive; --line-weight: 700; --line-stretch: 100%; --line-tracking: 0; --font-fit: 1.15; --line-leading: 1.05; }
+  [data-font="mono"]       { --line-font: "Space Mono", ui-monospace, Consolas, monospace; --line-weight: 700; --line-stretch: 100%; --line-tracking: -0.03em; --font-fit: 0.88; }
+  [data-font="tiltneon"]   { --line-font: "Tilt Neon", "Bricolage Grotesque", sans-serif; --line-weight: 400; --line-stretch: 100%; --line-tracking: 0; --font-fit: 1.04; }
+  [data-font="atkinson"]   { --line-font: "Atkinson Hyperlegible", "Inter", system-ui, sans-serif; --line-weight: 700; --line-stretch: 100%; --line-tracking: 0; }
+  [data-font="pressstart"] { --line-font: "Press Start 2P", "Space Mono", monospace; --line-weight: 400; --line-stretch: 100%; --line-tracking: 0; --font-fit: 0.6; --line-leading: 1.45; }
+  [data-font="righteous"]  { --line-font: "Righteous", "Bricolage Grotesque", sans-serif; --line-weight: 400; --line-stretch: 100%; --line-tracking: 0.005em; }
+
+  /* ---------- Page ---------- */
   * { box-sizing: border-box; }
   html, body {
     margin: 0; height: 100%; background: var(--bg); color: var(--fg);
@@ -71,36 +145,81 @@
     overflow: hidden; -webkit-user-select: none; user-select: none;
     -webkit-tap-highlight-color: transparent;
   }
+  #backdrop {
+    position: fixed; inset: 0; z-index: 0; pointer-events: none;
+    background: var(--surface); background-position: var(--surface-pos);
+  }
+  html[data-style="aurora"] #backdrop {
+    inset: -30%;
+    animation: aurora-drift 48s ease-in-out infinite alternate;
+    will-change: transform;
+  }
+  @keyframes aurora-drift {
+    0%   { transform: translate3d(-6%, -4%, 0) rotate(-6deg) scale(1.02); }
+    50%  { transform: translate3d(5%, 3%, 0) rotate(4deg) scale(1.08); }
+    100% { transform: translate3d(-3%, 6%, 0) rotate(9deg) scale(1.04); }
+  }
   #stage {
-    position: fixed; inset: 0;
+    position: fixed; inset: 0; z-index: 1;
     display: flex; flex-direction: column; align-items: center; justify-content: center;
-    gap: 2.2vh; padding: 3vh 4vw;
+    gap: 2.2vh;
+    /* top padding keeps lyrics clear of the full-screen button */
+    padding: max(3vh, 76px) 4vw max(3vh, 28px);
     cursor: none;
   }
+  html.show-cursor #stage { cursor: default; }
+  #stage[data-align="left"] { align-items: flex-start; padding-left: 9vw; padding-right: 8vw; }
+  #stage[data-place="bottom"] { justify-content: flex-end; padding-bottom: 7vh; gap: 1.4vh; }
+
   .line {
     width: 100%; max-width: 94vw; text-align: center;
-    font-family: var(--line-font); font-weight: var(--line-weight);
-    font-stretch: var(--line-stretch); letter-spacing: var(--line-tracking); line-height: 1.1;
+    font-family: var(--line-font); font-weight: var(--line-weight); font-stretch: var(--line-stretch);
+    letter-spacing: var(--line-tracking); line-height: var(--line-leading); text-transform: var(--case);
     text-wrap: balance; overflow-wrap: anywhere;
+    flex-shrink: 0;                        /* never squash a line; trimToFit drops lines instead */
     transition: opacity 260ms ease, transform 260ms ease;
   }
+  #stage[data-align="left"] .line { text-align: left; text-wrap: pretty; }
   .line.context {
-    font-size: var(--context-size); color: var(--dim);
-    /* Neighbouring lines never take more than two rows, so the current line stays centred. */
+    font-size: calc(var(--base-ctx) * var(--scale) * var(--font-fit) * var(--ctx-mul));
+    color: var(--ctx); -webkit-text-fill-color: var(--ctx-fill);
+    -webkit-text-stroke: var(--ctx-stroke) var(--ctx); text-shadow: var(--ctx-shadow);
+    /* Neighbouring lines never take more than two rows, so the current line stays in place. */
     display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
   }
-  .line.far { color: var(--dimmer); }
-  .line.current { font-size: var(--current-size); color: var(--current-colour); }
-  .line.current.idle { color: var(--dim); }
+  .line.far { color: var(--ctx-far); -webkit-text-fill-color: var(--ctx-far-fill); -webkit-text-stroke-color: var(--ctx-far); }
+  .line.current {
+    font-size: calc(var(--base-cur) * var(--scale) * var(--font-fit) * var(--cur-mul));
+    color: var(--cur); text-shadow: var(--cur-shadow);
+  }
+  .line.current.idle { color: var(--ctx); text-shadow: none; }
   .line.enter { opacity: 0; transform: translateY(1.2vh); }
+
+  /* Retro: keep the lyrics clear of the stripe bands at the top and bottom */
+  html[data-style="retro"] #stage { padding-top: max(76px, calc(var(--band) * 3 + 2vh)); padding-bottom: calc(var(--band) * 3 + 2vh); }
+
+  /* Songbook: an amber bar marks the line being sung */
+  html[data-style="songbook"] #stage .line.current { position: relative; }
+  html[data-style="songbook"] #stage .line.current::before {
+    content: ""; position: absolute; left: -2.6vw; top: 0.16em; bottom: 0.16em; width: max(5px, 0.45vw);
+    border-radius: 3px; background: var(--accent);
+  }
+
+  /* Notebook: every line sits on a ruled line; sizes and spacing are set by JavaScript */
+  #stage[data-layout="notebook"] { gap: 0; justify-content: flex-start; padding-left: calc(7vw + 2.6vw); padding-right: 6vw; }
+  #stage[data-layout="notebook"] .line {
+    font-size: var(--note-size); line-height: var(--rule); position: relative; top: 0.17em; text-align: left;
+  }
+
   @media (prefers-reduced-motion: reduce) {
     .line { transition: none; }
     .line.enter { opacity: 1; transform: none; }
+    html[data-style="aurora"] #backdrop { animation: none; transform: none; }
   }
 
   #message {
-    position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
-    padding: 6vw; text-align: center; color: var(--dim);
+    position: fixed; inset: 0; z-index: 2; display: flex; align-items: center; justify-content: center;
+    padding: 6vw; text-align: center; color: var(--ctx); white-space: pre-line;
     font-size: min(3.4vw, 4.6vh); font-weight: 600; pointer-events: none;
   }
   #message[hidden] { display: none; }
@@ -108,7 +227,7 @@
   /* Set-up and sign-in screen */
   #setup {
     --bg: #0D0B0A; --fg: #FBFBFA;          /* set-up screen always uses the dark look */
-    position: fixed; inset: 0; overflow: auto; background: var(--bg); color: var(--fg);
+    position: fixed; inset: 0; z-index: 5; overflow: auto; background: var(--bg); color: var(--fg);
     display: flex; align-items: center; justify-content: center; padding: 5vh 6vw;
     user-select: text; -webkit-user-select: text;
   }
@@ -126,7 +245,7 @@
   .row code { flex: 1; }
   button {
     font: inherit; font-weight: 700; font-size: 16px; border: 0; border-radius: 999px;
-    padding: 12px 22px; background: var(--amber); color: var(--bg); cursor: pointer;
+    padding: 12px 22px; background: var(--amber); color: #0D0B0A; cursor: pointer;
   }
   button.secondary { background: rgba(251, 251, 250, 0.12); color: var(--fg); }
   button:focus-visible, input:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
@@ -144,31 +263,74 @@
   #hud button { padding: 10px 16px; background: #3a3a3a; color: #fff; font-size: 15px; }
   #hud .offset { min-width: 110px; text-align: center; font-variant-numeric: tabular-nums; }
   #hudInfo {
-    position: fixed; top: 3vh; left: 50%; transform: translateX(-50%);
-    max-width: 70vw; text-align: center; color: var(--fg); opacity: 0.6; font-size: 15px;
+    position: fixed; top: max(22px, 3vh); left: 50%; transform: translateX(-50%); z-index: 6;
+    max-width: 66vw; text-align: center; color: #eee; background: rgba(20, 20, 20, 0.85);
+    padding: 7px 16px; border-radius: 999px; font-size: 15px;
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
   #hudInfo[hidden] { display: none; }
 
-  /* Style menu */
-  #stylePanel {
-    position: fixed; left: 50%; bottom: calc(4vh + 84px); transform: translateX(-50%);
-    display: grid; gap: 12px; padding: 14px 16px; max-width: 94vw;
-    background: #1E1E1E; color: #eee; border-radius: 20px; font-size: 15px; z-index: 6;
+  /* Style chooser: stays open until Done, a tap outside it, or Escape */
+  #styleSheet {
+    position: fixed; inset: 0; z-index: 8; background: rgba(0, 0, 0, 0.55);
+    display: grid; place-items: center; padding: 3vh 3vw;
   }
-  #stylePanel[hidden] { display: none; }
-  #stylePanel .group { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-  #stylePanel .group > span { min-width: 46px; color: #bbb; font-weight: 700; }
-  #stylePanel button { padding: 9px 15px; background: #3a3a3a; color: #fff; font-size: 15px; }
-  #stylePanel button[aria-pressed="true"] { background: #EDB183; color: #0D0B0A; }
-  #stylePanel [data-font] { font-size: 17px; }
+  #styleSheet[hidden] { display: none; }
+  .sheet {
+    width: min(1100px, 100%); max-height: 100%; display: flex; flex-direction: column;
+    background: #161616; color: #eee; border-radius: 22px; overflow: hidden;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5); cursor: default;
+  }
+  .sheet header {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 12px 14px 12px 20px; border-bottom: 1px solid #2a2a2a;
+  }
+  .sheet h2 { margin: 0; font-size: 22px; font-weight: 800; }
+  .sheet header button { padding: 10px 20px; font-size: 16px; }
+  .sheet-body { overflow-y: auto; padding: 4px 20px 22px; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+  .sheet h3 { font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase; color: #a8a8a8; margin: 18px 0 10px; font-weight: 700; }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(178px, 1fr)); gap: 12px; }
+  .tile {
+    padding: 0; border-radius: 14px; overflow: hidden; background: #262626; color: #eee;
+    display: flex; flex-direction: column; text-align: left; font-size: 14px;
+  }
+  .tile[aria-pressed="true"] { outline: 3px solid #EDB183; outline-offset: 2px; }
+  .tile-name { padding: 7px 10px 8px; font-weight: 700; font-size: 14px; }
+  .tile-art {
+    --rule: 13px; --band: 4px;
+    position: relative; height: 100px; overflow: hidden;
+    display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 3px;
+    padding: 8px 10px; text-align: center;
+    background: var(--surface), var(--bg);
+    font-family: var(--line-font); font-weight: var(--line-weight); font-stretch: var(--line-stretch);
+    letter-spacing: var(--line-tracking); text-transform: var(--case); line-height: 1.15;
+  }
+  .tile-art > span { display: block; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: clip; }
+  .tile-art .c { font-size: calc(15px * var(--font-fit) * min(var(--cur-mul) * 1.6, 1.1)); color: var(--cur); text-shadow: var(--cur-shadow); }
+  .tile-art .p, .tile-art .n {
+    font-size: calc(10px * var(--font-fit)); color: var(--ctx); -webkit-text-fill-color: var(--ctx-fill);
+    -webkit-text-stroke: calc(var(--ctx-stroke) * 0.5) var(--ctx); text-shadow: var(--ctx-shadow);
+  }
+  .tile-art[data-layout="solo"] .p, .tile-art[data-layout="solo"] .n { display: none; }
+  .tile-art[data-layout="solo"] .c { font-size: calc(21px * var(--font-fit)); white-space: normal; }
+  .tile-art[data-layout="subtitle"] { justify-content: flex-end; padding-bottom: 9px; }
+  .tile-art[data-layout="subtitle"] .p { display: none; }
+  .tile-art[data-layout="subtitle"] .c { font-size: calc(11px * var(--font-fit)); }
+  .tile-art[data-layout="subtitle"] .n { font-size: calc(9px * var(--font-fit)); }
+  .tile-art[data-layout="left"], .tile-art[data-layout="notebook"] { align-items: flex-start; text-align: left; padding-left: 16px; }
+  .tile-art[data-layout="notebook"] { padding-left: 22px; --surface: linear-gradient(to right, transparent 15px, #E59A9A 15px, #E59A9A 16px, transparent 16px), repeating-linear-gradient(to bottom, transparent 0, transparent 12px, #B7C6E4 12px, #B7C6E4 13px); }
+  .tile-art[data-layout="contrast"] .p { display: none; }
+  .tile-art[data-layout="contrast"] .c { font-size: calc(17px * var(--font-fit)); }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chips button { padding: 9px 15px; background: #3a3a3a; color: #fff; font-size: 17px; }
+  .chips button[aria-pressed="true"] { background: #EDB183; color: #0D0B0A; }
 
   /* Full-screen button, top right */
   #btnFs {
     position: fixed; z-index: 7;
     top: max(16px, env(safe-area-inset-top)); right: max(16px, env(safe-area-inset-right));
     width: 52px; height: 52px; padding: 0; display: grid; place-items: center;
-    border-radius: 14px; background: rgba(128, 128, 128, 0.18); color: var(--fg);
+    border-radius: 14px; background: rgba(128, 128, 128, 0.18); color: var(--fs-fg);
     opacity: 0.75; transition: opacity 300ms ease;
   }
   html.in-setup #btnFs { color: #FBFBFA; }
@@ -183,6 +345,7 @@
 </head>
 <body>
 <noscript><p style="padding:6vw;font-size:20px">This lyrics screen needs JavaScript: it asks Spotify what is playing and fetches the words.</p></noscript>
+<div id="backdrop" aria-hidden="true"></div>
 <main id="stage" aria-live="polite"></main>
 <div id="message" hidden></div>
 <div id="hudInfo" hidden></div>
@@ -190,30 +353,20 @@
   <button id="btnEarlier" type="button">Lyrics earlier</button>
   <span class="offset" id="offsetLabel">In sync</span>
   <button id="btnLater" type="button">Lyrics later</button>
-  <button id="btnStyle" type="button" aria-expanded="false" aria-controls="stylePanel">Style</button>
+  <button id="btnStyle" type="button" aria-haspopup="dialog" aria-controls="styleSheet">Style</button>
   <button id="btnSignOut" type="button">Sign out</button>
 </div>
 
-<div id="stylePanel" hidden role="group" aria-label="Lyrics style">
-  <div class="group"><span>Look</span>
-    <button type="button" data-theme="ink">Ink</button>
-    <button type="button" data-theme="amber">Amber</button>
-    <button type="button" data-theme="paper">Paper</button>
-  </div>
-  <div class="group"><span>Font</span>
-    <button type="button" data-font="bricolage" style="font-family:'Bricolage Grotesque';font-weight:800">Bricolage</button>
-    <button type="button" data-font="inter" style="font-family:Inter;font-weight:800">Inter</button>
-    <button type="button" data-font="fraunces" style="font-family:Fraunces;font-weight:600">Fraunces</button>
-    <button type="button" data-font="playfair" style="font-family:'Playfair Display';font-weight:700">Playfair</button>
-    <button type="button" data-font="bebas" style="font-family:'Bebas Neue';font-weight:400;letter-spacing:.04em">Bebas</button>
-    <button type="button" data-font="caveat" style="font-family:Caveat;font-weight:700;font-size:20px">Caveat</button>
-    <button type="button" data-font="mono" style="font-family:'Space Mono';font-weight:700">Space Mono</button>
-  </div>
-  <div class="group"><span>Size</span>
-    <button type="button" data-scale="0.85">S</button>
-    <button type="button" data-scale="1">M</button>
-    <button type="button" data-scale="1.15">L</button>
-    <button type="button" data-scale="1.3">XL</button>
+<div id="styleSheet" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="styleTitle">
+    <header><h2 id="styleTitle">Style</h2><button id="btnStyleDone" type="button">Done</button></header>
+    <div class="sheet-body">
+      <div id="styleGroups"></div>
+      <h3>Font</h3>
+      <div class="chips" id="fontChips"></div>
+      <h3>Size</h3>
+      <div class="chips" id="sizeChips"></div>
+    </div>
   </div>
 </div>
 
@@ -263,7 +416,8 @@ const KEY = {
   state: 'lyricsScreen.oauthState',
   offset: 'lyricsScreen.offsetMs',
   cache: 'lyricsScreen.lyricsCache',
-  theme: 'lyricsScreen.theme',
+  theme: 'lyricsScreen.theme',   // the old "Look", read once to carry it over
+  style: 'lyricsScreen.style',
   font: 'lyricsScreen.font',
   scale: 'lyricsScreen.scale',
 };
@@ -499,17 +653,34 @@ function applySample(data, sampledAt) {
 
 /* ---------- Rendering ---------- */
 const stage = $('stage');
-let renderedKey = '';
+const root = document.documentElement;
+let renderedKey = '';   // what is on screen now (style, track, layout generation, line)
+let builtKey = '';      // the same without the line: unchanged means a layout can update in place
+let layoutGen = 0;
+let started = false;    // nothing is drawn until main() has checked the sign-in      // bumped whenever the screen must be rebuilt (style, font, size, resize, sync)
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+function invalidate() { layoutGen++; renderedKey = ''; }
+if (reducedMotion.addEventListener) reducedMotion.addEventListener('change', invalidate);
+const isPortrait = () => window.innerHeight > window.innerWidth;
 
 function setMessage(text) {
   const el = $('message');
-  if (text) { el.textContent = text; el.hidden = false; stage.replaceChildren(); renderedKey = 'msg:' + text; }
-  else { el.hidden = true; }
+  if (text) {
+    el.textContent = text; el.hidden = false;
+    stage.replaceChildren(); resetStage('message');
+    renderedKey = 'msg:' + text; builtKey = '';
+  } else { el.hidden = true; }
+}
+function resetStage(layout, opts = {}) {
+  stage.removeAttribute('style');
+  stage.dataset.layout = layout;
+  stage.dataset.align = opts.align || 'centre';
+  stage.dataset.place = opts.place || 'centre';
 }
 function lineEl(text, cls) {
   const el = document.createElement('div');
   el.className = 'line ' + cls;
-  el.textContent = text || '♪';
+  el.textContent = text || '♪';   // lyrics are always inserted as plain text
   return el;
 }
 function currentIndex(lines, pos) {
@@ -520,81 +691,204 @@ function currentIndex(lines, pos) {
   }
   return ans;
 }
-function fitCurrent() {
-  // Shrink very long lines so the current line never takes more than ~55% of the screen height.
-  const el = stage.querySelector('.line.current');
+function enter(el) {
+  if (!el || reducedMotion.matches) return;
+  el.classList.add('enter');
+  requestAnimationFrame(() => requestAnimationFrame(() => el.classList.remove('enter')));
+}
+
+/* Shrink an element's text until it is no taller than maxH. */
+function fitHeight(el, maxH) {
   if (!el) return;
-  el.style.fontSize = '';
-  const maxH = window.innerHeight * 0.55;
   let size = parseFloat(getComputedStyle(el).fontSize);
   let guard = 0;
-  while (el.scrollHeight > maxH && size > 18 && guard++ < 30) {
+  while (el.scrollHeight > maxH && size > 14 && guard++ < 40) {
     size *= 0.92;
     el.style.fontSize = size + 'px';
   }
 }
-function renderWindow(lines, idx, key) {
-  if (key === renderedKey) return;
-  renderedKey = key;
-  setMessage('');
-  const portrait = window.innerHeight > window.innerWidth;
-  const big = currentScale > 1.1;    // large text: fewer neighbouring lines so nothing is cut off
-  const before = portrait ? (big ? 2 : 3) : 1;   // portrait has room for more context lines
-  const after = portrait ? (big ? 3 : 4) : (big ? 1 : 2);
+/* Find the largest font size (up to maxPx) at which the text fits maxW x maxH without breaking words. */
+function fillFit(el, maxW, maxH, maxPx, minPx = 16) {
+  el.style.maxWidth = maxW + 'px';
+  el.style.overflowWrap = 'normal';
+  const fits = (px) => {
+    el.style.fontSize = px + 'px';
+    return el.scrollHeight <= maxH + 1 && el.scrollWidth <= el.clientWidth + 1;
+  };
+  if (fits(maxPx)) return maxPx;
+  if (!fits(minPx)) {               // a single word too long even at the minimum: allow breaking it
+    el.style.overflowWrap = 'anywhere';
+    fitHeight(el, maxH);
+    return parseFloat(el.style.fontSize);
+  }
+  let lo = minPx, hi = maxPx;
+  for (let i = 0; i < 14; i++) { const mid = (lo + hi) / 2; if (fits(mid)) lo = mid; else hi = mid; }
+  fits(lo);
+  return lo;
+}
+/* Total height the stage's lines need, including gaps and padding. */
+function stageContentHeight() {
+  const cs = getComputedStyle(stage);
+  const kids = [...stage.children];
+  const gap = parseFloat(cs.rowGap) || 0;
+  return kids.reduce((h, k) => h + k.getBoundingClientRect().height, 0)
+    + gap * Math.max(0, kids.length - 1) + parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom);
+}
+/* Drop the furthest neighbouring lines until everything fits on screen. */
+function trimToFit(current, limit = stage.clientHeight) {
+  let guard = 0;
+  while (stageContentHeight() > limit + 1 && guard++ < 16) {
+    const kids = [...stage.children];
+    const ci = kids.indexOf(current);
+    const afterN = kids.length - 1 - ci;
+    if (ci <= 0 && afterN <= 0) break;
+    (afterN >= ci ? kids[kids.length - 1] : kids[0]).remove();
+  }
+}
+
+/* The lines and position everything is drawn from. */
+function currentView() {
+  const L = player.lyrics;
+  const pos = positionMs();
+  if (L.kind === 'instrumental') return { lines: [{ t: 0, text: '♪' }], idx: 0, synced: false, pos, instrumental: true };
+  const synced = L.kind === 'synced';
+  const idx = synced
+    ? currentIndex(L.lines, pos)
+    // Unsynced lyrics: estimate the line from how far through the song we are.
+    : Math.min(L.lines.length - 1, Math.max(0, Math.floor((pos / Math.max(player.durationMs, 1)) * L.lines.length)));
+  return { lines: L.lines, idx, synced, pos };
+}
+
+/* ---------- Layouts ---------- */
+const WINDOW_DEFAULTS = { before: [1, 3], after: [2, 4], align: 'centre', place: 'centre', maxCur: 0.55 };
+
+/* The classic layout: the current line large, with dimmed lines either side. */
+function buildWindow(view, style) {
+  const o = { ...WINDOW_DEFAULTS, ...(style.win || {}) };
+  resetStage('window', o);
+  const portrait = isPortrait();
+  let before = o.before[portrait ? 1 : 0];
+  let after = o.after[portrait ? 1 : 0];
+  if (currentScale > 1.1) {           // large text: fewer neighbouring lines
+    if (before >= 2) before--;
+    if (after >= 2) after--;
+  }
+  const { lines, idx } = view;
   const frag = document.createDocumentFragment();
   let current = null;
-  // idx is -1 before the first sung line: show a dim note as the "current" line.
+  // idx is -1 before the first sung line: a dim note stands in for the current line.
   for (let i = idx - before; i <= idx + after; i++) {
     let el;
     if (i === idx) {
-      el = idx >= 0 ? lineEl(lines[idx].text, 'current enter') : lineEl('♪', 'current idle enter');
+      el = idx >= 0 ? lineEl(lines[idx].text, 'current') : lineEl('♪', 'current idle');
       current = el;
     } else if (i >= 0 && i < lines.length) {
       el = lineEl(lines[i].text, 'context' + (Math.abs(i - idx) > 1 ? ' far' : ''));
     } else {
       el = lineEl(' ', 'context');
-      el.style.visibility = 'hidden'; // keeps the current line centred at the start and end of a song
+      el.style.visibility = 'hidden';   // keeps the current line in place at the start and end of a song
     }
     frag.appendChild(el);
   }
   stage.replaceChildren(frag);
-  fitCurrent();
-  requestAnimationFrame(() => current && current.classList.remove('enter'));
+  fitHeight(current, window.innerHeight * o.maxCur);
+  trimToFit(current);
+  enter(current);
 }
+
+/* Solo: only the current line, as large as fits. */
+function buildSolo(view) {
+  resetStage('solo');
+  const { lines, idx } = view;
+  const el = idx >= 0 ? lineEl(lines[idx].text, 'current') : lineEl('♪', 'current idle');
+  stage.replaceChildren(el);
+  const H = window.innerHeight, W = window.innerWidth;
+  // Size sets how much of the screen the line may use (M: three quarters of the free height).
+  const usable = H - 104;            // stage padding top and bottom
+  fillFit(el, W * 0.9, usable * Math.min(1, 0.75 * currentScale), H * 0.3 * currentScale);
+  enter(el);
+}
+
+/* Notebook: every line the same size, sitting on ruled lines drawn behind it. */
+function buildNotebook(view, style) {
+  const o = { before: [2, 3], after: [3, 4] };
+  const H = window.innerHeight, W = window.innerWidth;
+  const portrait = isPortrait();
+  const fit = parseFloat(getComputedStyle(root).getPropertyValue('--font-fit')) || 1;
+  let size = Math.min(W * (portrait ? 0.066 : 0.05), H * (portrait ? 0.044 : 0.074)) * currentScale * fit;
+  let before = o.before[portrait ? 1 : 0], after = o.after[portrait ? 1 : 0];
+  if (currentScale > 1.1) { before--; after--; }
+  let current, rule;
+  for (let attempt = 0; attempt < 10; attempt++) {
+    rule = Math.round(size * 1.34);
+    root.style.setProperty('--rule', rule + 'px');
+    resetStage('notebook', { align: 'left' });
+    stage.style.setProperty('--note-size', size + 'px');
+    const frag = document.createDocumentFragment();
+    const { lines, idx } = view;
+    current = null;
+    for (let i = Math.max(-1, idx - before); i <= Math.min(lines.length - 1, idx + after); i++) {
+      if (i < 0 && i !== idx) continue;
+      const el = i === idx
+        ? (idx >= 0 ? lineEl(lines[idx].text, 'current') : lineEl('♪', 'current idle'))
+        : lineEl(lines[i].text, 'context' + (Math.abs(i - idx) > 1 ? ' far' : ''));
+      if (i === idx) current = el;
+      frag.appendChild(el);
+    }
+    stage.replaceChildren(frag);
+    // The current line alone may use at most 70% of the page; otherwise write smaller.
+    if (current.getBoundingClientRect().height > (H - 2 * rule) * 0.7 && size > 16) { size *= 0.88; continue; }
+    break;
+  }
+  trimToFit(current, H - 2 * rule);
+  const contentH = [...stage.children].reduce((h, k) => h + k.getBoundingClientRect().height, 0);
+  const rows = Math.round(contentH / rule);
+  const pageRows = Math.floor(H / rule);
+  // Start on a ruled line, with the block roughly centred and clear of the full-screen button.
+  const topRow = Math.max(Math.ceil(76 / rule), Math.floor((pageRows - rows) / 2));
+  stage.style.paddingTop = topRow * rule + 'px';
+  stage.style.paddingBottom = '0px';
+  enter(current);
+}
+
+const LAYOUTS = {
+  window: buildWindow,
+  solo: buildSolo,
+  notebook: buildNotebook,
+};
+
 function render() {
-  if (!$('setup').hidden) return;
+  if (!started || !$('setup').hidden) return;
   const L = player.lyrics;
   if (!player.trackId) return setMessage(player.idleMessage || 'Nothing playing on Spotify');
   if (L.kind === 'loading') {
-    if (renderedKey !== 'loading:' + player.trackId) { setMessage(''); stage.replaceChildren(); renderedKey = 'loading:' + player.trackId; }
+    if (renderedKey !== 'loading:' + player.trackId) { setMessage(''); stage.replaceChildren(); renderedKey = 'loading:' + player.trackId; builtKey = ''; }
     return;
   }
-  if (L.kind === 'instrumental') return renderWindow([{ text: '♪' }], 0, player.trackId + ':instr');
   if (L.kind === 'none') {
     const artists = (player.item?.artists || []).map((a) => a.name).join(', ');
     return setMessage('No lyrics found\n' + (player.item?.name || '') + (artists ? ' — ' + artists : ''));
   }
-  const pos = positionMs();
-  let idx;
-  if (L.kind === 'synced') {
-    idx = currentIndex(L.lines, pos);
-  } else {
-    // Unsynced lyrics: estimate the line from how far through the song we are.
-    idx = Math.min(L.lines.length - 1, Math.max(0, Math.floor((pos / Math.max(player.durationMs, 1)) * L.lines.length)));
-  }
-  renderWindow(L.lines, idx, player.trackId + ':' + idx);
+  const view = currentView();
+  const style = STYLES[currentStyle];
+  const base = [currentStyle, player.trackId, L.kind, layoutGen].join('|');
+  const key = base + '|' + view.idx;
+  if (key === renderedKey) return;
+  setMessage('');
+  (LAYOUTS[style.layout] || buildWindow)(view, style, base === builtKey);
+  renderedKey = key;
+  builtKey = base;
 }
-$('message').style.whiteSpace = 'pre-line';
 
 function loadLyrics(item) {
   player.lyrics = { kind: 'loading' };
   player.lyricsLoading = true;
   player.lyricsAttempts++;
-  renderedKey = '';
+  invalidate();
   findLyrics(item)
     .then((lyrics) => { if (player.trackId === item.id) player.lyrics = lyrics; })
     .catch(() => { if (player.trackId === item.id) player.lyrics = { kind: 'none', failed: true }; })
-    .finally(() => { player.lyricsLoading = false; renderedKey = ''; });
+    .finally(() => { player.lyricsLoading = false; invalidate(); });
 }
 
 /* ---------- Polling loop ---------- */
@@ -692,85 +986,183 @@ function showHud() {
   const kind = { synced: '', plain: ' · lyrics not time-synced', instrumental: ' · instrumental', none: ' · no lyrics' }[player.lyrics.kind] || '';
   $('hudInfo').textContent = player.item ? player.item.name + ' — ' + artists + kind : 'Lyrics Screen';
   $('hud').hidden = false; $('hudInfo').hidden = false;
-  stage.style.cursor = 'default';
+  root.classList.add('show-cursor');
   clearTimeout(hudTimer);
-  // Stay open longer while the Style menu is open.
-  hudTimer = setTimeout(hideHud, $('stylePanel').hidden ? HUD_TIMEOUT_MS : HUD_TIMEOUT_MS * 3);
+  hudTimer = setTimeout(hideHud, HUD_TIMEOUT_MS);
 }
 function hideHud() {
   clearTimeout(hudTimer);
-  $('hud').hidden = true; $('hudInfo').hidden = true; $('stylePanel').hidden = true;
-  $('btnStyle').setAttribute('aria-expanded', 'false');
-  stage.style.cursor = 'none';
+  $('hud').hidden = true; $('hudInfo').hidden = true;
+  root.classList.remove('show-cursor');
 }
 
-/* ---------- Style menu ---------- */
-const THEMES = ['ink', 'amber', 'paper'];
+/* ---------- Styles ---------- */
+// A style bundles colours and background (CSS, by data-style), a layout and a default font.
+// `win` adjusts the classic window layout: lines before/after the current one as
+// [landscape, portrait], alignment, placement and the share of the height the current line may use.
+// `tile` picks the preview layout in the chooser.
+const GROUPS = ['Classic', 'Calm', 'Bold', 'Playful'];
+const STYLES = {
+  ink:      { name: 'Ink', group: 'Classic', font: 'bricolage', layout: 'window' },
+  amber:    { name: 'Amber', group: 'Classic', font: 'bricolage', layout: 'window' },
+  paper:    { name: 'Paper', group: 'Classic', font: 'bricolage', layout: 'window' },
+  subtitle: { name: 'Subtitle', group: 'Classic', font: 'inter', layout: 'window', tile: 'subtitle',
+              win: { before: [0, 0], after: [1, 1], place: 'bottom', maxCur: 0.3 } },
+  songbook: { name: 'Songbook', group: 'Calm', font: 'fraunces', layout: 'window', tile: 'left',
+              win: { before: [2, 3], after: [3, 4], align: 'left', maxCur: 0.42 } },
+  notebook: { name: 'Notebook', group: 'Calm', font: 'caveat', layout: 'notebook', tile: 'notebook' },
+  aurora:   { name: 'Aurora', group: 'Calm', font: 'bricolage', layout: 'window' },
+  night:    { name: 'Night', group: 'Calm', font: 'inter', layout: 'window' },
+  solo:     { name: 'Solo', group: 'Bold', font: 'bricolage', layout: 'solo', tile: 'solo' },
+  contrast: { name: 'High Contrast', group: 'Bold', font: 'atkinson', layout: 'window', tile: 'contrast',
+              win: { before: [0, 0], after: [1, 1], maxCur: 0.6 } },
+  outline:  { name: 'Outline', group: 'Bold', font: 'bricolage', layout: 'window' },
+  neon:     { name: 'Neon', group: 'Bold', font: 'tiltneon', layout: 'window' },
+  arcade:   { name: 'Arcade', group: 'Playful', font: 'pressstart', layout: 'window' },
+  retro:    { name: 'Retro', group: 'Playful', font: 'righteous', layout: 'window' },
+};
 const SCALES = [0.85, 1, 1.15, 1.3];
 // Google Fonts families for each choice; Bricolage is already loaded by the page head.
 const FONTS = {
-  bricolage: null,
-  inter: 'Inter:wght@400..900',
-  fraunces: 'Fraunces:opsz,wght@9..144,400..700',
-  playfair: 'Playfair+Display:wght@400..900',
-  bebas: 'Bebas+Neue',
-  caveat: 'Caveat:wght@400..700',
-  mono: 'Space+Mono:wght@400;700',
+  bricolage:  { name: 'Bricolage', css: "'Bricolage Grotesque'", weight: 800, family: null },
+  inter:      { name: 'Inter', css: 'Inter', weight: 800, family: 'Inter:wght@400..900' },
+  fraunces:   { name: 'Fraunces', css: 'Fraunces', weight: 600, family: 'Fraunces:opsz,wght@9..144,400..700' },
+  playfair:   { name: 'Playfair', css: "'Playfair Display'", weight: 700, family: 'Playfair+Display:wght@400..900' },
+  bebas:      { name: 'Bebas', css: "'Bebas Neue'", weight: 400, family: 'Bebas+Neue' },
+  caveat:     { name: 'Caveat', css: 'Caveat', weight: 700, family: 'Caveat:wght@400..700', size: 20 },
+  mono:       { name: 'Space Mono', css: "'Space Mono'", weight: 700, family: 'Space+Mono:wght@400;700' },
+  tiltneon:   { name: 'Tilt Neon', css: "'Tilt Neon'", weight: 400, family: 'Tilt+Neon' },
+  atkinson:   { name: 'Atkinson', css: "'Atkinson Hyperlegible'", weight: 700, family: 'Atkinson+Hyperlegible:wght@400;700' },
+  pressstart: { name: 'Press Start', css: "'Press Start 2P'", weight: 400, family: 'Press+Start+2P', size: 12 },
+  righteous:  { name: 'Righteous', css: 'Righteous', weight: 400, family: 'Righteous' },
 };
-if (store.get(KEY.theme) === 'serif') { store.set(KEY.theme, 'ink'); store.set(KEY.font, 'fraunces'); } // old "Serif" look
-let currentTheme = THEMES.includes(store.get(KEY.theme)) ? store.get(KEY.theme) : 'ink';
-let currentFont = store.get(KEY.font) in FONTS ? store.get(KEY.font) : 'bricolage';
+
+// Saved choices. Before styles existed there was a "Look" (ink, amber, paper, or the older "serif"):
+// carry it over once, keeping the saved font and size.
+(function migrate() {
+  if (store.get(KEY.style)) return;
+  const look = store.get(KEY.theme);
+  if (look === 'serif') { store.set(KEY.style, 'ink'); store.set(KEY.font, 'fraunces'); }
+  else if (look && look in STYLES) store.set(KEY.style, look);
+})();
+let currentStyle = store.get(KEY.style) in STYLES ? store.get(KEY.style) : 'ink';
+let currentFont = store.get(KEY.font) in FONTS ? store.get(KEY.font) : STYLES[currentStyle].font;
 let currentScale = SCALES.includes(Number(store.get(KEY.scale))) ? Number(store.get(KEY.scale)) : 1;
+
 function loadFont(key) {
-  if (!FONTS[key] || document.getElementById('font-' + key)) return;
+  const f = FONTS[key];
+  if (!f || !f.family || document.getElementById('font-' + key)) return;
   const link = document.createElement('link');
   link.id = 'font-' + key; link.rel = 'stylesheet';
-  link.href = 'https://fonts.googleapis.com/css2?family=' + FONTS[key] + '&display=swap';
-  // Re-fit the current line once the new font has arrived, as widths change.
-  link.addEventListener('load', () => { document.fonts.ready.then(() => { renderedKey = ''; }); });
+  link.href = 'https://fonts.googleapis.com/css2?family=' + f.family + '&display=swap';
+  // Re-fit once the font has arrived, as widths change. If it never arrives, the font stack in the
+  // CSS falls back to one of the existing fonts.
+  link.addEventListener('load', () => { document.fonts.ready.then(invalidate); });
   document.head.appendChild(link);
 }
 function applyStyle() {
-  const root = document.documentElement;
-  root.dataset.theme = currentTheme;
+  root.dataset.style = currentStyle;
   root.dataset.font = currentFont;
   root.style.setProperty('--scale', String(currentScale));
   loadFont(currentFont);
-  document.querySelector('meta[name="theme-color"]').content = currentTheme === 'paper' ? '#FBFBFA' : '#0D0B0A';
-  document.querySelectorAll('#stylePanel [data-theme]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.theme === currentTheme)));
-  document.querySelectorAll('#stylePanel [data-font]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.font === currentFont)));
-  document.querySelectorAll('#stylePanel [data-scale]').forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.scale) === currentScale)));
-  renderedKey = ''; // re-render so the current line is re-fitted at the new size
+  const bg = getComputedStyle(root).getPropertyValue('--bg').trim() || '#0D0B0A';
+  document.querySelector('meta[name="theme-color"]').content = bg;
+  document.querySelectorAll('#styleSheet [data-pick-style]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.pickStyle === currentStyle)));
+  document.querySelectorAll('#styleSheet [data-pick-font]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.pickFont === currentFont)));
+  document.querySelectorAll('#styleSheet [data-pick-scale]').forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.pickScale) === currentScale)));
+  invalidate();
+  render();
 }
-$('btnStyle').addEventListener('click', (e) => {
+
+/* ---------- Style chooser ---------- */
+const SAMPLE = ['and the city lights go low', 'Sing it back to me', 'under a silver sky'];
+function buildChooser() {
+  const groups = $('styleGroups');
+  for (const group of GROUPS) {
+    const ids = Object.keys(STYLES).filter((id) => STYLES[id].group === group);
+    if (!ids.length) continue;
+    const h = document.createElement('h3');
+    h.textContent = group;
+    const grid = document.createElement('div');
+    grid.className = 'tiles';
+    for (const id of ids) {
+      const s = STYLES[id];
+      const btn = document.createElement('button');
+      btn.type = 'button'; btn.className = 'tile'; btn.dataset.pickStyle = id;
+      const art = document.createElement('span');
+      art.className = 'tile-art';
+      art.dataset.style = id; art.dataset.font = s.font; art.dataset.layout = s.tile || s.layout;
+      art.setAttribute('aria-hidden', 'true');
+      ['p', 'c', 'n'].forEach((cls, i) => {
+        const t = document.createElement('span');
+        t.className = cls; t.textContent = SAMPLE[i];
+        art.appendChild(t);
+      });
+      const name = document.createElement('span');
+      name.className = 'tile-name'; name.textContent = s.name;
+      btn.append(art, name);
+      grid.appendChild(btn);
+    }
+    groups.append(h, grid);
+  }
+  for (const [key, f] of Object.entries(FONTS)) {
+    const b = document.createElement('button');
+    b.type = 'button'; b.dataset.pickFont = key; b.textContent = f.name;
+    b.style.fontFamily = f.css; b.style.fontWeight = String(f.weight);
+    if (f.size) b.style.fontSize = f.size + 'px';
+    $('fontChips').appendChild(b);
+  }
+  [['S', 0.85], ['M', 1], ['L', 1.15], ['XL', 1.3]].forEach(([label, v]) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.dataset.pickScale = String(v); b.textContent = label;
+    $('sizeChips').appendChild(b);
+  });
+}
+function openChooser() {
+  Object.keys(FONTS).forEach(loadFont);   // so every preview and font button shows its own typeface
+  hideHud();
+  $('styleSheet').hidden = false;
+  root.classList.add('show-cursor');
+  const selected = document.querySelector('#styleSheet .tile[aria-pressed="true"]');
+  if (selected) selected.scrollIntoView({ block: 'nearest' });
+  $('btnStyleDone').focus({ preventScroll: true });
+}
+function closeChooser() {
+  $('styleSheet').hidden = true;
+  root.classList.remove('show-cursor');
+}
+$('btnStyle').addEventListener('click', (e) => { e.stopPropagation(); openChooser(); });
+$('btnStyleDone').addEventListener('click', (e) => { e.stopPropagation(); closeChooser(); });
+$('styleSheet').addEventListener('click', (e) => {
   e.stopPropagation();
-  const open = $('stylePanel').hidden;
-  $('stylePanel').hidden = !open;
-  $('btnStyle').setAttribute('aria-expanded', String(open));
-  if (open) Object.keys(FONTS).forEach(loadFont); // so each Font button shows its own typeface
-  showHud();
-});
-$('stylePanel').addEventListener('click', (e) => {
-  e.stopPropagation();
+  if (e.target === $('styleSheet')) { closeChooser(); return; }   // tap outside the sheet
   const b = e.target.closest('button');
   if (!b) return;
-  if (b.dataset.theme) { currentTheme = b.dataset.theme; store.set(KEY.theme, currentTheme); }
-  if (b.dataset.font) { currentFont = b.dataset.font; store.set(KEY.font, currentFont); }
-  if (b.dataset.scale) { currentScale = Number(b.dataset.scale); store.set(KEY.scale, String(currentScale)); }
-  applyStyle(); showHud();
+  if (b.dataset.pickStyle) {
+    // A style resets the font to its own; Size stays as chosen.
+    currentStyle = b.dataset.pickStyle; currentFont = STYLES[currentStyle].font;
+    store.set(KEY.style, currentStyle); store.set(KEY.font, currentFont);
+  } else if (b.dataset.pickFont) {
+    currentFont = b.dataset.pickFont; store.set(KEY.font, currentFont);
+  } else if (b.dataset.pickScale) {
+    currentScale = Number(b.dataset.pickScale); store.set(KEY.scale, String(currentScale));
+  } else return;
+  applyStyle();
 });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('styleSheet').hidden) closeChooser(); });
+buildChooser();
 applyStyle();
+
 function nudge(ms) {
   offsetMs = Math.round((offsetMs + ms) / 50) * 50;
   store.set(KEY.offset, String(offsetMs));
-  updateOffsetLabel(); renderedKey = ''; showHud();
+  updateOffsetLabel(); invalidate(); showHud();
 }
 // Tap the lyrics to show the controls; tap again to hide them.
 stage.addEventListener('click', () => {
   keepAwake(); refreshFsButton();
   if ($('hud').hidden) showHud(); else hideHud();
 });
-$('message').style.pointerEvents = 'none';
 // position = progress + offset, so a larger offset makes each line appear earlier.
 $('btnEarlier').addEventListener('click', (e) => { e.stopPropagation(); nudge(+250); });
 $('btnLater').addEventListener('click', (e) => { e.stopPropagation(); nudge(-250); });
@@ -834,11 +1226,12 @@ async function main() {
   if (!clientId() || !store.json(KEY.tokens)) { showSetup(); return; }
   $('setup').hidden = true;
   document.documentElement.classList.remove('in-setup');
+  started = true;
   setMessage('Connecting…');
   keepAwake();
   poll();
   setInterval(render, 100);
-  window.addEventListener('resize', () => { renderedKey = ''; render(); });
+  window.addEventListener('resize', () => { invalidate(); render(); });
 }
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('/lyrics/sw.js', { scope: '/lyrics/' }).catch(() => {});
 main();
