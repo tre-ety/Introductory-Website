@@ -1,0 +1,18 @@
+{
+  "name": "Lyrics",
+  "short_name": "Lyrics",
+  "description": "Full-screen lyrics for whatever is playing on Spotify.",
+  "id": "/lyrics/",
+  "start_url": "/lyrics/",
+  "scope": "/lyrics/",
+  "display": "fullscreen",
+  "display_override": ["fullscreen", "standalone"],
+  "orientation": "any",
+  "background_color": "#0D0B0A",
+  "theme_color": "#0D0B0A",
+  "icons": [
+    { "src": "/lyrics/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/lyrics/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/lyrics/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
