@@ -180,6 +180,17 @@
   [data-font="anton"]      { --line-font: "Anton", "Bebas Neue", Impact, sans-serif; --line-weight: 400; --line-stretch: 100%; --line-tracking: 0.005em; --line-leading: 1; --font-fit: 1.05; }
   [data-font="vt323"]      { --line-font: "VT323", "Space Mono", ui-monospace, monospace; --line-weight: 400; --line-stretch: 100%; --line-tracking: 0; --line-leading: 1.05; --font-fit: 1.38; }
   [data-font="specialelite"] { --line-font: "Special Elite", "Courier New", "Space Mono", monospace; --line-weight: 400; --line-stretch: 100%; --line-tracking: 0; --line-leading: 1.3; --font-fit: 0.92; }
+  /* Size factors measured against Bricolage: letter height balanced against width (Syne is twice as wide). */
+  [data-font="poppins"]      { --line-font: "Poppins", "Inter", system-ui, sans-serif; --line-weight: 700; --line-stretch: 100%; --line-tracking: -0.01em; --font-fit: 0.95; --line-leading: 1.15; }
+  [data-font="spacegrotesk"] { --line-font: "Space Grotesk", "Inter", system-ui, sans-serif; --line-weight: 700; --line-stretch: 100%; --line-tracking: -0.02em; }
+  [data-font="archivoblack"] { --line-font: "Archivo Black", "Inter", system-ui, sans-serif; --line-weight: 400; --line-stretch: 100%; --line-tracking: -0.01em; --font-fit: 0.9; }
+  [data-font="oswald"]       { --line-font: "Oswald", "Bebas Neue", "Arial Narrow", sans-serif; --line-weight: 600; --line-stretch: 100%; --line-tracking: 0; --font-fit: 0.95; --line-leading: 1.12; }
+  [data-font="syne"]         { --line-font: "Syne", "Bricolage Grotesque", sans-serif; --line-weight: 800; --line-stretch: 100%; --line-tracking: -0.01em; --font-fit: 0.8; }
+  [data-font="fredoka"]      { --line-font: "Fredoka", "Righteous", sans-serif; --line-weight: 600; --line-stretch: 100%; --line-tracking: 0; --line-leading: 1.12; }
+  [data-font="instrument"]   { --line-font: "Instrument Serif", "Fraunces", Georgia, serif; --line-weight: 400; --line-stretch: 100%; --line-tracking: 0; --font-fit: 1.12; --line-leading: 1.08; }
+  [data-font="robotoslab"]   { --line-font: "Roboto Slab", "Fraunces", Georgia, serif; --line-weight: 700; --line-stretch: 100%; --line-tracking: -0.01em; --font-fit: 0.95; --line-leading: 1.15; }
+  [data-font="marker"]       { --line-font: "Permanent Marker", "Caveat", cursive; --line-weight: 400; --line-stretch: 100%; --line-tracking: 0; --font-fit: 0.92; --line-leading: 1.18; }
+  [data-font="pacifico"]     { --line-font: "Pacifico", "Caveat", cursive; --line-weight: 400; --line-stretch: 100%; --line-tracking: 0; --line-leading: 1.55; }
 
   /* ---------- Page ---------- */
   * { box-sizing: border-box; }
@@ -222,6 +233,7 @@
     letter-spacing: var(--line-tracking); line-height: var(--line-leading); text-transform: var(--case);
     text-wrap: balance; overflow-wrap: anywhere;
     flex-shrink: 0;                        /* never squash a line; trimToFit drops lines instead */
+    font-synthesis: none;                  /* never fake bold or italic for single-weight fonts */
     transition: opacity 260ms ease, transform 260ms ease;
   }
   #stage[data-align="left"] .line { text-align: left; text-wrap: pretty; }
@@ -277,7 +289,7 @@
   #stage[data-layout="spotlight"] .roll .line.sung { opacity: 0.28; }
   #stage[data-layout="spotlight"] .roll .line.current { opacity: 1; }
   #stage[data-layout="spotlight"] .roll .line.out { opacity: 0; }
-  #stage[data-layout="credits"] .roll { align-items: center; padding: 0 8vw; }
+  #stage[data-layout="credits"] .roll { align-items: center; padding: 0 max(8vw, 84px); }
   #stage[data-layout="credits"] .roll .line { text-align: center; color: var(--cur); opacity: 0.36; transition: opacity 500ms ease; }
   #stage[data-layout="credits"] .roll .line.current { opacity: 1; }
   /* soft fades at the top and bottom edges */
@@ -297,12 +309,13 @@
 
   /* Poster */
   #stage[data-layout="poster"] { gap: 2.4vh; }
-  #stage[data-layout="poster"] .line.current { line-height: 0.96; text-wrap: balance; }
+  #stage[data-layout="poster"] .line.current { line-height: max(0.96, calc(var(--line-leading) - 0.14)); text-wrap: balance; }
 
   /* Terminal */
   #stage[data-layout="terminal"] { align-items: flex-start; padding-left: 7vw; padding-right: 7vw; gap: 1.4vh; }
   #stage[data-layout="terminal"] .line { text-align: left; text-wrap: pretty; }
-  .term { position: relative; }
+  /* Room at the end of the line for the block cursor, so it never sits past the screen edge. */
+  .term { position: relative; padding-inline-end: calc(0.55em + 4px); }
   .term .prompt { color: var(--ctx); }
   .cursor {
     position: absolute; left: 0; top: 0; width: 0.55em; height: 1em;
@@ -343,7 +356,7 @@
   .flash-box { position: absolute; left: 5vw; right: 5vw; top: 84px; bottom: 22vh; }
   .flash-word {
     position: absolute; left: 0; right: 0; top: 50%; translate: 0 -50%;
-    text-align: center; line-height: 1.02; text-wrap: balance;
+    text-align: center; line-height: max(1.02, calc(var(--line-leading) - 0.08)); text-wrap: balance;
   }
   .flash-box.whole .flash-word { line-height: var(--line-leading); }
   .flash-caption {
@@ -359,7 +372,7 @@
   #stage[data-layout="chat"] .bubble {
     width: auto; max-width: 82%; padding: 0.42em 0.8em 0.48em;
     border-radius: 1.05em 1.05em 1.05em 0.28em; background: var(--bubble); color: var(--ctx);
-    font-size: var(--chat-size); line-height: 1.22; text-align: left; text-wrap: pretty; text-shadow: none;
+    font-size: var(--chat-size); line-height: max(1.22, var(--line-leading)); text-align: left; text-wrap: pretty; text-shadow: none;
   }
   #stage[data-layout="chat"] .bubble.current { background: var(--bubble-cur); color: var(--cur); }
   .typing { display: inline-flex; gap: 0.28em; padding: 0.15em 0; }
@@ -467,6 +480,7 @@
     background: var(--surface), var(--bg);
     font-family: var(--line-font); font-weight: var(--line-weight); font-stretch: var(--line-stretch);
     letter-spacing: var(--line-tracking); text-transform: var(--case); line-height: 1.15;
+    font-synthesis: none;
   }
   .tile-art > span { display: block; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: clip; }
   .tile-art .c { font-size: calc(15px * var(--font-fit) * min(var(--cur-mul) * 1.6, 1.1)); color: var(--cur); text-shadow: var(--cur-shadow); }
@@ -513,6 +527,16 @@
   .tile-art[data-layout="chat"] .p { background: var(--bubble); color: var(--ctx); font-size: 10px; }
   .tile-art[data-layout="chat"] .c { background: var(--bubble-cur); color: var(--cur); font-size: 11px; }
   .tile-art[data-layout="chat"] .n { display: none; }
+  /* Font tiles: a sample line in each font, in the colours of the style now selected */
+  .sheet h4 { font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: #8a8a8a; margin: 14px 0 8px; font-weight: 700; }
+  .tiles.fonts { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+  .tile-art[data-layout="font"] { height: 78px; padding: 6px 10px; }
+  .tile-art[data-layout="font"] .c {
+    font-size: calc(18px * var(--font-fit)); line-height: min(var(--line-leading), 1.3);
+    white-space: normal; text-wrap: balance; overflow: visible;
+  }
+  .tile-art[data-layout="font"][data-style="chat"] .c { background: var(--bubble-cur); padding: 2px 9px; border-radius: 9px 9px 9px 3px; }
+  .tile-art[data-layout="font"][data-style="duo"] { background: #0D0B0A; }
   .chips { display: flex; flex-wrap: wrap; gap: 8px; }
   .chips button { padding: 9px 15px; background: #3a3a3a; color: #fff; font-size: 17px; }
   .chips button[aria-pressed="true"] { background: #EDB183; color: #0D0B0A; }
@@ -555,7 +579,7 @@
     <div class="sheet-body">
       <div id="styleGroups"></div>
       <h3>Font</h3>
-      <div class="chips" id="fontChips"></div>
+      <div id="fontGroups"></div>
       <h3>Size</h3>
       <div class="chips" id="sizeChips"></div>
     </div>
@@ -1024,7 +1048,7 @@ function buildNotebook(view, style) {
   if (currentScale > 1.1) { before--; after--; }
   let current, rule;
   for (let attempt = 0; attempt < 10; attempt++) {
-    rule = Math.round(size * 1.34);
+    rule = Math.round(size * Math.max(1.34, parseFloat(getComputedStyle(root).getPropertyValue('--line-leading')) || 1.1));
     root.style.setProperty('--rule', rule + 'px');
     resetStage('notebook', { align: 'left' });
     stage.style.setProperty('--note-size', size + 'px');
@@ -1673,21 +1697,33 @@ const STYLES = {
 };
 const SCALES = [0.85, 1, 1.15, 1.3];
 // Google Fonts families for each choice; Bricolage is already loaded by the page head.
+// `group` sets where the font appears in the chooser; the CSS for each key is under [data-font].
+const FONT_GROUPS = ['Sans', 'Serif', 'Display', 'Handwriting', 'Mono and retro'];
 const FONTS = {
-  bricolage:  { name: 'Bricolage', css: "'Bricolage Grotesque'", weight: 800, family: null },
-  inter:      { name: 'Inter', css: 'Inter', weight: 800, family: 'Inter:wght@400..900' },
-  fraunces:   { name: 'Fraunces', css: 'Fraunces', weight: 600, family: 'Fraunces:opsz,wght@9..144,400..700' },
-  playfair:   { name: 'Playfair', css: "'Playfair Display'", weight: 700, family: 'Playfair+Display:wght@400..900' },
-  bebas:      { name: 'Bebas', css: "'Bebas Neue'", weight: 400, family: 'Bebas+Neue' },
-  caveat:     { name: 'Caveat', css: 'Caveat', weight: 700, family: 'Caveat:wght@400..700', size: 20 },
-  mono:       { name: 'Space Mono', css: "'Space Mono'", weight: 700, family: 'Space+Mono:wght@400;700' },
-  tiltneon:   { name: 'Tilt Neon', css: "'Tilt Neon'", weight: 400, family: 'Tilt+Neon' },
-  atkinson:   { name: 'Atkinson', css: "'Atkinson Hyperlegible'", weight: 700, family: 'Atkinson+Hyperlegible:wght@400;700' },
-  pressstart: { name: 'Press Start', css: "'Press Start 2P'", weight: 400, family: 'Press+Start+2P', size: 12 },
-  righteous:  { name: 'Righteous', css: 'Righteous', weight: 400, family: 'Righteous' },
-  anton:      { name: 'Anton', css: 'Anton', weight: 400, family: 'Anton' },
-  vt323:      { name: 'VT323', css: 'VT323', weight: 400, family: 'VT323', size: 21 },
-  specialelite: { name: 'Special Elite', css: "'Special Elite'", weight: 400, family: 'Special+Elite' },
+  bricolage:    { name: 'Bricolage', group: 'Sans', css: "'Bricolage Grotesque'", weight: 800, family: null },
+  inter:        { name: 'Inter', group: 'Sans', css: 'Inter', weight: 800, family: 'Inter:wght@400..900' },
+  poppins:      { name: 'Poppins', group: 'Sans', css: 'Poppins', weight: 700, family: 'Poppins:wght@700' },
+  spacegrotesk: { name: 'Space Grotesk', group: 'Sans', css: "'Space Grotesk'", weight: 700, family: 'Space+Grotesk:wght@700' },
+  atkinson:     { name: 'Atkinson', group: 'Sans', css: "'Atkinson Hyperlegible'", weight: 700, family: 'Atkinson+Hyperlegible:wght@400;700' },
+  fraunces:     { name: 'Fraunces', group: 'Serif', css: 'Fraunces', weight: 600, family: 'Fraunces:opsz,wght@9..144,400..700' },
+  playfair:     { name: 'Playfair', group: 'Serif', css: "'Playfair Display'", weight: 700, family: 'Playfair+Display:wght@400..900' },
+  instrument:   { name: 'Instrument Serif', group: 'Serif', css: "'Instrument Serif'", weight: 400, family: 'Instrument+Serif' },
+  robotoslab:   { name: 'Roboto Slab', group: 'Serif', css: "'Roboto Slab'", weight: 700, family: 'Roboto+Slab:wght@700' },
+  bebas:        { name: 'Bebas', group: 'Display', css: "'Bebas Neue'", weight: 400, family: 'Bebas+Neue' },
+  anton:        { name: 'Anton', group: 'Display', css: 'Anton', weight: 400, family: 'Anton' },
+  oswald:       { name: 'Oswald', group: 'Display', css: 'Oswald', weight: 600, family: 'Oswald:wght@600' },
+  archivoblack: { name: 'Archivo Black', group: 'Display', css: "'Archivo Black'", weight: 400, family: 'Archivo+Black' },
+  syne:         { name: 'Syne', group: 'Display', css: 'Syne', weight: 800, family: 'Syne:wght@800' },
+  righteous:    { name: 'Righteous', group: 'Display', css: 'Righteous', weight: 400, family: 'Righteous' },
+  tiltneon:     { name: 'Tilt Neon', group: 'Display', css: "'Tilt Neon'", weight: 400, family: 'Tilt+Neon' },
+  fredoka:      { name: 'Fredoka', group: 'Display', css: 'Fredoka', weight: 600, family: 'Fredoka:wght@600' },
+  caveat:       { name: 'Caveat', group: 'Handwriting', css: 'Caveat', weight: 700, family: 'Caveat:wght@400..700' },
+  marker:       { name: 'Permanent Marker', group: 'Handwriting', css: "'Permanent Marker'", weight: 400, family: 'Permanent+Marker' },
+  pacifico:     { name: 'Pacifico', group: 'Handwriting', css: 'Pacifico', weight: 400, family: 'Pacifico' },
+  mono:         { name: 'Space Mono', group: 'Mono and retro', css: "'Space Mono'", weight: 700, family: 'Space+Mono:wght@400;700' },
+  vt323:        { name: 'VT323', group: 'Mono and retro', css: 'VT323', weight: 400, family: 'VT323' },
+  specialelite: { name: 'Special Elite', group: 'Mono and retro', css: "'Special Elite'", weight: 400, family: 'Special+Elite' },
+  pressstart:   { name: 'Press Start', group: 'Mono and retro', css: "'Press Start 2P'", weight: 400, family: 'Press+Start+2P' },
 };
 
 // Saved choices. Before styles existed there was a "Look" (ink, amber, paper, or the older "serif"):
@@ -1710,9 +1746,17 @@ function loadFont(key) {
   link.href = 'https://fonts.googleapis.com/css2?family=' + f.family + '&display=swap';
   // Re-fit once the font has arrived, as widths change. If it never arrives, the font stack in the
   // CSS falls back to one of the existing fonts.
-  link.addEventListener('load', () => { document.fonts.ready.then(invalidate); });
+  link.addEventListener('load', () => {
+    if (key === currentFont) document.fonts.load(FONTS[key].weight + ' 40px ' + FONTS[key].css).then(invalidate, invalidate);
+  });
   document.head.appendChild(link);
 }
+// Re-fit when the font on screen finishes loading: until then the text is laid out in the fallback font,
+// and a wider or taller real font would otherwise overflow.
+document.fonts.addEventListener('loadingdone', (e) => {
+  const fam = FONTS[currentFont].css.replace(/["']/g, '');
+  if (e.fontfaces.some((ff) => ff.family.replace(/["']/g, '') === fam)) invalidate();
+});
 function applyStyle() {
   root.dataset.style = currentStyle;
   root.dataset.font = currentFont;
@@ -1722,6 +1766,7 @@ function applyStyle() {
   document.querySelector('meta[name="theme-color"]').content = bg;
   document.querySelectorAll('#styleSheet [data-pick-style]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.pickStyle === currentStyle)));
   document.querySelectorAll('#styleSheet [data-pick-font]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.pickFont === currentFont)));
+  document.querySelectorAll('#fontGroups .tile-art').forEach((a) => { a.dataset.style = currentStyle; });
   document.querySelectorAll('#styleSheet [data-pick-scale]').forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.pickScale) === currentScale)));
   invalidate();
   render();
@@ -1758,12 +1803,29 @@ function buildChooser() {
     }
     groups.append(h, grid);
   }
-  for (const [key, f] of Object.entries(FONTS)) {
-    const b = document.createElement('button');
-    b.type = 'button'; b.dataset.pickFont = key; b.textContent = f.name;
-    b.style.fontFamily = f.css; b.style.fontWeight = String(f.weight);
-    if (f.size) b.style.fontSize = f.size + 'px';
-    $('fontChips').appendChild(b);
+  // Font tiles: the sample line in each font, in the colours of the style now selected.
+  for (const group of FONT_GROUPS) {
+    const h = document.createElement('h4');
+    h.textContent = group;
+    const grid = document.createElement('div');
+    grid.className = 'tiles fonts';
+    for (const [key, f] of Object.entries(FONTS)) {
+      if (f.group !== group) continue;
+      const btn = document.createElement('button');
+      btn.type = 'button'; btn.className = 'tile font-tile'; btn.dataset.pickFont = key;
+      const art = document.createElement('span');
+      art.className = 'tile-art';
+      art.dataset.style = currentStyle; art.dataset.font = key; art.dataset.layout = 'font';
+      art.setAttribute('aria-hidden', 'true');
+      const t = document.createElement('span');
+      t.className = 'c'; t.textContent = SAMPLE[1];
+      art.appendChild(t);
+      const name = document.createElement('span');
+      name.className = 'tile-name'; name.textContent = f.name;
+      btn.append(art, name);
+      grid.appendChild(btn);
+    }
+    $('fontGroups').append(h, grid);
   }
   [['S', 0.85], ['M', 1], ['L', 1.15], ['XL', 1.3]].forEach(([label, v]) => {
     const b = document.createElement('button');
@@ -1776,7 +1838,7 @@ function openChooser() {
   hideHud();
   $('styleSheet').hidden = false;
   root.classList.add('show-cursor');
-  const selected = document.querySelector('#styleSheet .tile[aria-pressed="true"]');
+  const selected = document.querySelector('#styleSheet [data-pick-style][aria-pressed="true"]');
   if (selected) selected.scrollIntoView({ block: 'nearest' });
   $('btnStyleDone').focus({ preventScroll: true });
 }
