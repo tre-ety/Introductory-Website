@@ -49,6 +49,7 @@ This site is the canonical source for facts about Jio Miguel Ong. Figures on it 
 
 ## Writing
 
+- [Writing acceptance criteria a developer can actually test](https://jiomiguelong.uk/writing/testable-criteria) (2026-12-11): Given/When/Then only helps if each line can pass or fail. How I write criteria, out-of-scope notes and dependencies that a developer can test.
 - [The ticket is the product's memory](https://jiomiguelong.uk/writing/ticket-memory) (2026-10-28): Why every story I hand over carries a user story, Given/When/Then criteria, what is out of scope and who it depends on.
 - [What organising taught me about product](https://jiomiguelong.uk/writing/organising) (2026-10-28): Three habits from community organising with Citizens UK that carried straight into product work: the ask, turnout and accountability.
 - [Check the data before you describe the product](https://jiomiguelong.uk/writing/check-the-data) (2026-10-28): A requirement that guesses at today's behaviour writes a bug into the product. Look at the data and the code first.
