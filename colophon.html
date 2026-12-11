@@ -25,7 +25,7 @@
   .colophon p, .colophon li { font-size: var(--t-md); line-height: 1.7; color: var(--ink-2); }
   .colophon p + p { margin-top: 14px; }
   .colophon ul { list-style: disc; padding-left: 20px; display: grid; gap: 8px; }
-  .colophon li::marker { color: var(--amber-ink); }
+  .colophon li::marker { color: var(--lead-ink); }
   .colophon a { color: var(--ink); border-bottom: 1px solid var(--line-2); transition: border-color .18s; }
   .colophon a:hover { border-color: var(--ink); }
   .swatches { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; margin: 16px 0 6px; }
@@ -64,9 +64,11 @@
 
 <main id="main">
 
-  <header class="page-head shell">
-    <h1 class="display">How this site is made.</h1>
-    <p class="lede">A colophon: what the site is built with, <span class="hi">the decisions behind how it looks</span>, and what it does and doesn't do with your data.</p>
+  <header class="page-head plate-teal">
+    <div class="shell">
+      <h1 class="display">How this site is made.</h1>
+      <p class="lede">A colophon: what the site is built with, <span class="hi">the decisions behind how it looks</span>, and what it does and doesn't do with your data.</p>
+    </div>
   </header>
 
   <section class="shell colophon" aria-label="Colophon">
@@ -83,11 +85,11 @@
     <div class="swatches">
       <div class="swatch"><i style="background:#FBFBFA"></i><span><strong>Ground</strong>#FBFBFA</span></div>
       <div class="swatch"><i style="background:#0D0B0A"></i><span><strong>Ink</strong>#0D0B0A</span></div>
-      <div class="swatch"><i style="background:#EDB183"></i><span><strong>Amber</strong>#EDB183</span></div>
       <div class="swatch"><i style="background:#1E555C"></i><span><strong>Teal</strong>#1E555C</span></div>
+      <div class="swatch"><i style="background:#EDB183"></i><span><strong>Amber</strong>#EDB183</span></div>
       <div class="swatch"><i style="background:#D4636E"></i><span><strong>Plum</strong>#D4636E</span></div>
     </div>
-    <p>A near-white ground with near-black ink, and three accents that each mean something: amber for product and strategy, plum for policy and organising, teal for communications. The accents are used flat, as whole section plates and as dots and chips, never as gradients. Where they appear as text they are darkened so every line meets WCAG AA contrast.</p>
+    <p>A near-white ground with near-black ink, and teal in the lead: it carries the buttons, the highlights and the band that opens most pages. On the work itself each accent means something: amber for product and strategy, plum for policy and organising, teal for communications. All of them are used flat, never as gradients. Where they appear as text they are darkened so every line meets WCAG AA contrast.</p>
 
     <h2>The mark</h2>
     <div class="mark-row">
@@ -120,7 +122,7 @@
     <div class="shell">
       <h2 class="display">Spotted something?</h2>
       <p>If anything on this site is broken or hard to use, I would like to know.</p>
-      <div class="cta-row"><a href="mailto:jiomiguelong@outlook.com" class="btn btn-amber">Email me</a><a href="https://github.com/tre-ety/Personal-Website" target="_blank" rel="noopener" class="btn btn-ghost">View the source</a></div>
+      <div class="cta-row"><a href="mailto:jiomiguelong@outlook.com" class="btn btn-lead">Email me</a><a href="https://github.com/tre-ety/Personal-Website" target="_blank" rel="noopener" class="btn btn-ghost">View the source</a></div>
     </div>
   </section>
 

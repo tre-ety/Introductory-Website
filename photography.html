@@ -18,10 +18,9 @@
 <link rel="preload" href="/assets/fonts/bricolage-grotesque-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="shared.css">
 <style>
-  .head-grid { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 48px; align-items: end; }
   .gear {
-    display: grid; gap: 10px;
-    padding: 18px 20px;
+    display: flex; flex-wrap: wrap; gap: 12px 32px; margin-top: 28px; width: fit-content;
+    padding: 16px 20px;
     background: var(--panel); border: 1px solid var(--line); border-radius: 14px;
     font-size: var(--t-sm);
   }
@@ -88,8 +87,8 @@
     transition: background-color .18s, color .18s;
   }
   .lb-btn svg { width: 18px; height: 18px; }
-  .lb-btn:hover { background: var(--amber); color: #0D0B0A; }
-  .lightbox :focus-visible { outline-color: var(--amber); }
+  .lb-btn:hover { background: var(--teal-light); color: #0D0B0A; }
+  .lightbox :focus-visible { outline-color: var(--teal-light); }
   .lb-close { top: 20px; right: 20px; }
   .lb-prev { left: 16px; top: 50%; transform: translateY(-50%); }
   .lb-next { right: 16px; top: 50%; transform: translateY(-50%); }
@@ -109,8 +108,6 @@
   .empty-state code { background: var(--panel-2); padding: 2px 7px; border-radius: 6px; border: 1px solid var(--line); }
 
   @media (max-width: 1000px) {
-    .head-grid { grid-template-columns: 1fr; gap: 24px; }
-    .gear { grid-template-columns: 1fr 1fr; max-width: 520px; }
   }
   @media (max-width: 820px) {
     .gallery { grid-template-columns: repeat(2, 1fr); gap: 8px; padding-bottom: 80px; }
@@ -149,17 +146,16 @@
 
 <main id="main">
 
-  <header class="page-head shell">
-    <div class="head-grid">
-      <div>
+  <header class="page-head has-photo plate-teal">
+    <div class="shell"><div class="opener-text">
         <h1 class="display">Through the lens.</h1>
         <p class="lede">A collection of photographs from my photography hobby, <span class="hi">taken across London and beyond</span>.</p>
-      </div>
       <dl class="gear">
         <div><dt>Camera</dt><dd>Nikon Z50</dd></div>
         <div><dt>Lens</dt><dd>NIKKOR Z DX 16–50mm f/3.5–6.3 VR</dd></div>
       </dl>
-    </div>
+    </div></div>
+    <img class="opener-photo" src="photos/web/dsc_0699.jpg" srcset="photos/reel/dsc_0699-640.webp 640w, photos/reel/dsc_0699-1024.webp 1024w, photos/reel/dsc_0699-1600.webp 1600w" sizes="(max-width: 820px) 100vw, max(42vw, 840px)" alt="Pink camellia flower resting on a glossy leaf" width="1800" height="1200" style="object-position: 46% 50%" fetchpriority="high">
   </header>
 
   <div class="shell">
@@ -231,7 +227,7 @@
     <div class="shell">
       <h2 class="display">More on Instagram.</h2>
       <p>I share photography and day-to-day life on Instagram.</p>
-      <div class="cta-row"><a href="https://www.instagram.com/gorjiouss/" target="_blank" rel="noopener" class="btn btn-amber">Follow @gorjiouss</a><a href="/socials" class="btn btn-ghost">All my channels</a></div>
+      <div class="cta-row"><a href="https://www.instagram.com/gorjiouss/" target="_blank" rel="noopener" class="btn btn-lead">Follow @gorjiouss</a><a href="/socials" class="btn btn-ghost">All my channels</a></div>
     </div>
   </section>
 

@@ -40,7 +40,7 @@
   .tl-item { display: grid; grid-template-columns: 110px 12px minmax(0, 1fr); gap: 0 16px; padding: 12px 0; align-items: start; }
   .tl-when { font-size: var(--t-xs); color: var(--muted); padding-top: 4px; font-variant-numeric: tabular-nums; line-height: 1.4; text-align: right; }
   .tl-dot { width: 12px; height: 12px; border-radius: 50%; margin-top: 5px; justify-self: center; background: var(--dim); }
-  .tl-dot.work { background: var(--amber); } .tl-dot.education { background: var(--teal); } .tl-dot.community { background: var(--plum); } .tl-dot.certification { background: var(--ink); } .tl-dot.life { background: var(--bg); border: 2px solid var(--teal); }
+  .tl-dot.work { background: var(--teal); } .tl-dot.education { background: var(--teal-light); } .tl-dot.community { background: var(--plum); } .tl-dot.certification { background: var(--ink); } .tl-dot.life { background: var(--bg); border: 2px solid var(--teal); }
   .tl-body { padding-bottom: 6px; border-bottom: 1px solid var(--line); }
   .tl-title { font-size: var(--t-md); font-weight: 700; letter-spacing: -.01em; line-height: 1.25; }
   .tl-title a { border-bottom: 1px solid transparent; transition: border-color .18s; }
@@ -82,16 +82,18 @@
 
 <main id="main">
 
-  <header class="page-head shell">
-    <h1 class="display">Cebu to London, on one line.</h1>
-    <p class="lede"><span class="hi">Every school, role, volunteering post and certification since 2010</span>, in order. Filter by kind to see one thread at a time.</p>
+  <header class="page-head plate-deep">
+    <div class="shell">
+      <h1 class="display">Cebu to London, on one line.</h1>
+      <p class="lede"><span class="hi">Every school, role, volunteering post and certification since 2010</span>, in order. Filter by kind to see one thread at a time.</p>
+    </div>
   </header>
 
   <section class="shell tl-wrap" aria-label="Timeline">
     <div class="tl-filters" role="group" aria-label="Filter the timeline" hidden>
       <button type="button" class="tl-filter" data-type="all" aria-pressed="true">All</button>
-      <button type="button" class="tl-filter" data-type="work" aria-pressed="false"><span class="dot" style="background:var(--amber)"></span>Work</button>
-      <button type="button" class="tl-filter" data-type="education" aria-pressed="false"><span class="dot" style="background:var(--teal)"></span>Education</button>
+      <button type="button" class="tl-filter" data-type="work" aria-pressed="false"><span class="dot" style="background:var(--teal)"></span>Work</button>
+      <button type="button" class="tl-filter" data-type="education" aria-pressed="false"><span class="dot" style="background:var(--teal-light)"></span>Education</button>
       <button type="button" class="tl-filter" data-type="community" aria-pressed="false"><span class="dot" style="background:var(--plum)"></span>Community</button>
       <button type="button" class="tl-filter" data-type="certification" aria-pressed="false"><span class="dot" style="background:var(--ink)"></span>Certifications</button>
     </div>
@@ -168,7 +170,7 @@
     <div class="shell">
       <h2 class="display">Let's talk.</h2>
       <p>Open to conversations about product and strategy roles, campaigns and communications.</p>
-      <div class="cta-row"><a href="mailto:jiomiguelong@outlook.com" class="btn btn-amber">Email me</a><a href="https://www.linkedin.com/in/jiomiguelong" target="_blank" rel="noopener" class="btn btn-ghost">Connect on LinkedIn</a></div>
+      <div class="cta-row"><a href="mailto:jiomiguelong@outlook.com" class="btn btn-lead">Email me</a><a href="https://www.linkedin.com/in/jiomiguelong" target="_blank" rel="noopener" class="btn btn-ghost">Connect on LinkedIn</a></div>
     </div>
   </section>
 

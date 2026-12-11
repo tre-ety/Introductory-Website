@@ -37,7 +37,20 @@
   }
   #living-wage .outcomes { background: var(--plum); }
   #st-john .outcomes { background: var(--teal); color: #F0EBE3; }
-  .outcomes + h3 { margin-top: 32px; }
+  .case-top + h3 { margin-top: 32px; }
+  /* Evidence: beside the results, one real and public item you can open. No item, no card: never a mock-up. */
+  .case-top { display: grid; gap: 14px; margin-top: 14px; }
+  .case-top .outcomes { margin-top: 0; }
+  .evidence {
+    display: flex; flex-direction: column; align-items: flex-start; padding: 24px 26px;
+    border-radius: 20px; border: 1px solid var(--line-2); background: #FFFFFF; transition: border-color .18s;
+  }
+  .evidence:hover { border-color: var(--ink); }
+  .ev-kind { font-size: var(--t-xs); font-weight: 600; color: var(--muted); }
+  .ev-title { margin-top: 10px; font-size: var(--t-lg); font-weight: 700; line-height: 1.2; letter-spacing: -.015em; text-wrap: balance; }
+  .ev-quote { margin: 12px 0 18px; font-size: var(--t-sm); line-height: 1.5; color: var(--ink-2); }
+  .ev-go { margin-top: auto; font-size: var(--t-sm); font-weight: 600; color: var(--lead-ink); text-decoration: underline; text-underline-offset: .2em; text-decoration-thickness: 1px; }
+  @media (min-width: 1100px) { .case-top.has-evidence { grid-template-columns: minmax(0, 1fr) 290px; } }
   .outcome { display: block; font-size: var(--t-sm); line-height: 1.45; }
   .outcome strong {
     display: block; margin-bottom: 6px;
@@ -73,9 +86,11 @@
 
 <main id="main">
 
-  <header class="page-head shell">
-    <h1 class="display">Selected work, in detail.</h1>
-    <p class="lede">Five pieces of work, each told the same way: <span class="hi">what came of it, what the brief was, and what I actually did</span>. The work in my current role at Car Planet UK is confidential, so it is summarised on the <a class="text-link" href="/experience">Experience</a> page rather than written up here.</p>
+  <header class="page-head plate-teal">
+    <div class="shell">
+      <h1 class="display">Selected work, in detail.</h1>
+      <p class="lede">Five pieces of work, each told the same way: <span class="hi">what came of it, what the brief was, and what I actually did</span>. The work in my current role at Car Planet UK is confidential, so it is summarised on the <a class="text-link" href="/experience">Experience</a> page rather than written up here.</p>
+    </div>
   </header>
 
   <div class="shell rail-layout">
@@ -101,11 +116,19 @@
           <span>Apr – Sep 2026</span>
         </div>
         <h3>What came of it</h3>
-        <div class="outcomes">
-          <span class="outcome"><strong data-count="20" data-suffix="%">20%</strong> community growth in the early launch phase</span>
-          <span class="outcome"><strong data-count="50" data-suffix="+">50+</strong> users onboarded by direct networking</span>
-          <span class="outcome"><strong data-count="10" data-suffix="+">10+</strong> event-organiser partnerships</span>
-          <span class="outcome"><strong data-count="50" data-prefix="~" data-suffix="%">~50%</strong> less copy-production time, at lower cost than a commercial tool</span>
+        <div class="case-top has-evidence">
+          <div class="outcomes">
+            <span class="outcome"><strong data-count="20" data-suffix="%">20%</strong> community growth in the early launch phase</span>
+            <span class="outcome"><strong data-count="50" data-suffix="+">50+</strong> users onboarded by direct networking</span>
+            <span class="outcome"><strong data-count="10" data-suffix="+">10+</strong> event-organiser partnerships</span>
+            <span class="outcome"><strong data-count="50" data-prefix="~" data-suffix="%">~50%</strong> less copy-production time, at lower cost than a commercial tool</span>
+          </div>
+          <a class="evidence" href="/writing/competitor-analysis">
+            <span class="ev-kind">My article, 17 November 2026</span>
+            <span class="ev-title">Competitor analysis in two hours instead of a day</span>
+            <span class="ev-quote">“A good competitor review should be able to say ‘not yet’ as well as ‘go’.”</span>
+            <span class="ev-go">Read the article</span>
+          </a>
         </div>
         <h3>The brief</h3>
         <p>CIRQL is an early-stage event-discovery and campus-social app, built in Flutter, Dart and Firebase, heading towards pre-revenue investment rounds. The team needed to know where it stood against established platforms, what users were struggling with, and where to spend the months ahead.</p>
@@ -128,10 +151,18 @@
           <span>Jan – Apr 2026</span>
         </div>
         <h3>What came of it</h3>
-        <div class="outcomes">
-          <span class="outcome"><strong>Mayor of London</strong> received the formal accountability submission</span>
-          <span class="outcome"><strong data-count="10" data-suffix="+">10+</strong> campaign events with running orders drafted</span>
-          <span class="outcome"><strong data-count="25" data-prefix="~" data-suffix="%">~25%</strong> faster materials production, with review kept in the loop</span>
+        <div class="case-top has-evidence">
+          <div class="outcomes">
+            <span class="outcome"><strong>Mayor of London</strong> received the formal accountability submission</span>
+            <span class="outcome"><strong data-count="10" data-suffix="+">10+</strong> campaign events with running orders drafted</span>
+            <span class="outcome"><strong data-count="25" data-prefix="~" data-suffix="%">~25%</strong> faster materials production, with review kept in the loop</span>
+          </div>
+          <a class="evidence" href="/writing/organising">
+            <span class="ev-kind">My article, 28 October 2026</span>
+            <span class="ev-title">What organising taught me about product</span>
+            <span class="ev-quote">“You bring evidence, you ask for a commitment, and you find out whether the work held.”</span>
+            <span class="ev-go">Read the article</span>
+          </a>
         </div>
         <h3>The brief</h3>
         <p>Citizens UK organises across East London through an alliance of faith institutions, schools, universities, trade unions, councils and grassroots networks. The portfolio I supported spanned the Living Wage, Living Hours, temporary accommodation, ESOL provision, air quality and youth safety. The Living Wage campaign at the V&amp;A needed communications that would carry student voices into a formal accountability submission to the Mayor of London.</p>
@@ -152,9 +183,11 @@
           <span>Oct 2025 – present</span>
         </div>
         <h3>What came of it</h3>
-        <div class="outcomes">
-          <span class="outcome"><strong>Enfield Independent</strong> published coverage for National Volunteers' Week</span>
-          <span class="outcome"><strong>Print, broadcast, social</strong> regional campaigns running across all three</span>
+        <div class="case-top">
+          <div class="outcomes">
+            <span class="outcome"><strong>Enfield Independent</strong> published coverage for National Volunteers' Week</span>
+            <span class="outcome"><strong>Print, broadcast, social</strong> regional campaigns running across all three</span>
+          </div>
         </div>
         <h3>The brief</h3>
         <p>St John Ambulance needed regional stories that would earn coverage for first aid, health emergencies and volunteer recruitment, told in a way that held to the charity's editorial governance and safeguarding standards.</p>
@@ -175,9 +208,11 @@
           <span>Sep 2025 – Jun 2026</span>
         </div>
         <h3>What came of it</h3>
-        <div class="outcomes">
-          <span class="outcome"><strong data-count="10" data-suffix=" months">10 months</strong> of continuous sector reporting to leadership</span>
-          <span class="outcome"><strong>Two states</strong> assessed for expansion, with findings retained for future consideration</span>
+        <div class="case-top">
+          <div class="outcomes">
+            <span class="outcome"><strong data-count="10" data-suffix=" months">10 months</strong> of continuous sector reporting to leadership</span>
+            <span class="outcome"><strong>Two states</strong> assessed for expansion, with findings retained for future consideration</span>
+          </div>
         </div>
         <h3>The brief</h3>
         <p>Senior leadership needed a steady, structured view of the Indian coal and energy sector, from pricing and logistics to regulation, to inform forward planning, risk and capital allocation, plus a UK-based point of contact for investors.</p>
@@ -198,10 +233,12 @@
           <span>Aug – Sep 2026</span>
         </div>
         <h3>What came of it</h3>
-        <div class="outcomes">
-          <span class="outcome"><strong>Deployed</strong> a working automation, meeting the practicum requirement</span>
-          <span class="outcome"><strong>Go or no-go</strong> business case presented for the 2027 pilot</span>
-          <span class="outcome"><strong>Five-person</strong> team led over four weeks</span>
+        <div class="case-top">
+          <div class="outcomes">
+            <span class="outcome"><strong>Deployed</strong> a working automation, meeting the practicum requirement</span>
+            <span class="outcome"><strong>Go or no-go</strong> business case presented for the 2027 pilot</span>
+            <span class="outcome"><strong>Five-person</strong> team led over four weeks</span>
+          </div>
         </div>
         <h3>The brief</h3>
         <p>Two deliverables in four weeks: an AI-based project-management tool that met the practicum's requirement, and a founder-ready feasibility case for a proposed 2027 pilot of Formula Africa World, a pan-African youth leadership initiative combining two learning formats.</p>
@@ -224,7 +261,7 @@
     <div class="shell">
       <h2 class="display">Working on something similar?</h2>
       <p>I am open to conversations about product and strategy roles, campaigns and communications.</p>
-      <div class="cta-row"><a href="mailto:jiomiguelong@outlook.com" class="btn btn-amber">Email me</a><a href="https://www.linkedin.com/in/jiomiguelong" target="_blank" rel="noopener" class="btn btn-ghost">Connect on LinkedIn</a></div>
+      <div class="cta-row"><a href="mailto:jiomiguelong@outlook.com" class="btn btn-lead">Email me</a><a href="https://www.linkedin.com/in/jiomiguelong" target="_blank" rel="noopener" class="btn btn-ghost">Connect on LinkedIn</a></div>
     </div>
   </section>
 

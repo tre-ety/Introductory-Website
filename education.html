@@ -41,20 +41,20 @@
     border-radius: 14px;
     font-size: var(--t-sm); line-height: 1.6; color: var(--ink-2);
   }
-  .dissertation strong { display: block; color: var(--amber-ink); font-weight: 600; margin-bottom: 6px; font-size: var(--t-sm); }
+  .dissertation strong { display: block; color: var(--lead-ink); font-weight: 600; margin-bottom: 6px; font-size: var(--t-sm); }
 
   /* Native disclosure for modules */
   .modules { margin-top: 16px; }
   .modules summary {
     display: inline-flex; align-items: center; gap: 8px;
     list-style: none; cursor: pointer;
-    font-size: var(--t-sm); font-weight: 600; color: var(--amber-ink);
+    font-size: var(--t-sm); font-weight: 600; color: var(--lead-ink);
     padding: 8px 14px 8px 10px; margin-left: -10px;
     border-radius: var(--radius-pill);
     transition: background-color .18s;
   }
   .modules summary::-webkit-details-marker { display: none; }
-  .modules summary:hover { background: var(--amber-soft); }
+  .modules summary:hover { background: var(--lead-soft); }
   .modules summary svg { width: 14px; height: 14px; transition: transform .2s; }
   .modules[open] summary svg { transform: rotate(90deg); }
   .modules summary .when-closed { display: inline; }
@@ -92,9 +92,11 @@
 
 <main id="main">
 
-  <header class="page-head shell">
-    <h1 class="display">Cebu to London.</h1>
-    <p class="lede">My full education history, <span class="hi">from primary school in the Philippines to a Politics degree at Queen Mary University of London</span>, with the modules and subjects studied at each stage, and the professional certifications completed since.</p>
+  <header class="page-head plate-deep">
+    <div class="shell">
+      <h1 class="display">Cebu to London.</h1>
+      <p class="lede">My full education history, <span class="hi">from primary school in the Philippines to a Politics degree at Queen Mary University of London</span>, with the modules and subjects studied at each stage, and the professional certifications completed since.</p>
+    </div>
   </header>
 
   <div class="shell rail-layout">
@@ -119,8 +121,8 @@
             <h3 class="entry-role">BA (Hons) Politics</h3>
             <p class="entry-org">London, United Kingdom</p>
             <div class="edu-badges">
-              <span class="chip chip-teal">Graduated 2026</span>
-              <span class="chip chip-amber">Upper Second Class Honours (2:1)</span>
+              <span class="chip">Graduated 2026</span>
+              <span class="chip chip-teal">Upper Second Class Honours (2:1)</span>
             </div>
             <div class="dissertation">
               <strong>Dissertation</strong>
@@ -165,8 +167,8 @@
             <h3 class="entry-role">International Foundation Certificate in Economics and Finance</h3>
             <p class="entry-org">London, United Kingdom</p>
             <div class="edu-badges">
-              <span class="chip chip-teal">Graduated 2023</span>
-              <span class="chip chip-amber">2:1 / Merit</span>
+              <span class="chip">Graduated 2023</span>
+              <span class="chip chip-teal">2:1 / Merit</span>
             </div>
             <details class="modules">
               <summary><svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3l5 5-5 5"/></svg><span class="when-closed">Show 8 modules</span><span class="when-open">Hide modules</span></summary>
@@ -196,8 +198,8 @@
             <h3 class="entry-role">Senior High School, Accountancy, Business &amp; Management</h3>
             <p class="entry-org">Mandaue City, Philippines</p>
             <div class="edu-badges">
-              <span class="chip chip-teal">Graduated 2022</span>
-              <span class="chip chip-amber">General average 95</span>
+              <span class="chip">Graduated 2022</span>
+              <span class="chip chip-teal">General average 95</span>
             </div>
             <details class="modules">
               <summary><svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3l5 5-5 5"/></svg><span class="when-closed">Show 13 subjects</span><span class="when-open">Hide subjects</span></summary>
@@ -236,7 +238,7 @@
             <h3 class="entry-role">Junior High School</h3>
             <p class="entry-org">Cebu City, Philippines</p>
             <div class="edu-badges">
-              <span class="chip chip-teal">Graduated 2020</span>
+              <span class="chip">Graduated 2020</span>
               <span class="chip">General average 92</span>
             </div>
           </div>
@@ -248,7 +250,7 @@
             <h3 class="entry-role">Elementary Education</h3>
             <p class="entry-org">Cebu City, Philippines</p>
             <div class="edu-badges">
-              <span class="chip chip-teal">Graduated 2016</span>
+              <span class="chip">Graduated 2016</span>
               <span class="chip">General average 94</span>
             </div>
           </div>
@@ -324,7 +326,7 @@
     <div class="shell">
       <h2 class="display">Let's talk.</h2>
       <p>Open to conversations about product and strategy roles, research, campaigns and communications.</p>
-      <div class="cta-row"><a href="mailto:jiomiguelong@outlook.com" class="btn btn-amber">Email me</a><a href="https://www.linkedin.com/in/jiomiguelong" target="_blank" rel="noopener" class="btn btn-ghost">Connect on LinkedIn</a></div>
+      <div class="cta-row"><a href="mailto:jiomiguelong@outlook.com" class="btn btn-lead">Email me</a><a href="https://www.linkedin.com/in/jiomiguelong" target="_blank" rel="noopener" class="btn btn-ghost">Connect on LinkedIn</a></div>
     </div>
   </section>
 
