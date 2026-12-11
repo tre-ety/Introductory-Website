@@ -253,22 +253,44 @@ function positionMs() {
   return player.progressMs + elapsed + offsetMs;
 }
 /* The song clock. Spotify read progress_ms at some moment between sending our request and our receiving the
-   answer, so each answer only says the song started (on the performance.now() clock) somewhere in
-   [sentAt - progress, receivedAt - progress]. While the same song plays on, every answer's window must contain
-   the true start, so the windows are intersected: a few answers pin the start down far tighter than any one
-   answer (whose window is a whole network round trip, 100-1500 ms on Wi-Fi). The clock uses the middle of
-   the intersection. A window that does not overlap (a seek, a skip, Spotify buffering) starts a new song
-   clock from that answer alone. */
-const clock = { lo: 0, hi: 0, valid: false, track: null };
-const CLOCK_SLACK_MS = 40;      // Spotify's own rounding: windows closer than this still count as overlapping
-let clockFresh = 0;             // answers to fetch quickly after the clock was reset, to narrow it fast
+   answer, so each answer says the song started (on the performance.now() clock) at about
+   mid - progress, give or take half the round trip. Spotify's progress_ms is itself an estimate (the server
+   extrapolates from the playing device's last report), so answers carry their own jitter of tens of ms and now
+   and then an out-of-date value hundreds of ms behind. So the clock does not trust any one answer:
+   - while the same song plays on, it keeps the last few answers and uses the start most of them agree on
+     (see clockStart; one noisy or slow answer cannot move it);
+   - an answer that puts the song more than OUTLIER_MS further on is a skip forward, believed at once (stale
+     answers are only ever behind). One that puts it more than OUTLIER_MS behind is held back and checked again
+     1 s later: only if the next answer agrees is it a seek back (or buffering); otherwise it was a stray value
+     and is dropped. A jump of more than SEEK_MS either way is a seek straight away.
+   - a new track, pause or resume starts afresh, followed by two quick checks. */
+const clock = { samples: [], track: null, pending: null };
+const CLOCK_KEEP = 9;           // answers kept (about 18 s of song)
+const OUTLIER_MS = 250;         // further than this (beyond the round trip) from the clock: check before believing
+const SEEK_MS = 2000;           // further than this: a seek, believed at once
+let clockFresh = 0;             // answers to fetch quickly after the clock was reset or an answer was held back
+const CLOCK_PAD_MS = 25;         // Spotify's own jitter, added to each answer's round-trip window
+function clockStart() {
+  // Marzullo's algorithm (as NTP uses): the start time that the most answers' windows agree on, and the middle
+  // of that agreement. With clean answers this is the intersection of all of them (precise to a few ms); a stray
+  // answer is simply outvoted instead of dragging the clock.
+  const edges = [];
+  for (const x of clock.samples) { const w = x.w + CLOCK_PAD_MS; edges.push([x.s - w, -1], [x.s + w, 1]); }
+  edges.sort((p, q) => p[0] - q[0] || p[1] - q[1]);   // opening edges first at equal times
+  let count = 0, best = 0, lo = 0, hi = 0;
+  for (let i = 0; i < edges.length; i++) {
+    count -= edges[i][1];
+    if (count > best) { best = count; lo = edges[i][0]; hi = edges[i + 1][0]; }
+  }
+  return (lo + hi) / 2;
+}
 function anchorTo(start, force) {
   // start: performance.now() at which the song (with progress 0) would have started
   const was = player.sampledAt - player.progressMs;
   if (!force && Math.abs(start - was) < 4) return;   // no visible change
   if (!force && start > was && player.lyrics.kind === 'synced') {
     // A correction that moves the song back must not take back a line already shown: go back only as far as
-    // the start of the line on screen; the next answer carries on from the narrower window.
+    // the start of the line on screen; later answers carry on from there.
     const now = performance.now(), lines = player.lyrics.lines;
     const shown = currentIndex(lines, now - was + offsetMs + lineLead);
     if (shown >= 0 && currentIndex(lines, now - start + offsetMs + lineLead) < shown) start = Math.min(start, now + offsetMs + lineLead - lines[shown].t);
@@ -285,23 +307,35 @@ function applySample(data, sample) {
   player.playing = playing;
   if (!playing) {
     // Paused: the position is exact and does not move.
-    clock.valid = false;
+    clock.samples = []; clock.pending = null;
     if (playStateChanged || !sameTrack || player.progressMs !== reported || player.sampledAt !== 0) {
       player.progressMs = reported; player.sampledAt = 0; player.clockGen++;
     }
     return;
   }
-  const lo = sample.sentAt - reported, hi = sample.receivedAt - reported;
-  const overlaps = clock.valid && lo <= clock.hi + CLOCK_SLACK_MS && hi >= clock.lo - CLOCK_SLACK_MS;
-  if (!sameTrack || clock.track !== player.trackId || playStateChanged || !overlaps) {
-    clock.lo = lo; clock.hi = hi; clock.valid = true; clock.track = player.trackId;
+  const smp = { s: (sample.sentAt + sample.receivedAt) / 2 - reported, w: (sample.receivedAt - sample.sentAt) / 2 };
+  const restart = (list) => {
+    clock.samples = list; clock.track = player.trackId; clock.pending = null;
     clockFresh = 2;
-    anchorTo((lo + hi) / 2, true);
+    anchorTo(clockStart(), true);
+  };
+  if (!sameTrack || clock.track !== player.trackId || playStateChanged || !clock.samples.length) return restart([smp]);
+  const diff = smp.s - clockStart(), d = Math.abs(diff);
+  // Allow for the round trip of this answer and of the best answer the clock rests on (wide after a slow one).
+  const clockW = Math.min(...clock.samples.map((x) => x.w));
+  if (d > SEEK_MS) return restart([smp]);
+  // Further on than we thought: out-of-date answers are only ever behind, so this is a skip forward.
+  if (diff < -(OUTLIER_MS + smp.w + clockW)) return restart([smp]);
+  if (d > OUTLIER_MS + smp.w + clockW) {
+    const p = clock.pending;
+    if (p && Math.abs(smp.s - p.s) <= OUTLIER_MS + p.w + smp.w) return restart([p, smp]);   // confirmed: a seek
+    clock.pending = smp; clockFresh = Math.max(clockFresh, 1);                               // check again soon
     return;
   }
-  clock.lo = Math.max(clock.lo, lo); clock.hi = Math.min(clock.hi, hi);
-  if (clock.lo > clock.hi) { const mid = (clock.lo + clock.hi) / 2; clock.lo = clock.hi = mid; }   // within the slack
-  anchorTo((clock.lo + clock.hi) / 2, false);
+  clock.pending = null;
+  clock.samples.push(smp);
+  if (clock.samples.length > CLOCK_KEEP) clock.samples.shift();
+  anchorTo(clockStart(), false);
 }
 
 /* ---------- Rendering ---------- */
@@ -1817,7 +1851,8 @@ document.addEventListener('fullscreenchange', refreshFsButton);
 $('btnFs').addEventListener('click', (e) => { e.stopPropagation(); toggleFullscreen(); });
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) { clearTimeout(pollTimer); }
-  else { keepAwake(); if ($('setup').hidden && store.json(KEY.tokens)) poll(); }
+  // Back on screen: the song may have been moved or paused meanwhile, so the next answer starts the clock afresh.
+  else { keepAwake(); clock.samples = []; if ($('setup').hidden && store.json(KEY.tokens)) poll(); }
 });
 // Back online (the tablet's Wi-Fi dropped): ask Spotify straight away instead of waiting out the back-off
 // (up to a minute), and give lyrics that failed to load while offline a fresh set of tries.
