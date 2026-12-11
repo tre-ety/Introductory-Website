@@ -25,9 +25,7 @@
 {"@type":"WebSite","@id":"https://jiomiguelong.uk/#website","url":"https://jiomiguelong.uk/","name":"Jio Miguel Ong","about":{"@id":"https://jiomiguelong.uk/#person"},"inLanguage":"en-GB"}
 ]}
 </script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,300..800&display=swap" rel="stylesheet">
+<link rel="preload" href="/assets/fonts/bricolage-grotesque-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="shared.css">
 <style>
 
@@ -300,10 +298,10 @@
       <a href="#contact" class="btn btn-amber">Get in touch</a>
     </div>
     <figure class="reel" aria-label="Photography reel">
-      <img class="on" src="photos/web/dsc_0597.jpg" alt="Greylag goose" width="1800" height="1200" fetchpriority="high">
-      <img data-src="photos/web/dsc_1262.jpg" alt="Blue-grey pigeon with a red eye, half-hidden among large leaves" width="1800" height="1200">
-      <img data-src="photos/web/dsc_0652.jpg" alt="Honeybee" width="1800" height="1200">
-      <img data-src="photos/web/dsc_0699.jpg" alt="Pink camellia flower resting on a glossy leaf" width="1800" height="1200">
+      <img class="on" src="photos/web/dsc_0597.jpg" srcset="photos/reel/dsc_0597-640.webp 640w, photos/reel/dsc_0597-1024.webp 1024w, photos/reel/dsc_0597-1600.webp 1600w, photos/reel/dsc_0597-1800.webp 1800w" sizes="(min-width: 1200px) 1136px, 92vw" alt="Greylag goose" width="1800" height="1200" fetchpriority="high">
+      <img data-src="photos/web/dsc_1262.jpg" data-srcset="photos/reel/dsc_1262-640.webp 640w, photos/reel/dsc_1262-1024.webp 1024w, photos/reel/dsc_1262-1600.webp 1600w, photos/reel/dsc_1262-1800.webp 1800w" sizes="(min-width: 1200px) 1136px, 92vw" alt="Blue-grey pigeon with a red eye, half-hidden among large leaves" width="1800" height="1200">
+      <img data-src="photos/web/dsc_0652.jpg" data-srcset="photos/reel/dsc_0652-640.webp 640w, photos/reel/dsc_0652-1024.webp 1024w, photos/reel/dsc_0652-1600.webp 1600w, photos/reel/dsc_0652-1800.webp 1800w" sizes="(min-width: 1200px) 1136px, 92vw" alt="Honeybee" width="1800" height="1200">
+      <img data-src="photos/web/dsc_0699.jpg" data-srcset="photos/reel/dsc_0699-640.webp 640w, photos/reel/dsc_0699-1024.webp 1024w, photos/reel/dsc_0699-1600.webp 1600w, photos/reel/dsc_0699-1800.webp 1800w" sizes="(min-width: 1200px) 1136px, 92vw" alt="Pink camellia flower resting on a glossy leaf" width="1800" height="1200">
       <figcaption class="reel-bar">
         <span class="reel-cap"><span class="reel-now">Greylag goose</span>. Shot on a Nikon Z50. <a href="/photography">See the gallery</a></span>
         <span class="reel-dots" hidden>
@@ -695,7 +693,7 @@
     var cur = 0, playing = !reduce, seen = true, timer = null;
     reel.querySelector('.reel-dots').hidden = false; toggle.hidden = false;
     function load(img, cb) {
-      if (img.dataset.src && !img.getAttribute('src')) { img.src = img.dataset.src; }
+      if (img.dataset.src && !img.getAttribute('src')) { if (img.dataset.srcset) { img.srcset = img.dataset.srcset; } img.src = img.dataset.src; }
       if (img.complete && img.naturalWidth) cb(); else img.addEventListener('load', cb, { once: true });
     }
     function show(i, byUser) {
