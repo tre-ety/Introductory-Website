@@ -31,13 +31,13 @@
     --scale: 1;                            /* Size: S 0.85, M 1, L 1.15, XL 1.3 */
     --amber: #EDB183;
     --rule: 40px;                          /* Notebook line spacing, set by JavaScript */
-    --band: 2.6vh;                         /* Retro stripe height */
-    --base-cur: min(8.6vw, 12.5vh);
-    --base-ctx: min(4.4vw, 6.2vh);
+    --band: 2.6cqh;                         /* Retro stripe height */
+    --base-cur: min(8.6cqw, 12.5cqh);
+    --base-ctx: min(4.4cqw, 6.2cqh);
   }
-  @media (orientation: portrait) {
-    /* Tall screen: bigger words that wrap, and more lines of context to fill the height. */
-    :root { --base-cur: min(12vw, 8.5vh); --base-ctx: min(6.2vw, 4.4vh); }
+  html.screen-portrait {
+    /* Tall lyrics area: bigger words that wrap, and more lines of context to fill the height. */
+    --base-cur: min(12cqw, 8.5cqh); --base-ctx: min(6.2cqw, 4.4cqh);
   }
 
   /* ---------- Styles: defaults every style starts from ---------- */
@@ -96,7 +96,7 @@
   }
   [data-style="notebook"] {
     --bg: #FBF6E9; --fg: #1B3A8C;
-    --surface: linear-gradient(to right, transparent calc(7vw - 1px), #E59A9A calc(7vw - 1px), #E59A9A calc(7vw + 1px), transparent calc(7vw + 1px)),
+    --surface: linear-gradient(to right, transparent calc(7cqw - 1px), #E59A9A calc(7cqw - 1px), #E59A9A calc(7cqw + 1px), transparent calc(7cqw + 1px)),
                repeating-linear-gradient(to bottom, transparent 0, transparent calc(var(--rule) - 2px), #B7C6E4 calc(var(--rule) - 2px), #B7C6E4 var(--rule));
     --cur: #16307A; --ctx: rgba(27, 58, 140, 0.55); --ctx-far: rgba(27, 58, 140, 0.32);
   }
@@ -140,7 +140,7 @@
     --case: uppercase; --ctx-mul: 0.72;
   }
   [data-style="duo"] { --bg: #0D0B0A; --cur: #FBFBFA; --fs-fg: #0D0B0A; }
-  @media (orientation: portrait) { [data-style="duo"] { --fs-fg: #FBFBFA; } }
+  html.screen-portrait[data-style="duo"] { --fs-fg: #FBFBFA; }
   [data-style="flash"] { --cur: #FFFFFF; --ctx: rgba(251, 251, 250, 0.45); }
   [data-style="karaoke"] {
     --bg: #120C16;
@@ -273,8 +273,16 @@
     overflow: hidden; -webkit-user-select: none; user-select: none;
     -webkit-tap-highlight-color: transparent;
   }
+  /* The lyrics area. It fills the window, and gives up the right side (landscape window) or the bottom
+     (portrait window) while the Style panel is open, so the lyrics stay visible and change live. Every
+     lyrics size is in cqw/cqh (this box) rather than vw/vh, and the layouts measure this box (screenW/H),
+     so each style fits the space left exactly as it fits the full screen. */
+  #screen {
+    position: fixed; top: 0; left: 0; right: var(--panel-right, 0px); bottom: var(--panel-bottom, 0px);
+    z-index: 0; overflow: hidden; container: screen / size; contain: strict;
+  }
   #backdrop {
-    position: fixed; inset: 0; z-index: 0; pointer-events: none;
+    position: absolute; inset: 0; z-index: 0; pointer-events: none;
     background: var(--surface); background-position: var(--surface-pos);
   }
   html[data-style="aurora"] #backdrop {
@@ -288,19 +296,19 @@
     100% { transform: translate3d(-3%, 6%, 0) rotate(9deg) scale(1.04); }
   }
   #stage {
-    position: fixed; inset: 0; z-index: 1;
+    position: absolute; inset: 0; z-index: 1;
     display: flex; flex-direction: column; align-items: center; justify-content: center;
-    gap: 2.2vh;
+    gap: 2.2cqh;
     /* top padding keeps lyrics clear of the full-screen button */
-    padding: max(3vh, 76px) 4vw max(3vh, 28px);
+    padding: max(3cqh, 76px) 4cqw max(3cqh, 28px);
     cursor: none;
   }
   html.show-cursor #stage { cursor: default; }
-  #stage[data-align="left"] { align-items: flex-start; padding-left: 9vw; padding-right: 8vw; }
-  #stage[data-place="bottom"] { justify-content: flex-end; padding-bottom: 7vh; gap: 1.4vh; }
+  #stage[data-align="left"] { align-items: flex-start; padding-left: 9cqw; padding-right: 8cqw; }
+  #stage[data-place="bottom"] { justify-content: flex-end; padding-bottom: 7cqh; gap: 1.4cqh; }
 
   .line {
-    width: 100%; max-width: 94vw; text-align: center;
+    width: 100%; max-width: 94cqw; text-align: center;
     font-family: var(--line-font); font-weight: var(--line-weight); font-stretch: var(--line-stretch);
     letter-spacing: var(--line-tracking); line-height: var(--line-leading); text-transform: var(--case);
     text-wrap: balance; overflow-wrap: anywhere;
@@ -331,20 +339,20 @@
     color: var(--cur); text-shadow: var(--cur-shadow);
   }
   .line.current.idle { color: var(--ctx); text-shadow: none; }
-  .line.enter { opacity: 0; transform: translateY(1.2vh); }
+  .line.enter { opacity: 0; transform: translateY(1.2cqh); }
 
   /* Retro: keep the lyrics clear of the stripe bands at the top and bottom */
-  html[data-style="retro"] #stage { padding-top: max(76px, calc(var(--band) * 3 + 2vh)); padding-bottom: calc(var(--band) * 3 + 2vh); }
+  html[data-style="retro"] #stage { padding-top: max(76px, calc(var(--band) * 3 + 2cqh)); padding-bottom: calc(var(--band) * 3 + 2cqh); }
 
   /* Songbook: an amber bar marks the line being sung */
   html[data-style="songbook"] #stage .line.current { position: relative; }
   html[data-style="songbook"] #stage .line.current::before {
-    content: ""; position: absolute; left: -2.6vw; top: 0.16em; bottom: 0.16em; width: max(5px, 0.45vw);
+    content: ""; position: absolute; left: -2.6cqw; top: 0.16em; bottom: 0.16em; width: max(5px, 0.45cqw);
     border-radius: 3px; background: var(--accent);
   }
 
   /* Notebook: every line sits on a ruled line; sizes and spacing are set by JavaScript */
-  #stage[data-layout="notebook"] { gap: 0; justify-content: flex-start; padding-left: calc(7vw + 2.6vw); padding-right: 6vw; }
+  #stage[data-layout="notebook"] { gap: 0; justify-content: flex-start; padding-left: calc(7cqw + 2.6cqw); padding-right: 6cqw; }
   #stage[data-layout="notebook"] .line {
     font-size: var(--note-size); line-height: var(--rule); position: relative; top: 0.17em; text-align: left;
   }
@@ -355,12 +363,12 @@
   #stage[data-layout="flash"], #stage[data-layout="punch"], #stage[data-layout="chat"] { display: block; padding: 0; overflow: hidden; }
   .roll {
     position: absolute; left: 0; right: 0; top: 0;
-    display: flex; flex-direction: column; gap: var(--roll-gap, 3vh);
+    display: flex; flex-direction: column; gap: var(--roll-gap, 3cqh);
     will-change: transform;
   }
   .roll .line { font-size: var(--roll-size); display: block; overflow: visible; max-width: none; }
   #stage[data-layout="spotlight"] .roll {
-    align-items: flex-start; padding: 0 9vw;
+    align-items: flex-start; padding: 0 9cqw;
     transition: transform 560ms cubic-bezier(0.22, 0.7, 0.2, 1);
   }
   #stage[data-layout="spotlight"] .roll .line {
@@ -370,13 +378,13 @@
   #stage[data-layout="spotlight"] .roll .line.sung { opacity: 0.28; }
   #stage[data-layout="spotlight"] .roll .line.current { opacity: 1; }
   #stage[data-layout="spotlight"] .roll .line.out { opacity: 0; }
-  #stage[data-layout="credits"] .roll { align-items: center; padding: 0 max(8vw, 84px); }
+  #stage[data-layout="credits"] .roll { align-items: center; padding: 0 max(8cqw, 84px); }
   #stage[data-layout="credits"] .roll .line { text-align: center; color: var(--cur); opacity: 0.36; transition: opacity 500ms ease; }
   #stage[data-layout="credits"] .roll .line.current { opacity: 1; }
   /* soft fades at the top and bottom edges */
   #stage[data-layout="spotlight"]::before, #stage[data-layout="spotlight"]::after,
   #stage[data-layout="credits"]::before, #stage[data-layout="credits"]::after {
-    content: ""; position: absolute; left: 0; right: 0; height: 16vh; z-index: 2; pointer-events: none;
+    content: ""; position: absolute; left: 0; right: 0; height: 16cqh; z-index: 2; pointer-events: none;
   }
   #stage[data-layout="spotlight"]::before, #stage[data-layout="credits"]::before { top: 0; background: linear-gradient(var(--bg), transparent); }
   #stage[data-layout="spotlight"]::after, #stage[data-layout="credits"]::after { bottom: 0; background: linear-gradient(transparent, var(--bg)); }
@@ -389,12 +397,12 @@
   .kw-fill { display: block; padding: 0.3em 0.04em; color: var(--cur); white-space: pre; }
 
   /* Poster */
-  #stage[data-layout="poster"] { gap: 2.4vh; }
+  #stage[data-layout="poster"] { gap: 2.4cqh; }
   #stage[data-layout="poster"] .line.current { line-height: max(0.96, calc(var(--line-leading) - 0.14)); text-wrap: balance; }
   #stage[data-layout="poster"] .line.current.marks { line-height: max(0.96, calc(var(--line-leading) - 0.14), var(--marks-need, 0)); }
 
   /* Terminal */
-  #stage[data-layout="terminal"] { align-items: flex-start; padding-left: 7vw; padding-right: 7vw; gap: 1.4vh; }
+  #stage[data-layout="terminal"] { align-items: flex-start; padding-left: 7cqw; padding-right: 7cqw; gap: 1.4cqh; }
   #stage[data-layout="terminal"] .line { text-align: left; text-wrap: pretty; }
   /* Room at the end of the line for the block cursor, so it never sits past the screen edge. */
   .term { position: relative; padding-inline-end: calc(0.55em + 4px); }
@@ -406,8 +414,8 @@
 
   /* Typewriter: a page that fills from the top */
   #stage[data-layout="typewriter"] {
-    justify-content: flex-start; align-items: flex-start; gap: 1.2vh;
-    padding: max(12vh, 80px) 10vw 8vh;
+    justify-content: flex-start; align-items: flex-start; gap: 1.2cqh;
+    padding: max(12cqh, 80px) 10cqw 8cqh;
   }
   #stage[data-layout="typewriter"] .line {
     text-align: left; text-wrap: pretty; font-size: var(--tw-size); line-height: var(--line-leading);
@@ -415,27 +423,27 @@
   }
   #stage[data-layout="typewriter"] .line.current { color: var(--cur); }
   #stage[data-layout="typewriter"] .line.idle { color: var(--ctx-far); }
-  .tw-measure { position: absolute; visibility: hidden; left: 0; top: 0; display: flex; flex-direction: column; gap: 1.2vh; }
+  .tw-measure { position: absolute; visibility: hidden; left: 0; top: 0; display: flex; flex-direction: column; gap: 1.2cqh; }
 
   /* Duo: two panels */
   #stage[data-layout="duo"] { flex-direction: row; padding: 0; gap: 0; align-items: stretch; }
   .duo-panel {
     flex: 1 1 0; min-width: 0; min-height: 0; overflow: hidden;
-    display: flex; align-items: center; justify-content: center; padding: max(7vh, 80px) 5vw 7vh;
+    display: flex; align-items: center; justify-content: center; padding: max(7cqh, 80px) 5cqw 7cqh;
   }
   .duo-panel.cur { background: #0D0B0A; }
   .duo-panel.nxt { background: #FBFBFA; }
   .duo-panel .line { max-width: none; }
   .duo-panel .line.next { color: rgba(13, 11, 10, 0.74); }
   .duo-panel .line.next.idle { color: rgba(13, 11, 10, 0.3); }
-  @media (orientation: portrait) {
-    #stage[data-layout="duo"] { flex-direction: column; }
-    .duo-panel { padding: 7vh 7vw; }
-    .duo-panel.cur { padding-top: max(7vh, 80px); }
+  html.screen-portrait {
+    & #stage[data-layout="duo"] { flex-direction: column; }
+    & .duo-panel { padding: 7cqh 7cqw; }
+    & .duo-panel.cur { padding-top: max(7cqh, 80px); }
   }
 
   /* Flash: one word (or a few) at a time */
-  .flash-box { position: absolute; left: 5vw; right: 5vw; top: 84px; bottom: 22vh; }
+  .flash-box { position: absolute; left: 5cqw; right: 5cqw; top: 84px; bottom: 22cqh; }
   .flash-word {
     position: absolute; left: 0; right: 0; top: 50%; translate: 0 -50%;
     text-align: center; line-height: max(1.02, calc(var(--line-leading) - 0.08)); text-wrap: balance;
@@ -444,14 +452,14 @@
   .flash-box.marks .flash-word { line-height: max(1.02, calc(var(--line-leading) - 0.08), var(--marks-need, 0)); }
   .flash-box.whole.marks .flash-word { line-height: max(var(--line-leading), var(--marks-need, 0)); }
   .flash-caption {
-    position: absolute; left: 8vw; right: 8vw; bottom: 6vh; width: auto; max-width: none;
+    position: absolute; left: 8cqw; right: 8cqw; bottom: 6cqh; width: auto; max-width: none;
     font-size: calc(var(--base-ctx) * 0.72 * var(--scale) * var(--font-fit));
   }
 
   /* Chat */
   .thread {
-    position: absolute; left: 6vw; right: 6vw; bottom: 7vh;
-    display: flex; flex-direction: column; align-items: flex-start; gap: 1.4vh;
+    position: absolute; left: 6cqw; right: 6cqw; bottom: 7cqh;
+    display: flex; flex-direction: column; align-items: flex-start; gap: 1.4cqh;
   }
   #stage[data-layout="chat"] .bubble {
     width: auto; max-width: 82%; padding: 0.42em 0.8em 0.48em;
@@ -503,7 +511,7 @@
   .balloon .line { width: auto; }
   .tail { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; }
   .caption {
-    position: absolute; left: 50%; bottom: 4.5vh; translate: -50% 0; max-width: 84vw;
+    position: absolute; left: 50%; bottom: 4.5cqh; translate: -50% 0; max-width: 84cqw;
     background: #FBFBFA; border: max(2px, 0.3vmin) solid #0D0B0A; padding: 0.6vmin 1.8vmin;
     box-shadow: 0.5vmin 0.5vmin 0 #0D0B0A;
   }
@@ -587,9 +595,9 @@
   }
 
   #message {
-    position: fixed; inset: 0; z-index: 2; display: flex; align-items: center; justify-content: center;
-    padding: 6vw; text-align: center; color: var(--ctx); white-space: pre-line;
-    font-size: min(3.4vw, 4.6vh); font-weight: 600; pointer-events: none;
+    position: absolute; inset: 0; z-index: 2; display: flex; align-items: center; justify-content: center;
+    padding: 6cqw; text-align: center; color: var(--ctx); white-space: pre-line;
+    font-size: min(3.4cqw, 4.6cqh); font-weight: 600; pointer-events: none;
   }
   #message[hidden] { display: none; }
 
@@ -639,17 +647,31 @@
   }
   #hudInfo[hidden] { display: none; }
 
-  /* Style chooser: stays open until Done, a tap outside it, or Escape */
-  #styleSheet {
-    position: fixed; inset: 0; z-index: 8; background: rgba(0, 0, 0, 0.55);
-    display: grid; place-items: center; padding: 3vh 3vw;
+  /* Style panel: a side panel (bottom panel on a portrait window) beside the lyrics, which shrink into
+     the space left and show every choice live. Stays open until Done, a tap on the lyrics, or Escape. */
+  :root { --panel-w: clamp(340px, 34vw, 460px); --panel-h: clamp(300px, 46vh, 620px); }
+  html.panel-open { --panel-right: var(--panel-w); }
+  @media (orientation: portrait) {
+    html.panel-open { --panel-right: 0px; --panel-bottom: var(--panel-h); }
+  }
+  #styleSheet { position: fixed; z-index: 8; top: 0; right: 0; bottom: 0; width: var(--panel-w); }
+  @media (orientation: portrait) {
+    #styleSheet { top: auto; left: 0; width: auto; height: var(--panel-h); }
   }
   #styleSheet[hidden] { display: none; }
   .sheet {
-    width: min(1100px, 100%); max-height: 100%; display: flex; flex-direction: column;
-    background: #161616; color: #eee; border-radius: 22px; overflow: hidden;
-    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5); cursor: default;
+    height: 100%; display: flex; flex-direction: column;
+    background: #161616; color: #eee; overflow: hidden; cursor: default;
+    border-left: 1px solid #2a2a2a; padding-right: env(safe-area-inset-right);
+    box-shadow: -12px 0 40px rgba(0, 0, 0, 0.35);
+    transition: translate 220ms ease-out;
   }
+  @starting-style { .sheet { translate: 100% 0; } }
+  @media (orientation: portrait) {
+    .sheet { border-left: 0; border-top: 1px solid #2a2a2a; padding: 0 0 env(safe-area-inset-bottom); box-shadow: 0 -12px 40px rgba(0, 0, 0, 0.35); }
+    @starting-style { .sheet { translate: 0 100%; } }
+  }
+  @media (prefers-reduced-motion: reduce) { .sheet { transition: none; } }
   .sheet header {
     display: flex; align-items: center; justify-content: space-between; gap: 12px;
     padding: 12px 14px 12px 20px; border-bottom: 1px solid #2a2a2a;
@@ -658,7 +680,7 @@
   .sheet header button { padding: 10px 20px; font-size: 16px; }
   .sheet-body { overflow-y: auto; padding: 4px 20px 22px; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
   .sheet h3 { font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase; color: #a8a8a8; margin: 18px 0 10px; font-weight: 700; }
-  .tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(178px, 1fr)); gap: 12px; }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
   .tile {
     padding: 0; border-radius: 14px; overflow: hidden; background: #262626; color: #eee;
     display: flex; flex-direction: column; text-align: left; font-size: 14px;
@@ -811,7 +833,7 @@
 
   /* Font tiles: a sample line in each font, in the colours of the style now selected */
   .sheet h4 { font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: #8a8a8a; margin: 14px 0 8px; font-weight: 700; }
-  .tiles.fonts { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+  .tiles.fonts { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
   .tile-art[data-layout="font"] { height: 96px; padding: 34px 10px 8px; }   /* top band clear for the star */
   .tile-art[data-layout="font"] .c {
     font-size: calc(18px * var(--font-fit)); line-height: min(var(--line-leading), 1.3);
@@ -852,7 +874,8 @@
   /* Full-screen button, top right */
   #btnFs {
     position: fixed; z-index: 7;
-    top: max(16px, env(safe-area-inset-top)); right: max(16px, env(safe-area-inset-right));
+    top: max(16px, env(safe-area-inset-top));
+    right: calc(var(--panel-right, 0px) + max(16px, env(safe-area-inset-right)));
     width: 52px; height: 52px; padding: 0; display: grid; place-items: center;
     border-radius: 14px; background: rgba(128, 128, 128, 0.18); color: var(--fs-fg);
     opacity: 0.75; transition: opacity 300ms ease;
@@ -869,20 +892,22 @@
 </head>
 <body>
 <noscript><p style="padding:6vw;font-size:20px">This lyrics screen needs JavaScript: it asks Spotify what is playing and fetches the words.</p></noscript>
-<div id="backdrop" aria-hidden="true"></div>
-<main id="stage" aria-live="polite"></main>
-<div id="message" hidden></div>
+<div id="screen">
+  <div id="backdrop" aria-hidden="true"></div>
+  <main id="stage" aria-live="polite"></main>
+  <div id="message" hidden></div>
+</div>
 <div id="hudInfo" hidden></div>
 <div id="hud" hidden>
   <button id="btnEarlier" type="button">Lyrics earlier</button>
   <span class="offset" id="offsetLabel">In sync</span>
   <button id="btnLater" type="button">Lyrics later</button>
-  <button id="btnStyle" type="button" aria-haspopup="dialog" aria-controls="styleSheet">Style</button>
+  <button id="btnStyle" type="button" aria-controls="styleSheet" aria-expanded="false">Style</button>
   <button id="btnSignOut" type="button">Sign out</button>
 </div>
 
 <div id="styleSheet" hidden>
-  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="styleTitle">
+  <div class="sheet" role="dialog" aria-modal="false" aria-labelledby="styleTitle">
     <header><h2 id="styleTitle">Style</h2><button id="btnStyleDone" type="button">Done</button></header>
     <div class="sheet-body">
       <div id="styleGroups"></div>
@@ -1188,6 +1213,15 @@ function applySample(data, sampledAt) {
 /* ---------- Rendering ---------- */
 const stage = $('stage');
 const root = document.documentElement;
+/* The lyrics area (#screen): the whole window, less the Style panel while it is open. Layouts size
+   themselves to this box, never to the window. It starts at the window's top left corner, so its
+   coordinates are the same as getBoundingClientRect()'s. */
+const screenEl = $('screen');
+const screenW = () => screenEl.clientWidth || window.innerWidth;
+const screenH = () => screenEl.clientHeight || window.innerHeight;
+/* Portrait styling follows the lyrics area's own shape (CSS reads html.screen-portrait). */
+function syncShape() { root.classList.toggle('screen-portrait', screenH() > screenW()); }
+syncShape();
 let renderedKey = '';   // what is on screen now (style, track, layout generation, line)
 let builtKey = '';      // the same without the line: unchanged means a layout can update in place
 let layoutGen = 0;      // bumped whenever the screen must be rebuilt (style, font, size, resize, sync)
@@ -1195,7 +1229,7 @@ let started = false;    // nothing is drawn until main() has checked the sign-in
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 function invalidate() { layoutGen++; renderedKey = ''; }
 if (reducedMotion.addEventListener) reducedMotion.addEventListener('change', invalidate);
-const isPortrait = () => window.innerHeight > window.innerWidth;
+const isPortrait = () => root.classList.contains('screen-portrait');
 
 function setMessage(text) {
   const el = $('message');
@@ -1358,7 +1392,7 @@ function buildWindow(view, style) {
     frag.appendChild(el);
   }
   stage.replaceChildren(frag);
-  fitHeight(current, window.innerHeight * o.maxCur);
+  fitHeight(current, screenH() * o.maxCur);
   trimToFit(current);
   enter(current);
 }
@@ -1369,7 +1403,7 @@ function buildSolo(view) {
   const { lines, idx } = view;
   const el = idx >= 0 ? lineEl(lines[idx].text, 'current') : lineEl('♪', 'current idle');
   stage.replaceChildren(el);
-  const H = window.innerHeight, W = window.innerWidth;
+  const H = screenH(), W = screenW();
   // Size sets how much of the screen the line may use (M: three quarters of the free height).
   const usable = H - 104;            // stage padding top and bottom
   fillFit(el, W * 0.9, usable * Math.min(1, 0.75 * currentScale), H * 0.3 * currentScale);
@@ -1379,7 +1413,7 @@ function buildSolo(view) {
 /* Notebook: every line the same size, sitting on ruled lines drawn behind it. */
 function buildNotebook(view, style) {
   const o = { before: [2, 3], after: [3, 4] };
-  const H = window.innerHeight, W = window.innerWidth;
+  const H = screenH(), W = screenW();
   const portrait = isPortrait();
   const fit = parseFloat(getComputedStyle(root).getPropertyValue('--font-fit')) || 1;
   let size = Math.min(W * (portrait ? 0.066 : 0.05), H * (portrait ? 0.044 : 0.074)) * currentScale * fit;
@@ -1487,7 +1521,7 @@ function fontFit() { return parseFloat(getComputedStyle(root).getPropertyValue('
 /* Karaoke: the current line fills from dim to amber, word by word, over the line's duration. */
 function buildKaraoke(view) {
   resetStage('karaoke');
-  const H = window.innerHeight;
+  const H = screenH();
   const cur = currentEl(view);
   const wipes = [];
   if (animated(view)) {
@@ -1522,7 +1556,7 @@ function buildKaraoke(view) {
 /* Poster: capitals scaled to span the width, with one small next line. */
 function buildPoster(view) {
   resetStage('poster');
-  const H = window.innerHeight, W = window.innerWidth;
+  const H = screenH(), W = screenW();
   const cur = currentEl(view);
   const nxt = nextEl(view);
   stage.append(cur, nxt);
@@ -1572,7 +1606,7 @@ const typingTime = (chars, dur) => Math.max(250, Math.min(chars * 45, dur * 0.55
 /* Terminal: earlier lines scroll up; the current line types out with a block cursor. */
 function buildTerminal(view) {
   resetStage('terminal', { align: 'left' });
-  const H = window.innerHeight;
+  const H = screenH();
   const { lines, idx } = view;
   let before = isPortrait() ? 5 : 3;
   if (currentScale > 1.1) before--;
@@ -1626,7 +1660,7 @@ function buildTerminal(view) {
 const twPages = { key: '', starts: [] };
 function buildTypewriter(view) {
   resetStage('typewriter');
-  const H = window.innerHeight, W = window.innerWidth;
+  const H = screenH(), W = screenW();
   const { lines, idx } = view;
   const size = (isPortrait() ? Math.min(W * 0.068, H * 0.042) : Math.min(W * 0.048, H * 0.066)) * currentScale * fontFit();
   stage.style.setProperty('--tw-size', size + 'px');
@@ -1669,7 +1703,7 @@ function buildTypewriter(view) {
 /* Spotlight and Credits: every line in one column, moved so the current line sits in place. */
 const roll = { key: '', rows: [], el: null, centres: [], tops: [], heights: [] };
 function buildRoll(view, sameBase, mode) {
-  const H = window.innerHeight, W = window.innerWidth;
+  const H = screenH(), W = screenW();
   const { lines, idx } = view;
   const key = [mode, builtKeyFor(view)].join('|');
   if (!(sameBase && roll.key === key && roll.el && roll.el.isConnected)) {
@@ -1736,7 +1770,7 @@ const builtKeyFor = () => [player.trackId, player.lyrics.kind, layoutGen, curren
 /* Flash: one word of the current line at a time (small groups when words come faster than 4 a second). */
 function buildFlash(view, mode = 'flash') {
   resetStage(mode);
-  const H = window.innerHeight;
+  const H = screenH();
   const { lines, idx } = view;
   const box = document.createElement('div');
   box.className = 'line current flash-box' + (idx < 0 ? ' idle' : '');
@@ -1806,7 +1840,7 @@ function typingBubble() {
   return b;
 }
 function buildChat(view, sameBase) {
-  const H = window.innerHeight, W = window.innerWidth;
+  const H = screenH(), W = screenW();
   const { lines, idx } = view;
   const key = builtKeyFor(view);
   let thread = stage.querySelector('.thread');
@@ -1887,7 +1921,7 @@ function stackRows(words, R) {
 }
 function buildStack(view) {
   resetStage('stack');
-  const H = window.innerHeight, W = window.innerWidth;
+  const H = screenH(), W = screenW();
   const el = currentEl(view);
   el.classList.add('stack');
   const words = el.textContent.split(/\s+/).filter(Boolean);
@@ -1964,7 +1998,7 @@ function blockIndex(lines, idx) {
 }
 function buildBlock(view) {
   resetStage('block');
-  const H = window.innerHeight, W = window.innerWidth;
+  const H = screenH(), W = screenW();
   const k = view.idx >= 0 ? blockIndex(view.lines, view.idx) : 0;
   const was = view.idx > 0 ? blockIndex(view.lines, view.idx - 1) : k;
   const fx = lineFx(view);
@@ -1988,7 +2022,7 @@ function buildBlock(view) {
 /* Highlighter: ink on paper; a marker band sweeps in behind the line as it starts. */
 function buildHighlighter(view) {
   resetStage('highlighter');
-  const H = window.innerHeight, W = window.innerWidth;
+  const H = screenH(), W = screenW();
   const el = currentEl(view);
   const text = el.textContent;
   el.textContent = '';
@@ -2004,7 +2038,7 @@ function buildHighlighter(view) {
 /* Focus: the whole line large; each word lights up in turn (by its share of the line) and stays sung. */
 function buildFocus(view) {
   resetStage('focus');
-  const H = window.innerHeight, W = window.innerWidth;
+  const H = screenH(), W = screenW();
   const el = currentEl(view);
   const words = el.textContent.split(/\s+/).filter(Boolean);
   el.textContent = '';
@@ -2064,7 +2098,7 @@ function textBox(el) {
    full-screen button, writing it smaller if needed. */
 function keepClear(el, padEm, sizeEl = el) {
   const fs = $('btnFs').getBoundingClientRect();
-  const W = window.innerWidth, H = window.innerHeight;
+  const W = screenW(), H = screenH();
   for (let i = 0; i < 40; i++) {
     const px = parseFloat(getComputedStyle(sizeEl).fontSize);
     const pad = padEm * px, r = textBox(el);
@@ -2078,7 +2112,7 @@ function keepClear(el, padEm, sizeEl = el) {
 /* Sticker: one line as a die-cut sticker, tilted left and right in turn, slapped on with a small overshoot. */
 function buildSticker(view) {
   resetStage('sticker');
-  const H = window.innerHeight, W = window.innerWidth;
+  const H = screenH(), W = screenW();
   const el = currentEl(view);
   const n = Math.max(view.idx, 0);
   el.style.rotate = (n % 2 ? 1 : -1) * (2.2 + (n % 3) * 0.7) + 'deg';
@@ -2099,7 +2133,7 @@ function buildSticker(view) {
 const SVG_NS = 'http://www.w3.org/2000/svg';
 function buildComic(view) {
   resetStage('comic');
-  const H = window.innerHeight, W = window.innerWidth;
+  const H = screenH(), W = screenW();
   const art = document.createElement('div'); art.className = 'comic-art';
   const balloon = document.createElement('div'); balloon.className = 'balloon';
   const cur = currentEl(view);
@@ -2158,7 +2192,7 @@ function buildComic(view) {
 /* Bounce: the line sized to fill; its words drop in one at a time and stay. */
 function buildBounce(view) {
   resetStage('bounce');
-  const H = window.innerHeight, W = window.innerWidth;
+  const H = screenH(), W = screenW();
   const el = currentEl(view);
   const words = el.textContent.split(/\s+/).filter(Boolean);
   el.textContent = '';
@@ -2259,7 +2293,7 @@ function fillBoard(board, rows, cols, px, M, centre) {
 }
 function buildFlipboard(view) {
   resetStage('flipboard');
-  const H = window.innerHeight, W = window.innerWidth;
+  const H = screenH(), W = screenW();
   const text = lineText(view);
   const board = currentEl(view);
   board.classList.add('board');
@@ -2337,7 +2371,7 @@ function buildFlipboard(view) {
 const TAPE_TILT = [-1.6, 1.1, -0.7, 1.8, -1.2, 0.8, -1.9, 1.4];
 function buildLabel(view) {
   resetStage('labelmaker');
-  const H = window.innerHeight, W = window.innerWidth;
+  const H = screenH(), W = screenW();
   const el = currentEl(view);
   el.classList.add('tapes');
   const words = el.textContent.split(/\s+/).filter(Boolean);
@@ -2368,7 +2402,7 @@ function buildLabel(view) {
 /* Echo: the line solid, with three outlined copies stacked behind it that spring out on each new line. */
 function buildEcho(view) {
   resetStage('echo');
-  const H = window.innerHeight, W = window.innerWidth;
+  const H = screenH(), W = screenW();
   const cur = currentEl(view);
   const text = cur.textContent;
   cur.textContent = '';
@@ -2408,7 +2442,7 @@ const NOTE_TILT = [-3.2, 2.6, -1.8, 3.4, -2.6, 1.9];
 const NOTE_SPOTS = [{ x: 0, y: 0 }, { x: -0.11, y: -0.065 }, { x: 0.1, y: -0.1 }, { x: 0.18, y: -0.2 }];
 function buildNotes(view) {
   resetStage('stickynotes');
-  const H = window.innerHeight, W = window.innerWidth;
+  const H = screenH(), W = screenW();
   const { lines, idx } = view;
   const fsr = $('btnFs').getBoundingClientRect();
   const tilt = (i) => NOTE_TILT[((i % 6) + 6) % 6];
@@ -2995,24 +3029,41 @@ function buildChooser() {
     $('sizeChips').appendChild(b);
   });
 }
+/* The lyrics area changed size (rotation, window resize, Style panel opened or closed): fit again,
+   once per frame however many times this is called. */
+let relayoutFrame = 0;
+function relayout() {
+  cancelAnimationFrame(relayoutFrame);
+  relayoutFrame = requestAnimationFrame(() => { syncShape(); invalidate(); render(); });
+}
+const chooserOpen = () => !$('styleSheet').hidden;
+/* Opening the panel narrows (or shortens) the lyrics area at once and fits the lyrics to it in the same
+   frame, so the lyrics never sit under the panel. */
 function openChooser() {
+  if (chooserOpen()) return;
   Object.keys(FONTS).forEach(loadFont);   // so every preview and font button shows its own typeface
   hideHud();
   $('styleSheet').hidden = false;
-  root.classList.add('show-cursor');
+  root.classList.add('show-cursor', 'panel-open');
+  syncShape(); invalidate(); render();
+  $('btnStyle').setAttribute('aria-expanded', 'true');
   const selected = document.querySelector('#styleSheet [data-pick-style][aria-pressed="true"]');
   if (selected) selected.scrollIntoView({ block: 'nearest' });
   $('btnStyleDone').focus({ preventScroll: true });
 }
 function closeChooser() {
+  if (!chooserOpen()) return;
+  const hadFocus = $('styleSheet').contains(document.activeElement);
   $('styleSheet').hidden = true;
-  root.classList.remove('show-cursor');
+  root.classList.remove('show-cursor', 'panel-open');
+  $('btnStyle').setAttribute('aria-expanded', 'false');
+  syncShape(); invalidate(); render();
+  if (hadFocus) document.activeElement.blur();   // the controls it came from are hidden again
 }
 $('btnStyle').addEventListener('click', (e) => { e.stopPropagation(); openChooser(); });
 $('btnStyleDone').addEventListener('click', (e) => { e.stopPropagation(); closeChooser(); });
 $('styleSheet').addEventListener('click', (e) => {
   e.stopPropagation();
-  if (e.target === $('styleSheet')) { closeChooser(); return; }   // tap outside the sheet
   const b = e.target.closest('button');
   if (!b) return;
   if (b.dataset.fav) { toggleFav(b, e.detail === 0); return; }   // detail 0: Enter or Space, not a tap
@@ -3027,7 +3078,7 @@ $('styleSheet').addEventListener('click', (e) => {
   } else return;
   applyStyle();
 });
-document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('styleSheet').hidden) closeChooser(); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && chooserOpen()) closeChooser(); });
 buildChooser();
 applyStyle();
 
@@ -3037,8 +3088,10 @@ function nudge(ms) {
   updateOffsetLabel(); invalidate(); showHud(); render();
 }
 // Tap the lyrics to show the controls; tap again to hide them.
+// While the Style panel is open, a tap on the lyrics closes it instead.
 stage.addEventListener('click', () => {
   keepAwake(); refreshFsButton();
+  if (chooserOpen()) { closeChooser(); return; }
   if ($('hud').hidden) showHud(); else hideHud();
 });
 // position = progress + offset, so a larger offset makes each line appear earlier.
@@ -3053,6 +3106,7 @@ $('btnSignOut').addEventListener('click', (e) => {
 
 /* ---------- Set-up screen ---------- */
 function showSetup(errorText = '') {
+  closeChooser();
   clearTimeout(pollTimer);
   stage.replaceChildren(); setMessage('');
   hideHud();
@@ -3110,11 +3164,7 @@ async function main() {
   poll();
   setInterval(render, 250);
   // A rotation fires several resize events: rebuild once per frame, not once per event.
-  let resizeFrame = 0;
-  window.addEventListener('resize', () => {
-    cancelAnimationFrame(resizeFrame);
-    resizeFrame = requestAnimationFrame(() => { invalidate(); render(); });
-  });
+  window.addEventListener('resize', relayout);
 }
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('/lyrics/sw.js', { scope: '/lyrics/' }).catch(() => {});
 main();
