@@ -302,7 +302,7 @@ footer {
 .fc-col a:hover { color: var(--ink); }
 .foot {
   display: flex; justify-content: space-between; align-items: center; gap: 20px;
-  padding: 22px 0 28px; border-top: 1px solid var(--line);
+  padding-block: 22px 28px; border-top: 1px solid var(--line);   /* block only: the shell supplies the gutter */
   font-size: var(--t-xs); color: var(--dim);
 }
 
@@ -312,6 +312,14 @@ footer {
   padding: .02em .25em; border-radius: 6px;
   -webkit-box-decoration-break: clone; box-decoration-break: clone;
 }
+
+/* === IN-TEXT LINK: underlined, so a link inside a sentence is visible without hovering === */
+.text-link {
+  color: var(--ink);
+  text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .2em;
+  text-decoration-color: var(--muted); transition: text-decoration-color .18s;
+}
+.text-link:hover { text-decoration-color: var(--ink); }
 
 /* === CLOSING CALL TO ACTION (one per main page, before the footer; full-bleed on an ink plate) === */
 .cta-band { padding-block: 104px 112px; text-align: center; }
@@ -376,6 +384,9 @@ footer {
     padding: 8px var(--gutter) 12px;
     background: var(--bg);
     border-bottom: 1px solid var(--line-2);
+    /* taller than a phone held sideways: the menu scrolls inside the screen */
+    max-height: calc(100vh - var(--nav-h)); max-height: calc(100dvh - var(--nav-h));
+    overflow-y: auto; overscroll-behavior: contain;
   }
   .nav-menu.is-open { display: flex; }
   .nav-link { padding: 12px 16px; font-size: var(--t-md); }

@@ -34,6 +34,15 @@
   /* Fixed to the viewport so it covers the whole screen; z-index -1 keeps it under every section but above
      the page colour (which body paints on the canvas). Width and height are explicit: a canvas ignores inset. */
   .speck-field { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: -1; }
+  /* One control for everything that keeps moving: specks, reel and strip */
+  .motion-toggle {
+    position: absolute; top: calc(var(--nav-h) + 16px); right: var(--gutter); z-index: 1;
+    display: inline-flex; align-items: center; gap: 8px; height: 38px; padding: 0 16px 0 14px;
+    border-radius: var(--radius-pill); border: 1px solid var(--line-strong); background: var(--bg); color: var(--ink);
+    font-size: var(--t-xs); font-weight: 600; transition: border-color .18s;
+  }
+  .motion-toggle:hover { border-color: var(--ink); }
+  .motion-toggle svg { width: 12px; height: 12px; }
   .nameplate { font-size: clamp(44px, 8.5vw, 96px); max-width: 14ch; margin: 0 auto 22px; }
   .hero-lede {
     font-size: clamp(19px, 2.1vw, 27px);
@@ -245,13 +254,19 @@
   }
   @media (max-width: 820px) {
     .hero { padding-block: calc(var(--nav-h) + 56px) 48px; }
+    .motion-toggle { top: calc(var(--nav-h) + 6px); height: 44px; }
     .nameplate { font-size: clamp(44px, 12vw, 72px); }
     .hero-cta { margin-bottom: 36px; }
     .reel { aspect-ratio: 4 / 3; border-radius: 20px; }
     .reel-bar { padding: 14px 16px; gap: 10px; }
     .reel-cap { flex-basis: 100%; }
     .mq-item { height: 42px; }
-    .mq-toggle { display: none; }
+    .mq-toggle { width: 44px; height: 44px; }
+    /* the names fade out before the pause button, so none slides underneath it */
+    .mq-window {
+      -webkit-mask-image: linear-gradient(90deg, transparent, #000 7%, #000 calc(100% - 120px), transparent calc(100% - 70px));
+              mask-image: linear-gradient(90deg, transparent, #000 7%, #000 calc(100% - 120px), transparent calc(100% - 70px));
+    }
     .statement { padding-block: 72px; }
     .sc-item { grid-template-columns: 1fr; gap: 18px; padding: 28px 0; }
     .sc-text { position: static; padding: 0; }
@@ -291,6 +306,7 @@
 <main id="main">
 
   <section class="hero shell" aria-label="Introduction">
+    <button type="button" class="motion-toggle" hidden><svg viewBox="0 0 12 12" aria-hidden="true" fill="currentColor"><rect x="2" y="1" width="3" height="10" rx="1"/><rect x="7" y="1" width="3" height="10" rx="1"/></svg><span>Pause motion</span></button>
     <h1 class="display nameplate">Jio Miguel Ong</h1>
     <p class="hero-lede"><span class="hi">Product Owner at Car Planet UK.</span> Politics graduate and communications officer, from Cebu and based in London.</p>
     <div class="hero-cta">
@@ -580,6 +596,18 @@
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var IO = 'IntersectionObserver' in window;
 
+  /* Everything that keeps moving (specks, reel, strip) registers here, so one button can stop or restart it all.
+     Its label follows the parts: while any of them is moving it offers to pause. */
+  var PAUSE_ICON = '<rect x="2" y="1" width="3" height="10" rx="1"/><rect x="7" y="1" width="3" height="10" rx="1"/>';
+  var PLAY_ICON = '<path d="M3 1.5v9l7.5-4.5z"/>';
+  var movers = [], allBtn = document.querySelector('.motion-toggle');
+  function anyMoving() { return movers.some(function (m) { return m.moving(); }); }
+  function syncAll() {
+    if (!allBtn) return;
+    var on = anyMoving();
+    allBtn.querySelector('span').textContent = on ? 'Pause motion' : 'Play motion';
+    allBtn.querySelector('svg').innerHTML = on ? PAUSE_ICON : PLAY_ICON;
+  }
 
   /* Speck field: small dashes in the brand colours drift slowly up the whole screen. Near the pointer
      they are pushed onto a slowly turning ring and take on colour, like iron filings round a magnet,
@@ -589,7 +617,7 @@
     var cv = document.createElement('canvas');
     cv.className = 'speck-field'; cv.setAttribute('aria-hidden', 'true');
     document.body.insertBefore(cv, document.body.firstChild);
-    var ctx = cv.getContext('2d'), dots = [], W = 0, H = 0, R = 160, ROUT = 350, running = false;
+    var ctx = cv.getContext('2d'), dots = [], W = 0, H = 0, R = 160, ROUT = 350, running = false, held = false;
     var dpr = Math.min(window.devicePixelRatio || 1, 2);
     var BRAND = [[237, 177, 131], [30, 85, 92], [212, 99, 110]], INK = [13, 11, 10];
     var P = { x: -1e4, y: -1e4, k: 0, on: false };
@@ -661,11 +689,11 @@
       }
     }
     function tick(now) {
-      if (document.hidden) { running = false; return; }
+      if (document.hidden || held) { running = false; return; }
       step(now / 1000); draw();
       requestAnimationFrame(tick);
     }
-    function start() { if (!running && !reduce && !document.hidden) { running = true; requestAnimationFrame(tick); } }
+    function start() { if (!running && !reduce && !held && !document.hidden) { running = true; requestAnimationFrame(tick); } }
     function aim(e) { P.x = e.clientX; P.y = e.clientY; P.on = true; start(); }
     function release() { P.on = false; }
     size(); measureHero(); draw();
@@ -680,6 +708,7 @@
       window.addEventListener('blur', release);
       document.addEventListener('visibilitychange', start);
       start();
+      movers.push({ moving: function () { return !held; }, set: function (on) { held = !on; start(); } });
     }
     window.addEventListener('resize', function () { size(); measureHero(); if (!running) draw(); });
     window.addEventListener('scroll', function () { if (!running) draw(); }, { passive: true }); /* still field: redraw for the fade */
@@ -710,10 +739,13 @@
     function setPlaying(p) {
       playing = p;
       toggle.querySelector('span').textContent = p ? 'Pause reel' : 'Play reel';
-      toggle.querySelector('svg').innerHTML = p
-        ? '<rect x="2" y="1" width="3" height="10" rx="1"/><rect x="7" y="1" width="3" height="10" rx="1"/>'
-        : '<path d="M3 1.5v9l7.5-4.5z"/>';
+      toggle.querySelector('svg').innerHTML = p ? PAUSE_ICON : PLAY_ICON;
+      /* the slow zoom lasts eight seconds, so it is held and released with the reel */
+      imgs.forEach(function (im) {
+        if (im.getAnimations) im.getAnimations().forEach(function (a) { if (a.transitionProperty === 'transform') { if (p) a.play(); else a.pause(); } });
+      });
       restart();
+      syncAll();
     }
     function restart() {
       clearInterval(timer);
@@ -723,6 +755,7 @@
     toggle.addEventListener('click', function () { setPlaying(!playing); });
     if (IO) new IntersectionObserver(function (es) { seen = es[0].isIntersecting; }, { threshold: 0.3 }).observe(reel);
     setPlaying(playing);
+    movers.push({ moving: function () { return playing; }, set: setPlaying });
     load(imgs[1], function () {});
   }
 
@@ -730,9 +763,22 @@
   var mq = document.querySelector('.marquee'), mqBtn = mq && mq.querySelector('.mq-toggle');
   if (mqBtn) {
     mqBtn.hidden = false;
-    mqBtn.addEventListener('click', function () {
-      var paused = mq.classList.toggle('is-paused');
-      mqBtn.setAttribute('aria-label', paused ? 'Play the moving list' : 'Pause the moving list');
+    var setStrip = function (on) {
+      mq.classList.toggle('is-paused', !on);
+      mqBtn.setAttribute('aria-label', on ? 'Pause the moving list' : 'Play the moving list');
+      syncAll();
+    };
+    mqBtn.addEventListener('click', function () { setStrip(mq.classList.contains('is-paused')); });
+    movers.push({ moving: function () { return !mq.classList.contains('is-paused'); }, set: setStrip });
+  }
+
+  /* Reduced motion already holds everything still, so the button is only shown when something moves */
+  if (allBtn && !reduce) {
+    allBtn.hidden = false;
+    allBtn.addEventListener('click', function () {
+      var on = !anyMoving();
+      movers.forEach(function (m) { m.set(on); });
+      syncAll();
     });
   }
 
