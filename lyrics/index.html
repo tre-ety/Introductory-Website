@@ -956,7 +956,6 @@ const store = {
   del(k) { try { localStorage.removeItem(k); } catch { /* storage unavailable */ } },
   json(k) { try { return JSON.parse(this.get(k)); } catch { return null; } },
 };
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 function clientId() { return store.get(KEY.clientId) || DEFAULT_CLIENT_ID; }
 let editingClientId = false;
@@ -1148,6 +1147,11 @@ async function findLyrics(item) {
     const close = results.filter((r) => Math.abs((r.duration || 0) - duration) <= 4);
     record = close.find((r) => r.syncedLyrics) || close.find((r) => r.plainLyrics || r.instrumental) || null;
   }
+  // Keep only what toLyrics() uses: the timed lyrics, or the plain text when there are none that parse.
+  if (record) {
+    const synced = record.syncedLyrics && parseLrc(record.syncedLyrics).length ? record.syncedLyrics : null;
+    record = { instrumental: !!record.instrumental, syncedLyrics: synced, plainLyrics: synced ? null : record.plainLyrics || null };
+  }
   // Cache misses too (as null) so a song without lyrics isn't searched again on every poll.
   cachePut(item.id, record);
   return toLyrics(record);
@@ -1158,6 +1162,8 @@ const player = {
   trackId: null, item: null, playing: false,
   progressMs: 0, sampledAt: 0, durationMs: 0,
   lyrics: { kind: 'loading' },
+  lyricsLoading: false, lyricsAttempts: 0,
+  idleMessage: '',       // shown when there is no track: nothing playing, an advert, a podcast, or a Spotify refusal
   clockGen: 0,           // bumped whenever the playback clock is re-anchored
 };
 let offsetMs = Number(store.get(KEY.offset)) || 0;
@@ -1184,8 +1190,8 @@ const stage = $('stage');
 const root = document.documentElement;
 let renderedKey = '';   // what is on screen now (style, track, layout generation, line)
 let builtKey = '';      // the same without the line: unchanged means a layout can update in place
-let layoutGen = 0;
-let started = false;    // nothing is drawn until main() has checked the sign-in      // bumped whenever the screen must be rebuilt (style, font, size, resize, sync)
+let layoutGen = 0;      // bumped whenever the screen must be rebuilt (style, font, size, resize, sync)
+let started = false;    // nothing is drawn until main() has checked the sign-in
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 function invalidate() { layoutGen++; renderedKey = ''; }
 if (reducedMotion.addEventListener) reducedMotion.addEventListener('change', invalidate);
@@ -1194,6 +1200,7 @@ const isPortrait = () => window.innerHeight > window.innerWidth;
 function setMessage(text) {
   const el = $('message');
   if (text) {
+    if (renderedKey === 'msg:' + text && !el.hidden) return;   // already showing (render runs several times a second)
     el.textContent = text; el.hidden = false;
     stage.replaceChildren(); resetStage('message');
     renderedKey = 'msg:' + text; builtKey = '';
@@ -1282,7 +1289,7 @@ function fillFit(el, maxW, maxH, maxPx, minPx = 16) {
     return parseFloat(el.style.fontSize);
   }
   let lo = minPx, hi = maxPx;
-  for (let i = 0; i < 14; i++) { const mid = (lo + hi) / 2; if (fits(mid)) lo = mid; else hi = mid; }
+  while (hi - lo > 0.5) { const mid = (lo + hi) / 2; if (fits(mid)) lo = mid; else hi = mid; }   // half a pixel is enough
   fits(lo);
   return lo;
 }
@@ -2487,9 +2494,6 @@ Object.assign(LAYOUTS, {
   stickynotes: buildNotes,
 });
 
-// Neighbouring lines take at most two rows (the clamp in the CSS). Afterwards each is unclipped, so
-// nothing above or below its letters is lost; one longer than two rows is first shortened to whole words.
-// Reads all, then writes all, so the page lays out once unless a line has to be shortened.
 // Counts the rows the text is laid out in (rows past the clamp are laid out too). Not scrollHeight:
 // that also counts letters drawn above or below a tightly spaced line.
 function fitsRows(el) {
@@ -2510,6 +2514,9 @@ function clamped(el) {
   return cs.webkitLineClamp === '2' && !/grid|flex|none/.test(cs.display)   // Chrome reports flow-root or -webkit-box
     && [...el.children].every((c) => c.classList.contains('ctx-vis') || c.classList.contains('sr'));
 }
+// Neighbouring lines take at most two rows (the clamp in the CSS). Afterwards each is unclipped, so
+// nothing above or below its letters is lost; one longer than two rows is first shortened to whole words.
+// Reads all, then writes all, so the page lays out once unless a line has to be shortened.
 function clipContext() {
   const els = [...stage.querySelectorAll('.line.context')].filter(clamped);
   for (const el of els) {
@@ -2533,6 +2540,14 @@ function shortenContext(el) {
   el.classList.add('ctx-fits');
 }
 
+// render() runs on a 250 ms interval and, while synced lyrics play, exactly when the next line is due.
+let lineTimer = null;
+function scheduleNextLine(view) {
+  clearTimeout(lineTimer);
+  if (!player.playing || !view.synced) return;
+  const next = view.lines[view.idx + 1];
+  if (next) lineTimer = setTimeout(render, Math.max(0, next.t - view.pos) + 2);
+}
 function render() {
   if (!started || !$('setup').hidden) return;
   const L = player.lyrics;
@@ -2549,9 +2564,11 @@ function render() {
   const style = STYLES[currentStyle];
   const base = [currentStyle, player.trackId, L.kind, layoutGen].join('|');
   const key = base + '|' + view.idx;
+  scheduleNextLine(view);
   if (key === renderedKey) { timeline.sync(); return; }
   setMessage('');
-  root.style.setProperty('--marks-need', String(marksNeed()));
+  const need = String(marksNeed());   // a change on the root restyles the whole page, so only when it differs
+  if (root.style.getPropertyValue('--marks-need') !== need) root.style.setProperty('--marks-need', need);
   (LAYOUTS[style.layout] || buildWindow)(view, style, base === builtKey);
   clipContext();
   renderedKey = key;
@@ -2568,7 +2585,7 @@ function loadLyrics(item) {
   findLyrics(item)
     .then((lyrics) => { if (player.trackId === item.id) player.lyrics = lyrics; })
     .catch(() => { if (player.trackId === item.id) player.lyrics = { kind: 'none', failed: true }; })
-    .finally(() => { player.lyricsLoading = false; invalidate(); });
+    .finally(() => { player.lyricsLoading = false; invalidate(); render(); });
 }
 
 /* ---------- Polling loop ---------- */
@@ -2601,6 +2618,7 @@ async function poll() {
       } else if (player.lyrics.failed && !player.lyricsLoading && player.lyricsAttempts < 3) {
         loadLyrics(item); // LRCLIB was unreachable last time; try again
       }
+      player.idleMessage = '';
       applySample(data, result.sampledAt);
       if (player.playing) {
         // Check again shortly after the song should end, so the next song's lyrics appear quickly.
@@ -2612,10 +2630,15 @@ async function poll() {
     }
   } catch (err) {
     if (err.code === 'signed_out') { showSetup('Your Spotify sign-in expired. Please connect again.'); return; }
-    if (err.code === 'forbidden') { setMessage(err.message); next = 60000; }
+    if (err.code === 'forbidden') {
+      // Shown in place of the lyrics until Spotify allows access (render would otherwise replace it).
+      player.trackId = null; player.item = null; player.playing = false; player.idleMessage = err.message;
+      next = 60000;
+    }
     else if (err.code === 'rate_limited') { next = err.waitMs; }
     else { failures++; next = Math.min(60000, 5000 * 2 ** Math.min(failures - 1, 4)); }
   }
+  render();   // apply a new clock, track or message now rather than on the next tick
   schedulePoll(next);
 }
 
@@ -2623,6 +2646,7 @@ async function poll() {
 let wakeLock = null;
 async function keepAwake() {
   try {
+    if (wakeLock && !wakeLock.released) return;   // already held (it is released when the page is hidden)
     if ('wakeLock' in navigator && !document.hidden) {
       wakeLock = await navigator.wakeLock.request('screen');
     }
@@ -3010,7 +3034,7 @@ applyStyle();
 function nudge(ms) {
   offsetMs = Math.round((offsetMs + ms) / 50) * 50;
   store.set(KEY.offset, String(offsetMs));
-  updateOffsetLabel(); invalidate(); showHud();
+  updateOffsetLabel(); invalidate(); showHud(); render();
 }
 // Tap the lyrics to show the controls; tap again to hide them.
 stage.addEventListener('click', () => {
@@ -3084,8 +3108,13 @@ async function main() {
   setMessage('Connecting…');
   keepAwake();
   poll();
-  setInterval(render, 100);
-  window.addEventListener('resize', () => { invalidate(); render(); });
+  setInterval(render, 250);
+  // A rotation fires several resize events: rebuild once per frame, not once per event.
+  let resizeFrame = 0;
+  window.addEventListener('resize', () => {
+    cancelAnimationFrame(resizeFrame);
+    resizeFrame = requestAnimationFrame(() => { invalidate(); render(); });
+  });
 }
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('/lyrics/sw.js', { scope: '/lyrics/' }).catch(() => {});
 main();
