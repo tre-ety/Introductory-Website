@@ -60,8 +60,8 @@
     --surface: none;                       /* decorative background layers over --bg */
     --surface-pos: 0 0;
     --cur: var(--fg);                      /* current line */
-    --ctx: rgba(251, 251, 250, 0.34);      /* neighbouring lines */
-    --ctx-far: rgba(251, 251, 250, 0.16);
+    --ctx: rgba(251, 251, 250, 0.44);      /* neighbouring lines: 3:1 or more against the background (11 Dec) */
+    --ctx-far: rgba(251, 251, 250, 0.38);
     --ctx-fill: var(--ctx);                /* Outline sets these to transparent */
     --ctx-far-fill: var(--ctx-far);
     --ctx-stroke: 0;
@@ -77,7 +77,7 @@
     --bubble-cur: #EDB183;
   }
   [data-style="amber"]   { --cur: #EDB183; }
-  [data-style="paper"]   { --bg: #FBFBFA; --fg: #0D0B0A; --ctx: rgba(13, 11, 10, 0.40); --ctx-far: rgba(13, 11, 10, 0.20); }
+  [data-style="paper"]   { --bg: #FBFBFA; --fg: #0D0B0A; --ctx: rgba(13, 11, 10, 0.54); --ctx-far: rgba(13, 11, 10, 0.48); }
   [data-style="subtitle"] {
     --bg: #000; --fg: #FFF; --ctx: rgba(255, 255, 255, 0.62); --ctx-far: rgba(255, 255, 255, 0.4);
     --cur-mul: 0.5; --ctx-mul: 0.86;
@@ -86,12 +86,12 @@
     --bg: #07060B; --fg: #FFE9FA;
     --cur: #FF6AD5;
     --cur-shadow: 0 0 0.3em rgba(255, 106, 213, 0.45), 0 0 0.7em rgba(255, 106, 213, 0.25);   /* soft glow: 4.5:1 or more at the letters' edges */
-    --ctx: rgba(98, 232, 255, 0.62); --ctx-far: rgba(98, 232, 255, 0.3);
+    --ctx: rgba(98, 232, 255, 0.62); --ctx-far: rgba(98, 232, 255, 0.5);
     --ctx-shadow: 0 0 0.3em rgba(98, 232, 255, 0.35);
   }
   [data-style="songbook"] {
     --bg: #FBFBFA; --fg: #0D0B0A;
-    --ctx: rgba(13, 11, 10, 0.42); --ctx-far: rgba(13, 11, 10, 0.24);
+    --ctx: rgba(13, 11, 10, 0.54); --ctx-far: rgba(13, 11, 10, 0.48);
     --cur-mul: 0.62; --ctx-mul: 1.08;
   }
   [data-style="aurora"] {
@@ -100,18 +100,18 @@
                radial-gradient(55% 60% at 74% 70%, rgba(118, 38, 56, 0.92), transparent 72%),
                radial-gradient(40% 40% at 70% 20%, rgba(22, 70, 78, 0.8), transparent 70%),
                linear-gradient(135deg, #0B2226 0%, #1B1A2A 50%, #2A1220 100%);
-    --cur: #FFFFFF; --ctx: rgba(255, 255, 255, 0.5); --ctx-far: rgba(255, 255, 255, 0.26);
+    --cur: #FFFFFF; --ctx: rgba(255, 255, 255, 0.5); --ctx-far: rgba(255, 255, 255, 0.45);
   }
   [data-style="night"] {
     --bg: #000; --fg: #B5482B;
-    --cur: #B5482B; --ctx: rgba(181, 72, 43, 0.42); --ctx-far: rgba(181, 72, 43, 0.2);
+    --cur: #B5482B; --ctx: rgba(181, 72, 43, 0.94); --ctx-far: rgba(181, 72, 43, 0.88);
     --cur-mul: 0.87; --ctx-mul: 0.87;
   }
   [data-style="notebook"] {
     --bg: #FBF6E9; --fg: #1B3A8C;
     --surface: linear-gradient(to right, transparent calc(7cqw - 1px), #E59A9A calc(7cqw - 1px), #E59A9A calc(7cqw + 1px), transparent calc(7cqw + 1px)),
                repeating-linear-gradient(to bottom, transparent 0, transparent calc(var(--rule) - 2px), #B7C6E4 calc(var(--rule) - 2px), #B7C6E4 var(--rule));
-    --cur: #16307A; --ctx: rgba(27, 58, 140, 0.55); --ctx-far: rgba(27, 58, 140, 0.32);
+    --cur: #16307A; --ctx: rgba(27, 58, 140, 0.7); --ctx-far: rgba(27, 58, 140, 0.64);
   }
   [data-style="contrast"] {
     --bg: #000; --fg: #FFE600;
@@ -121,17 +121,17 @@
   [data-style="arcade"] {
     --bg: #000; --fg: #FFE14D;
     --cur: #FFE14D; --cur-shadow: 0.09em 0.09em 0 #B0225F;   /* deep magenta: 4.5:1 or more where heavy letters meet it */
-    --ctx: rgba(61, 224, 255, 0.62); --ctx-far: rgba(61, 224, 255, 0.3);
+    --ctx: rgba(61, 224, 255, 0.62); --ctx-far: rgba(61, 224, 255, 0.48);
   }
   [data-style="retro"] {
     --bg: #3B2314; --fg: #F6E7C8;
     --surface: linear-gradient(to bottom, #B4462B 0, #B4462B var(--band), #E3A72F var(--band), #E3A72F calc(var(--band) * 2), #E8742B calc(var(--band) * 2), #E8742B calc(var(--band) * 3), transparent calc(var(--band) * 3)),
                linear-gradient(to top, #B4462B 0, #B4462B var(--band), #E3A72F var(--band), #E3A72F calc(var(--band) * 2), #E8742B calc(var(--band) * 2), #E8742B calc(var(--band) * 3), transparent calc(var(--band) * 3));
     --cur: #F6E7C8; --cur-shadow: 0.05em 0.05em 0 #9E3C24;   /* darker than the stripes: 4.5:1 or more against the letters */
-    --ctx: rgba(227, 167, 47, 0.78); --ctx-far: rgba(227, 167, 47, 0.42);
+    --ctx: rgba(227, 167, 47, 0.78); --ctx-far: rgba(227, 167, 47, 0.6);
   }
   [data-style="outline"] {
-    --ctx: rgba(251, 251, 250, 0.62); --ctx-far: rgba(251, 251, 250, 0.32);
+    --ctx: rgba(251, 251, 250, 0.62); --ctx-far: rgba(251, 251, 250, 0.45);
     --ctx-fill: transparent; --ctx-far-fill: transparent; --ctx-stroke: max(1.5px, 0.025em);
   }
   [data-style="spotlight"] {
@@ -164,7 +164,7 @@
   [data-style="terminal"] {
     --bg: #040A05; --fg: #33FF66; --cur: #33FF66;
     --cur-shadow: 0 0 0.18em rgba(51, 255, 102, 0.45);
-    --ctx: rgba(51, 255, 102, 0.52); --ctx-far: rgba(51, 255, 102, 0.3);
+    --ctx: rgba(51, 255, 102, 0.52); --ctx-far: rgba(51, 255, 102, 0.45);
     --ctx-shadow: 0 0 0.2em rgba(51, 255, 102, 0.18);
     --surface: repeating-linear-gradient(to bottom, transparent 0, transparent 2px, rgba(0, 0, 0, 0.3) 2px, rgba(0, 0, 0, 0.3) 3px),
                radial-gradient(115% 95% at 50% 50%, transparent 55%, rgba(0, 0, 0, 0.6) 100%);
@@ -388,11 +388,11 @@
     text-align: left; text-wrap: pretty; color: var(--cur); opacity: 0.55;
     transition: opacity 420ms ease;
   }
-  #stage[data-layout="spotlight"] .roll .line.sung { opacity: 0.28; }
+  #stage[data-layout="spotlight"] .roll .line.sung { opacity: 0.4; }
   #stage[data-layout="spotlight"] .roll .line.current { opacity: 1; }
   #stage[data-layout="spotlight"] .roll .line.out { opacity: 0; }
   #stage[data-layout="credits"] .roll { align-items: center; padding: 0 max(8cqw, 84px); }
-  #stage[data-layout="credits"] .roll .line { text-align: center; color: var(--cur); opacity: 0.36; transition: opacity 500ms ease; }
+  #stage[data-layout="credits"] .roll .line { text-align: center; color: var(--cur); opacity: 0.42; transition: opacity 500ms ease; }
   #stage[data-layout="credits"] .roll .line.current { opacity: 1; }
   /* soft fades at the top and bottom edges */
   #stage[data-layout="spotlight"]::before, #stage[data-layout="spotlight"]::after,
