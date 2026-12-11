@@ -8,10 +8,9 @@
 // Mode only accounts listed under User Management in the Spotify dashboard can sign in with it.
 const DEFAULT_CLIENT_ID = 'd30acb6acac8486c9efc2a7b7eae6253';
 const SCOPES = 'user-read-currently-playing user-read-playback-state';
-const POLL_PLAYING_MS = 3000;     // how often to re-check Spotify while music plays
+const POLL_PLAYING_MS = 2000;     // how often to re-check Spotify while music plays (finds a seek within 2 s)
 const POLL_PAUSED_MS = 5000;      // while paused
 const POLL_IDLE_MS = 10000;       // nothing playing
-const RESYNC_THRESHOLD_MS = 350;  // ignore smaller clock differences to stop lines flickering
 const HUD_TIMEOUT_MS = 5000;
 const LYRICS_CACHE_MAX = 60;
 const KEY = {
@@ -151,7 +150,7 @@ async function fetchNowPlaying(retried = false) {
   if (!res.ok) throw new Error('Spotify error ' + res.status);
   const data = await res.json();
   // Treat the progress value as true at the midpoint of the request.
-  return { data, sampledAt: (sentAt + receivedAt) / 2 };
+  return { data, sentAt, receivedAt, sampledAt: (sentAt + receivedAt) / 2 };
 }
 
 /* ---------- Lyrics (LRCLIB) ---------- */
@@ -253,17 +252,56 @@ function positionMs() {
   const elapsed = player.playing ? performance.now() - player.sampledAt : 0;
   return player.progressMs + elapsed + offsetMs;
 }
-function applySample(data, sampledAt) {
+/* The song clock. Spotify read progress_ms at some moment between sending our request and our receiving the
+   answer, so each answer only says the song started (on the performance.now() clock) somewhere in
+   [sentAt - progress, receivedAt - progress]. While the same song plays on, every answer's window must contain
+   the true start, so the windows are intersected: a few answers pin the start down far tighter than any one
+   answer (whose window is a whole network round trip, 100-1500 ms on Wi-Fi). The clock uses the middle of
+   the intersection. A window that does not overlap (a seek, a skip, Spotify buffering) starts a new song
+   clock from that answer alone. */
+const clock = { lo: 0, hi: 0, valid: false, track: null };
+const CLOCK_SLACK_MS = 40;      // Spotify's own rounding: windows closer than this still count as overlapping
+let clockFresh = 0;             // answers to fetch quickly after the clock was reset, to narrow it fast
+function anchorTo(start, force) {
+  // start: performance.now() at which the song (with progress 0) would have started
+  const was = player.sampledAt - player.progressMs;
+  if (!force && Math.abs(start - was) < 4) return;   // no visible change
+  if (!force && start > was && player.lyrics.kind === 'synced') {
+    // A correction that moves the song back must not take back a line already shown: go back only as far as
+    // the start of the line on screen; the next answer carries on from the narrower window.
+    const now = performance.now(), lines = player.lyrics.lines;
+    const shown = currentIndex(lines, now - was + offsetMs + lineLead);
+    if (shown >= 0 && currentIndex(lines, now - start + offsetMs + lineLead) < shown) start = Math.min(start, now + offsetMs + lineLead - lines[shown].t);
+    if (Math.abs(start - was) < 4) return;
+  }
+  player.progressMs = 0; player.sampledAt = start;
+  player.clockGen++;
+}
+function applySample(data, sample) {
   const reported = data.progress_ms || 0;
   const sameTrack = data.item && data.item.id === player.trackId;
-  const predicted = player.progressMs + (player.playing ? sampledAt - player.sampledAt : 0);
-  const playStateChanged = !!data.is_playing !== player.playing;
-  if (!sameTrack || playStateChanged || Math.abs(predicted - reported) > RESYNC_THRESHOLD_MS) {
-    player.progressMs = reported;
-    player.sampledAt = sampledAt;
-    player.clockGen++;
+  const playing = !!data.is_playing;
+  const playStateChanged = playing !== player.playing;
+  player.playing = playing;
+  if (!playing) {
+    // Paused: the position is exact and does not move.
+    clock.valid = false;
+    if (playStateChanged || !sameTrack || player.progressMs !== reported || player.sampledAt !== 0) {
+      player.progressMs = reported; player.sampledAt = 0; player.clockGen++;
+    }
+    return;
   }
-  player.playing = !!data.is_playing;
+  const lo = sample.sentAt - reported, hi = sample.receivedAt - reported;
+  const overlaps = clock.valid && lo <= clock.hi + CLOCK_SLACK_MS && hi >= clock.lo - CLOCK_SLACK_MS;
+  if (!sameTrack || clock.track !== player.trackId || playStateChanged || !overlaps) {
+    clock.lo = lo; clock.hi = hi; clock.valid = true; clock.track = player.trackId;
+    clockFresh = 2;
+    anchorTo((lo + hi) / 2, true);
+    return;
+  }
+  clock.lo = Math.max(clock.lo, lo); clock.hi = Math.min(clock.hi, hi);
+  if (clock.lo > clock.hi) { const mid = (clock.lo + clock.hi) / 2; clock.lo = clock.hi = mid; }   // within the slack
+  anchorTo((clock.lo + clock.hi) / 2, false);
 }
 
 /* ---------- Rendering ---------- */
@@ -404,13 +442,23 @@ function trimToFit(current, limit = stage.clientHeight) {
 }
 
 /* The lines and position everything is drawn from. */
+/* Lines are chosen this much ahead of the song clock, so that the frame showing a new line reaches the screen
+   at the line's time rather than after building and painting it. Measured on the device: a running average of
+   the time from choosing a new line to the frame that shows it (render() and the next frame), 0-80 ms. */
+let lineLead = 16;
+function noteLineLatency(startedAt) {
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    const took = Math.min(120, performance.now() - startedAt);
+    lineLead = Math.max(0, Math.min(80, lineLead * 0.8 + took * 0.2));
+  }));
+}
 function currentView() {
   const L = player.lyrics;
   const pos = positionMs();
   if (L.kind === 'instrumental') return { lines: [{ t: 0, text: '♪' }], idx: 0, synced: false, pos, instrumental: true };
   const synced = L.kind === 'synced';
   const idx = synced
-    ? currentIndex(L.lines, pos)
+    ? currentIndex(L.lines, pos + (player.playing ? lineLead : 0))
     // Unsynced lyrics: estimate the line from how far through the song we are.
     : Math.min(L.lines.length - 1, Math.max(0, Math.floor((pos / Math.max(player.durationMs, 1)) * L.lines.length)));
   return { lines: L.lines, idx, synced, pos };
@@ -1636,7 +1684,7 @@ function scheduleNextLine(view) {
   clearTimeout(lineTimer);
   if (!player.playing || !view.synced) return;
   const next = view.lines[view.idx + 1];
-  if (next) lineTimer = setTimeout(render, Math.max(0, next.t - view.pos) + 2);
+  if (next) lineTimer = setTimeout(render, Math.max(0, next.t - lineLead - view.pos) + 1);
 }
 function render() {
   if (!started || !$('setup').hidden) return;
@@ -1657,6 +1705,7 @@ function render() {
   scheduleNextLine(view);
   if (key === renderedKey) { timeline.sync(); return; }
   setMessage('');
+  if (base === builtKey && view.synced && player.playing) noteLineLatency(performance.now());   // a line change, not a rebuild
   const need = String(marksNeed());   // a change on the root restyles the whole page, so only when it differs
   if (root.style.getPropertyValue('--marks-need') !== need) root.style.setProperty('--marks-need', need);
   (LAYOUTS[style.layout] || buildWindow)(view, style, base === builtKey);
@@ -1709,11 +1758,13 @@ async function poll() {
         loadLyrics(item); // LRCLIB was unreachable last time; try again
       }
       player.idleMessage = '';
-      applySample(data, result.sampledAt);
+      applySample(data, result);
       if (player.playing) {
         // Check again shortly after the song should end, so the next song's lyrics appear quickly.
         const remaining = player.durationMs - (positionMs() - offsetMs);
         next = Math.max(800, Math.min(POLL_PLAYING_MS, remaining + 300));
+        // Just after a new song, seek or resume: two quicker checks narrow the song clock (see applySample).
+        if (clockFresh > 0) { clockFresh--; next = Math.min(next, 1000); }
       } else {
         next = POLL_PAUSED_MS;
       }
