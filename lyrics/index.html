@@ -204,6 +204,29 @@
     --note-a: #EDB183; --note-b: #FFF0A6; --note-c: #F3C6CB;
   }
 
+  /* Bold styles added 10 Dec (evening): Stack, Colour block, Highlighter, Focus, Punch */
+  [data-style="stack"] {
+    --bg: #0D0B0A; --cur: #FBFBFA; --row2: #EDB183; --case: uppercase;
+    --ctx: rgba(251, 251, 250, 0.45);
+  }
+  [data-style="block"] {
+    /* the screen colour changes with the lines (BLOCKS in the script); these are the first block's */
+    --bg: #EDB183; --fg: #0D0B0A; --cur: #0D0B0A; --fs-fg: #0D0B0A;
+    --ctx: rgba(13, 11, 10, 0.7); --ctx-far: rgba(13, 11, 10, 0.45);
+  }
+  [data-style="highlighter"] {
+    --bg: #FBFBFA; --fg: #0D0B0A; --cur: #0D0B0A; --fs-fg: #0D0B0A; --mark: #FFE45C;
+    --ctx: rgba(13, 11, 10, 0.55); --ctx-far: rgba(13, 11, 10, 0.32);
+  }
+  [data-style="focus"] {
+    --bg: #0D0B0A; --cur: #FBFBFA; --lit: #EDB183; --unlit: #7E7C7B;   /* unlit words still 4.5:1 */
+    --ctx: rgba(251, 251, 250, 0.45);
+  }
+  [data-style="punch"] {
+    --bg: #1E555C; --fg: #FBFBFA; --cur: #FBFBFA; --case: uppercase;
+    --ctx: rgba(251, 251, 250, 0.74); --ctx-far: rgba(251, 251, 250, 0.45);
+  }
+
   /* ---------- Fonts ---------- */
   [data-font] {
     --line-font: "Bricolage Grotesque", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
@@ -293,6 +316,15 @@
     /* Neighbouring lines never take more than two rows, so the current line stays in place. */
     display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
   }
+  /* Once laid out, a neighbouring line is never clipped: tightly spaced fonts draw accents and descenders
+     outside the line box. A line too long for two rows is shortened to whole words and an ellipsis
+     (the full line stays in .sr for screen readers). A single word too long even for that keeps the clamp,
+     with room above for its accents. */
+  .line.context.ctx-fits { overflow: visible; }
+  .line.context.ctx-cut { padding-top: 0.22em; margin-top: -0.22em; }
+  /* A line with accented letters drawn in capitals (by the style, or a capitals-only font) keeps its rows
+     far enough apart that accents clear the row above: --marks-need is measured from the font (marksNeed). */
+  .line.marks { line-height: max(var(--line-leading), var(--marks-need, 0)); }
   .line.far { color: var(--ctx-far); -webkit-text-fill-color: var(--ctx-far-fill); -webkit-text-stroke-color: var(--ctx-far); }
   .line.current {
     font-size: calc(var(--base-cur) * var(--scale) * var(--font-fit) * var(--cur-mul));
@@ -320,7 +352,7 @@
   /* ---------- Phase 2 layouts ---------- */
   /* Spotlight and Credits: one long column of every line, moved with transform */
   #stage[data-layout="spotlight"], #stage[data-layout="credits"],
-  #stage[data-layout="flash"], #stage[data-layout="chat"] { display: block; padding: 0; overflow: hidden; }
+  #stage[data-layout="flash"], #stage[data-layout="punch"], #stage[data-layout="chat"] { display: block; padding: 0; overflow: hidden; }
   .roll {
     position: absolute; left: 0; right: 0; top: 0;
     display: flex; flex-direction: column; gap: var(--roll-gap, 3vh);
@@ -359,6 +391,7 @@
   /* Poster */
   #stage[data-layout="poster"] { gap: 2.4vh; }
   #stage[data-layout="poster"] .line.current { line-height: max(0.96, calc(var(--line-leading) - 0.14)); text-wrap: balance; }
+  #stage[data-layout="poster"] .line.current.marks { line-height: max(0.96, calc(var(--line-leading) - 0.14), var(--marks-need, 0)); }
 
   /* Terminal */
   #stage[data-layout="terminal"] { align-items: flex-start; padding-left: 7vw; padding-right: 7vw; gap: 1.4vh; }
@@ -408,6 +441,8 @@
     text-align: center; line-height: max(1.02, calc(var(--line-leading) - 0.08)); text-wrap: balance;
   }
   .flash-box.whole .flash-word { line-height: var(--line-leading); }
+  .flash-box.marks .flash-word { line-height: max(1.02, calc(var(--line-leading) - 0.08), var(--marks-need, 0)); }
+  .flash-box.whole.marks .flash-word { line-height: max(var(--line-leading), var(--marks-need, 0)); }
   .flash-caption {
     position: absolute; left: 8vw; right: 8vw; bottom: 6vh; width: auto; max-width: none;
     font-size: calc(var(--base-ctx) * 0.72 * var(--scale) * var(--font-fit));
@@ -429,6 +464,27 @@
   .typing i:nth-child(2) { animation-delay: 0.2s; }
   .typing i:nth-child(3) { animation-delay: 0.4s; }
   @keyframes typing-dot { 0%, 60%, 100% { opacity: 0.3; } 30% { opacity: 0.95; } }
+
+  /* ---------- Bold layouts (10 Dec, evening) ---------- */
+  /* Stack: a row per word or two, each row as wide as the screen allows */
+  .line.stack { width: auto; max-width: none; text-wrap: nowrap; }
+  /* letter-spacing again here so its em is the row's own size (inherited it would be the line's, in px) */
+  .srow { display: block; white-space: nowrap; line-height: 1.04; margin-top: 0.06em; letter-spacing: var(--line-tracking); }
+  .srow:first-child { margin-top: 0; }
+  .line.stack.marks .srow { line-height: max(1.04, var(--marks-need, 0)); }
+  .srow:nth-child(even) { color: var(--row2); }
+  .srow-probe { position: absolute; visibility: hidden; display: inline-block; white-space: nowrap; font-size: 100px; letter-spacing: var(--line-tracking); }
+  /* Colour block: full-screen colour behind the line, changing with the lines */
+  .cblock { position: absolute; inset: 0; z-index: 0; }
+  #stage[data-layout="block"] .line { position: relative; z-index: 1; }
+  /* Highlighter: a marker band behind each row of the line */
+  .mark {
+    padding: 0 0.12em; border-radius: 0.12em;
+    background: linear-gradient(to bottom, transparent 0 16%, var(--mark) 16% 88%, transparent 88%) no-repeat 0 0 / 100% 100%;
+    -webkit-box-decoration-break: clone; box-decoration-break: clone;
+  }
+  /* Focus: words light up in turn */
+  .fw { color: var(--cur); }
 
   /* ---------- Playful layouts (10 Dec) ---------- */
   /* Comic and Sticky notes place their parts themselves */
@@ -665,6 +721,33 @@
   .tile-art[data-layout="chat"] .p { background: var(--bubble); color: var(--ctx); font-size: 10px; }
   .tile-art[data-layout="chat"] .c { background: var(--bubble-cur); color: var(--cur); font-size: 11px; }
   .tile-art[data-layout="chat"] .n { display: none; }
+  /* Bold additions */
+  .tile-art[data-layout="stack"] .p, .tile-art[data-layout="stack"] .n,
+  .tile-art[data-layout="block"] .p, .tile-art[data-layout="block"] .n,
+  .tile-art[data-layout="highlighter"] .p, .tile-art[data-layout="highlighter"] .n,
+  .tile-art[data-layout="focus"] .p, .tile-art[data-layout="focus"] .n,
+  .tile-art[data-layout="punch"] .p { display: none; }
+  .tile-art[data-layout="stack"] { gap: 0; }
+  .tile-art[data-layout="stack"] .c { white-space: normal; overflow: visible; line-height: 0.98; }
+  .tile-art[data-layout="stack"] .r { display: block; }
+  .tile-art[data-layout="stack"] .r:nth-child(1) { font-size: calc(21px * var(--font-fit)); }
+  .tile-art[data-layout="stack"] .r:nth-child(2) { font-size: calc(30px * var(--font-fit)); color: var(--row2); }
+  .tile-art[data-layout="stack"] .r:nth-child(3) { font-size: calc(23px * var(--font-fit)); }
+  .tile-art[data-layout="block"] { background: linear-gradient(to bottom, #EDB183 0 80%, #1E555C 80%); }
+  .tile-art[data-layout="block"] .c { font-size: calc(22px * var(--font-fit)); white-space: normal; overflow: visible; margin-bottom: 14px; }
+  .tile-art[data-layout="highlighter"] .c { font-size: calc(20px * var(--font-fit)); white-space: normal; overflow: visible; }
+  .tile-art[data-layout="highlighter"] .c .m,
+  .tile-art[data-layout="font"][data-style="highlighter"] .c {
+    background: linear-gradient(to bottom, transparent 0 16%, #FFE45C 16% 88%, transparent 88%);
+    -webkit-box-decoration-break: clone; box-decoration-break: clone; padding: 0 3px;
+  }
+  .tile-art[data-layout="focus"] .c { font-size: calc(21px * var(--font-fit)); white-space: normal; overflow: visible; }
+  .tile-art[data-layout="focus"] .w { color: var(--cur); }
+  .tile-art[data-layout="focus"] .w:nth-child(3) { color: var(--lit); }
+  .tile-art[data-layout="focus"] .w:nth-child(n+4) { color: var(--unlit); }
+  .tile-art[data-layout="punch"] .c { font-size: calc(40px * var(--font-fit)); }
+  .tile-art[data-layout="punch"] .n { position: absolute; left: 0; right: 0; bottom: 6px; font-size: 8px; }
+
   /* Playful additions */
   .tile-art[data-layout="sticker"] .p, .tile-art[data-layout="sticker"] .n,
   .tile-art[data-layout="bounce"] .p, .tile-art[data-layout="bounce"] .n,
@@ -1120,15 +1203,37 @@ function resetStage(layout, opts = {}) {
   timeline.clear();
   stage.replaceChildren();   // every rebuild starts from an empty screen
   stage.removeAttribute('style');
+  delete stage.dataset.block;
+  root.style.removeProperty('--fs-fg');   // Colour block sets the full-screen button's colour per block
   stage.dataset.layout = layout;
   stage.dataset.align = opts.align || 'centre';
   stage.dataset.place = opts.place || 'centre';
 }
+// Latin letters with accents or other marks (À-ÿ without × ÷, Latin Extended, Vietnamese).
+const MARKS = /[\u00C0-\u00D6\u00D8-\u00F6\u00F8-\u024F\u1E00-\u1EFF]/;
 function lineEl(text, cls) {
   const el = document.createElement('div');
   el.className = 'line ' + cls;
   el.textContent = text || '♪';   // lyrics are always inserted as plain text
+  if (MARKS.test(el.textContent)) el.classList.add('marks');
   return el;
+}
+/* How far apart rows of accented capitals must be (in em) for the accents to clear the row above: the
+   tallest accented capital above the baseline, plus a small gap above the row's baseline.
+   0 when the style and font draw lower case, whose accents ordinary spacing already clears. */
+const marksCache = new Map(), marksCanvas = document.createElement('canvas').getContext('2d');
+function marksNeed() {
+  const cs = getComputedStyle(root);
+  const font = `${cs.getPropertyValue('--line-weight').trim() || 700} 100px ${cs.getPropertyValue('--line-font').trim()}`;
+  const upper = cs.getPropertyValue('--case').trim() === 'uppercase';
+  const key = [font, upper, document.fonts.check(font)].join('|');
+  if (!marksCache.has(key)) {
+    marksCanvas.font = font;
+    const m = (t) => marksCanvas.measureText(t);
+    const caps = upper || m('x').actualBoundingBoxAscent > 0.9 * m('X').actualBoundingBoxAscent;
+    marksCache.set(key, caps ? m('ÁÉÍÓÚÀÂÑÜ').actualBoundingBoxAscent / 100 + 0.08 : 0);
+  }
+  return marksCache.get(key);
 }
 function currentIndex(lines, pos) {
   let lo = 0, hi = lines.length - 1, ans = -1;
@@ -1622,12 +1727,13 @@ function buildRoll(view, sameBase, mode) {
 const builtKeyFor = () => [player.trackId, player.lyrics.kind, layoutGen, currentStyle].join('|');
 
 /* Flash: one word of the current line at a time (small groups when words come faster than 4 a second). */
-function buildFlash(view) {
-  resetStage('flash');
+function buildFlash(view, mode = 'flash') {
+  resetStage(mode);
   const H = window.innerHeight;
   const { lines, idx } = view;
   const box = document.createElement('div');
   box.className = 'line current flash-box' + (idx < 0 ? ' idle' : '');
+  if (idx >= 0 && MARKS.test(lines[idx].text)) box.classList.add('marks');
   const caption = lineEl(idx >= 0 ? lines[idx].text : textOf(lines, 0), 'context flash-caption');
   stage.append(box, caption);
   if (caption.textContent.trim()) {
@@ -1655,19 +1761,26 @@ function buildFlash(view) {
   for (let i = 0; i < words.length; i += per) groups.push(words.slice(i, i + per).join(' '));
   const slice = dur / groups.length;
   const fade = Math.min(70, slice / 4);
+  // The words are the effect; the caption under them carries the line for screen readers.
+  box.setAttribute('aria-hidden', 'true');
   groups.forEach((g, k) => {
     const w = make(g);
     w.style.opacity = '0';
     const a = k * slice, b = (k + 1) * slice, last = k === groups.length - 1;
-    const f = (t) => Math.min(1, Math.max(0, t / dur));
-    const frames = [
-      { opacity: 0, transform: 'scale(0.94)', offset: 0 },
-      { opacity: 0, transform: 'scale(0.94)', offset: f(a) },
-      { opacity: 1, transform: 'scale(1)', offset: f(a + fade) },
-      ...(last ? [{ opacity: 1, transform: 'scale(1)', offset: 1 }]
-        : [{ opacity: 1, transform: 'scale(1)', offset: f(b - fade) }, { opacity: 0, transform: 'scale(1)', offset: f(b) }, { opacity: 0, transform: 'scale(1)', offset: 1 }]),
-    ];
-    timeline.add(w, frames, { duration: dur }, start);
+    // Punch: each word lands from large with a small overshoot; Flash: a quick fade and settle.
+    // A word that already fills the box starts less large, so no frame spills off the box (and screen).
+    const pin = Math.min(180, slice * 0.45);
+    let big = 1.4;
+    if (mode === 'punch') { const t = textBox(w); big = Math.max(1, Math.min(1.4, boxR.width / (t.right - t.left), boxR.height / (t.bottom - t.top))); }
+    // [ms from the line's start, opacity, scale, easing]; each word's animation ends at its last change,
+    // so nothing is still running when the line is done.
+    const at = mode === 'punch'
+      ? [[0, 0, big], [a, 0, big, 'cubic-bezier(0.2, 0.8, 0.3, 1)'], [a + pin, 1, 0.95], [a + pin * 1.4, 1, 1]]
+      : [[0, 0, 0.94], [a, 0, 0.94], [a + fade, 1, 1]];
+    if (!last) at.push([b - fade, 1, 1], [b, 0, 1]);
+    const end = at[at.length - 1][0];
+    const frames = at.map(([t, o, sc, easing]) => ({ opacity: o, transform: `scale(${sc})`, offset: t / end, ...(easing ? { easing } : {}) }));
+    timeline.add(w, frames, { duration: end }, start);
   });
 }
 
@@ -1748,6 +1861,176 @@ Object.assign(LAYOUTS, {
   flash: buildFlash,
   chat: (view, style, sameBase) => buildChat(view, sameBase),
 });
+
+/* ---------- Bold layouts: Stack, Colour block, Highlighter, Focus (Punch is buildFlash) ---------- */
+
+/* Stack: the line in rows of a word or two, each row scaled to the full width. */
+function stackRows(words, R) {
+  // Contiguous rows of about equal length in characters.
+  const total = words.reduce((n, w) => n + w.length + 1, 0), target = total / R;
+  const rows = [];
+  let row = [], len = 0;
+  words.forEach((w, i) => {
+    const left = words.length - i, slots = R - rows.length;
+    if (row.length && (len + w.length / 2 > target || left < slots) && rows.length < R - 1) { rows.push(row); row = []; len = 0; }
+    row.push(w); len += w.length + 1;
+  });
+  if (row.length) rows.push(row);
+  return rows;
+}
+function buildStack(view) {
+  resetStage('stack');
+  const H = window.innerHeight, W = window.innerWidth;
+  const el = currentEl(view);
+  el.classList.add('stack');
+  const words = el.textContent.split(/\s+/).filter(Boolean);
+  el.textContent = '';
+  stage.replaceChildren(el);
+  const maxW = W * 0.86, availH = (H - 104) * Math.min(1, 0.8 * currentScale), cap = H * 0.36 * currentScale;
+  const probe = document.createElement('span');
+  probe.className = 'srow-probe';
+  el.appendChild(probe);
+  const widths = new Map();
+  const widthOf = (t) => { if (!widths.has(t)) { probe.textContent = t; widths.set(t, probe.getBoundingClientRect().width || 1); } return widths.get(t); };
+  let best = null;
+  for (let R = 1; R <= Math.min(words.length, 18); R++) {
+    const rows = stackRows(words, R).map((r) => r.join(' '));
+    const sizes = rows.map((t) => Math.min(cap, (maxW / widthOf(t)) * 100));
+    const h = sizes.reduce((a, b) => a + b * 1.1, 0);
+    const shrink = Math.min(1, availH / h);
+    const score = Math.min(...sizes) * shrink;          // the smallest row, after fitting the height
+    if (!best || score > best.score + 0.5) best = { rows, sizes, shrink, score };
+  }
+  probe.remove();
+  best.rows.forEach((t, i) => {
+    const r = document.createElement('div');
+    r.className = 'srow';
+    r.textContent = t + ' ';
+    r.style.fontSize = best.sizes[i] * best.shrink + 'px';
+    el.appendChild(r);
+  });
+  // Fonts with optical sizing (Bricolage, Fraunces, Inter) are relatively wider when smaller, so the
+  // probe's estimate is checked against the real rows: too-wide rows shrink, then the whole stack
+  // shrinks if its letters (tall line boxes in fonts such as Poppins) run past the height allowed.
+  const rows = [...el.children];
+  const size = (r, k) => { r.style.fontSize = parseFloat(r.style.fontSize) * k + 'px'; };
+  for (let pass = 0; pass < 3; pass++) {
+    const ws = rows.map((r) => { const t = textBox(r); return t.right - t.left; });
+    rows.forEach((r, i) => { if (ws[i] > maxW + 0.5) size(r, (maxW - 1) / ws[i]); });
+  }
+  for (let pass = 0; pass < 2; pass++) {
+    const t = textBox(el), h = t.bottom - t.top;
+    if (h <= availH + 0.5) break;
+    rows.forEach((r) => size(r, availH / h));
+  }
+  // The stack is centred, so a full-height one can put the end of its top row under the full-screen
+  // button (portrait, large text): shrink it about its centre until the top row clears the button.
+  const fsr = $('btnFs').getBoundingClientRect();
+  for (let pass = 0; pass < 3 && fsr.width > 0; pass++) {
+    const top = textBox(rows[0]);
+    if (top.right <= fsr.left - 4 || top.top >= fsr.bottom + 4) break;
+    const all = textBox(el), c = (all.top + all.bottom) / 2;
+    rows.forEach((r) => size(r, Math.max(0.5, Math.min(0.99, (c - fsr.bottom - 6) / (c - all.top)))));
+  }
+  const fx = lineFx(view);
+  if (!fx) return;
+  const anim = Math.min(300, fx.dur * 0.4);
+  const step = best.rows.length > 1 ? Math.max(0, Math.min(70, (Math.min(fx.dur * 0.5, 900) - anim) / (best.rows.length - 1))) : 0;
+  rows.forEach((r, i) => timeline.add(r, [
+    { opacity: 0, transform: `translateX(${i % 2 ? 8 : -8}%)` },
+    { opacity: 1, transform: 'translateX(0)' },
+  ], { delay: step * i, duration: anim, easing: 'cubic-bezier(0.2, 0.7, 0.3, 1)' }, fx.start));
+}
+
+/* Colour block: the line on a full-screen colour that changes with the lines, never more than once a second. */
+const BLOCKS = [
+  { bg: '#EDB183', fg: '#0D0B0A' },
+  { bg: '#1E555C', fg: '#FBFBFA' },
+  { bg: '#D4636E', fg: '#0D0B0A' },
+  { bg: '#0D0B0A', fg: '#EDB183' },
+  { bg: '#FBFBFA', fg: '#1E555C' },
+];
+function blockIndex(lines, idx) {
+  let n = 0, last = -Infinity;
+  for (let i = 0; i <= idx; i++) if (lines[i].t - last >= 1000) { n++; last = lines[i].t; }
+  return n % BLOCKS.length;
+}
+function buildBlock(view) {
+  resetStage('block');
+  const H = window.innerHeight, W = window.innerWidth;
+  const k = view.idx >= 0 ? blockIndex(view.lines, view.idx) : 0;
+  const was = view.idx > 0 ? blockIndex(view.lines, view.idx - 1) : k;
+  const fx = lineFx(view);
+  const block = (i) => { const b = document.createElement('div'); b.className = 'cblock'; b.style.background = BLOCKS[i].bg; b.setAttribute('aria-hidden', 'true'); return b; };
+  const over = block(k);
+  const el = currentEl(view);
+  el.style.color = BLOCKS[k].fg;
+  if (el.classList.contains('idle')) el.style.opacity = '0.6';   // before the first line
+  if (fx && was !== k) stage.append(block(was));
+  stage.append(over, el);
+  stage.dataset.block = String(k);
+  root.style.setProperty('--fs-fg', BLOCKS[k].fg);
+  fillFit(el, W * 0.9, (H - 104) * Math.min(1, 0.75 * currentScale), H * 0.3 * currentScale);
+  if (fx && was !== k) {
+    // the new colour wipes up from the bottom
+    timeline.add(over, [{ clipPath: 'inset(100% 0 0 0)' }, { clipPath: 'inset(0% 0 0 0)' }], { duration: fx.ms(320), easing: 'cubic-bezier(0.3, 0.7, 0.2, 1)' }, fx.start);
+  }
+  if (fx) timeline.add(el, [{ opacity: 0, transform: 'translateY(0.15em)' }, { opacity: 1, transform: 'none' }], { duration: fx.ms(260), delay: Math.min(120, fx.dur * 0.2), easing: 'ease-out' }, fx.start);
+}
+
+/* Highlighter: ink on paper; a marker band sweeps in behind the line as it starts. */
+function buildHighlighter(view) {
+  resetStage('highlighter');
+  const H = window.innerHeight, W = window.innerWidth;
+  const el = currentEl(view);
+  const text = el.textContent;
+  el.textContent = '';
+  const mark = document.createElement('span');
+  mark.className = 'mark'; mark.textContent = text;
+  el.appendChild(mark);
+  stage.replaceChildren(el);
+  fillFit(el, W * 0.86, (H - 104) * Math.min(1, 0.72 * currentScale), H * 0.28 * currentScale);
+  const fx = lineFx(view);
+  if (fx) timeline.add(mark, [{ backgroundSize: '0% 100%' }, { backgroundSize: '100% 100%' }], { duration: fx.ms(Math.min(650, fx.dur * 0.5)), easing: 'cubic-bezier(0.4, 0, 0.3, 1)' }, fx.start);
+}
+
+/* Focus: the whole line large; each word lights up in turn (by its share of the line) and stays sung. */
+function buildFocus(view) {
+  resetStage('focus');
+  const H = window.innerHeight, W = window.innerWidth;
+  const el = currentEl(view);
+  const words = el.textContent.split(/\s+/).filter(Boolean);
+  el.textContent = '';
+  const spans = words.map((w, i) => {
+    if (i) el.appendChild(document.createTextNode(' '));
+    const s = document.createElement('span');
+    s.className = 'fw'; s.textContent = w;
+    el.appendChild(s);
+    return s;
+  });
+  stage.replaceChildren(el);
+  fillFit(el, W * 0.9, (H - 104) * Math.min(1, 0.75 * currentScale), H * 0.3 * currentScale);
+  const fx = lineFx(view);
+  if (!fx) return;
+  const cs = getComputedStyle(root);
+  const lit = cs.getPropertyValue('--lit').trim() || '#EDB183', unlit = cs.getPropertyValue('--unlit').trim() || '#7E7C7B';
+  const sung = cs.getPropertyValue('--cur').trim() || '#FBFBFA';
+  // Words light by their share of the first 85% of the line; the animations end there, so the line is
+  // still (last word lit, the rest sung) for the rest of its time.
+  const total = words.reduce((n, w) => n + w.length + 1, 0), span = 0.85;
+  let acc = 0;
+  spans.forEach((s, k) => {
+    const on = acc / total;
+    acc += s.textContent.length + 1;
+    const last = k === spans.length - 1, off = Math.min(1, acc / total);
+    const frames = [];
+    if (on > 0) frames.push({ color: unlit, offset: 0 }, { color: unlit, offset: on });
+    frames.push({ color: lit, offset: Math.min(1, on + 0.0001) });
+    if (!last) frames.push({ color: lit, offset: off }, { color: sung, offset: Math.min(1, off + 0.0001) }, { color: sung, offset: 1 });
+    else frames.push({ color: lit, offset: 1 });
+    timeline.add(s, frames, { duration: fx.ms(fx.dur * span) }, fx.start);
+  });
+}
 
 /* ---------- Playful layouts: Sticker, Comic, Bounce, Flipboard, Label maker, Echo, Sticky notes ---------- */
 // Each new line gets one short entrance effect, anchored to the line's start on the song clock, so pause,
@@ -2190,6 +2473,11 @@ function buildNotes(view) {
 }
 
 Object.assign(LAYOUTS, {
+  stack: buildStack,
+  block: buildBlock,
+  highlighter: buildHighlighter,
+  focus: buildFocus,
+  punch: (view) => buildFlash(view, 'punch'),
   sticker: buildSticker,
   comic: buildComic,
   bounce: buildBounce,
@@ -2198,6 +2486,52 @@ Object.assign(LAYOUTS, {
   echo: buildEcho,
   stickynotes: buildNotes,
 });
+
+// Neighbouring lines take at most two rows (the clamp in the CSS). Afterwards each is unclipped, so
+// nothing above or below its letters is lost; one longer than two rows is first shortened to whole words.
+// Reads all, then writes all, so the page lays out once unless a line has to be shortened.
+// Counts the rows the text is laid out in (rows past the clamp are laid out too). Not scrollHeight:
+// that also counts letters drawn above or below a tightly spaced line.
+function fitsRows(el) {
+  const vis = el.querySelector(':scope > .ctx-vis') || el;
+  const range = document.createRange(); range.selectNodeContents(vis);
+  const cs = getComputedStyle(el), lh = parseFloat(cs.lineHeight) || parseFloat(cs.fontSize) * 1.2;
+  const tops = [];
+  for (const r of range.getClientRects()) {
+    if (r.width > 0 && r.height > 0 && !tops.some(t => Math.abs(t - r.top) < lh * 0.5)) tops.push(r.top);
+    if (tops.length > 2) return false;
+  }
+  return true;
+}
+// Only plain-text lines that the clamp applies to: sticky notes show the whole line, and Flipboard's
+// previous row is a board of cells.
+function clamped(el) {
+  const cs = getComputedStyle(el);
+  return cs.webkitLineClamp === '2' && !/grid|flex|none/.test(cs.display)   // Chrome reports flow-root or -webkit-box
+    && [...el.children].every((c) => c.classList.contains('ctx-vis') || c.classList.contains('sr'));
+}
+function clipContext() {
+  const els = [...stage.querySelectorAll('.line.context')].filter(clamped);
+  for (const el of els) {
+    el.classList.remove('ctx-fits', 'ctx-cut');
+    if (el.querySelector(':scope > .ctx-vis')) el.textContent = el.dataset.full;   // shortened on an earlier pass
+  }
+  const fits = els.map(fitsRows);
+  els.forEach((el, i) => { if (fits[i]) el.classList.add('ctx-fits'); else shortenContext(el); });
+}
+function shortenContext(el) {
+  const full = el.textContent, words = full.split(/\s+/).filter(Boolean);
+  const vis = document.createElement('span'); vis.className = 'ctx-vis'; vis.setAttribute('aria-hidden', 'true');
+  const sr = document.createElement('span'); sr.className = 'sr'; sr.textContent = full;
+  const show = (n) => { vis.textContent = words.slice(0, n).join(' ').replace(/[\s,;:.!?¿¡–—-]+$/, '') + '…'; };
+  el.dataset.full = full;
+  el.replaceChildren(vis, sr);
+  let lo = 0, hi = words.length - 1;                // lo words fit; hi words may not
+  while (lo < hi) { const mid = (lo + hi + 1) >> 1; show(mid); if (fitsRows(el)) lo = mid; else hi = mid - 1; }
+  if (lo === 0) { el.textContent = full; el.classList.add('ctx-cut'); return; }
+  show(lo);
+  el.classList.add('ctx-fits');
+}
 
 function render() {
   if (!started || !$('setup').hidden) return;
@@ -2217,7 +2551,9 @@ function render() {
   const key = base + '|' + view.idx;
   if (key === renderedKey) { timeline.sync(); return; }
   setMessage('');
+  root.style.setProperty('--marks-need', String(marksNeed()));
   (LAYOUTS[style.layout] || buildWindow)(view, style, base === builtKey);
+  clipContext();
   renderedKey = key;
   builtKey = base;
   timeline.gen = -1;
@@ -2372,6 +2708,12 @@ const STYLES = {
   flash:    { name: 'Flash', group: 'Bold', font: 'bricolage', layout: 'flash', tile: 'flash',
               sample: ['', 'Sing', 'Sing it back to me'] },
   neon:     { name: 'Neon', group: 'Bold', font: 'tiltneon', layout: 'window' },
+  stack:    { name: 'Stack', group: 'Bold', font: 'oswald', layout: 'stack', tile: 'stack' },
+  block:    { name: 'Colour block', group: 'Bold', font: 'syne', layout: 'block', tile: 'block' },
+  highlighter: { name: 'Highlighter', group: 'Bold', font: 'youngserif', layout: 'highlighter', tile: 'highlighter' },
+  focus:    { name: 'Focus', group: 'Bold', font: 'spacegrotesk', layout: 'focus', tile: 'focus' },
+  punch:    { name: 'Punch', group: 'Bold', font: 'anton', layout: 'punch', tile: 'punch',
+              sample: ['', 'Sing', 'Sing it back to me'] },
   karaoke:  { name: 'Karaoke', group: 'Playful', font: 'bricolage', layout: 'karaoke', tile: 'karaoke' },
   arcade:   { name: 'Arcade', group: 'Playful', font: 'pressstart', layout: 'window' },
   retro:    { name: 'Retro', group: 'Playful', font: 'righteous', layout: 'window' },
@@ -2486,6 +2828,15 @@ function decorateTile(art, kind) {
       [...w].forEach((ch) => g.appendChild(span('k', ch)));
       c.appendChild(g);
     });
+  } else if (kind === 'stack') {
+    c.textContent = '';
+    ['Sing it', 'back', 'to me'].forEach((t) => c.appendChild(span('r', t)));
+  } else if (kind === 'highlighter') {
+    c.textContent = '';
+    c.appendChild(span('m', text));
+  } else if (kind === 'focus') {
+    c.textContent = '';
+    text.split(' ').forEach((w, i) => { if (i) c.append(' '); c.appendChild(span('w', w)); });
   } else if (kind === 'echo') {
     c.textContent = '';
     [3, 2, 1].forEach((k) => c.appendChild(span('e e' + k, text)));
