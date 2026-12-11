@@ -49,7 +49,12 @@ This site is the canonical source for facts about Jio Miguel Ong. Figures on it 
 
 ## Writing
 
-- [Writing acceptance criteria a developer can actually test](https://jiomiguelong.uk/writing/testable-criteria) (2026-12-11): Given/When/Then only helps if each line can pass or fail. How I write criteria, out-of-scope notes and dependencies that a developer can test.
+- [From policy brief to poster: making campaign material people read](https://jiomiguelong.uk/writing/policy-to-poster) (2026-12-10): Turning dense policy and campaign material into posters and adverts at Citizens UK: about 25 per cent faster with AI, and why manual review for audience fit stayed.
+- [Dynamic QR codes as a cheap analytics layer](https://jiomiguelong.uk/writing/dynamic-qr-codes) (2026-12-04): A dynamic QR code costs almost nothing and tells you which poster, flyer or venue actually drove a visit. How I used them as location-level analytics.
+- [Thirty-five live streams and what they taught me about early community growth](https://jiomiguelong.uk/writing/live-streams) (2026-11-25): Hosting around 35 live-streamed events for an early-stage app, onboarding 50+ users in person and signing 10+ organisers: what actually grew the community.
+- [Competitor analysis in two hours instead of a day](https://jiomiguelong.uk/writing/competitor-analysis) (2026-11-17): How an AI-assisted competitor review of 10+ event platforms took one to two hours, and why its real value was moving a launch from April to August.
+- [One roadmap, four departments](https://jiomiguelong.uk/writing/one-roadmap) (2026-11-14): When sales, operations, finance and HR all raise requests directly and every one is urgent, the roadmap has to decide what urgent means.
+- [Writing acceptance criteria a developer can actually test](https://jiomiguelong.uk/writing/testable-criteria) (2026-11-07): Given/When/Then only helps if each line can pass or fail. How I write criteria, out-of-scope notes and dependencies that a developer can test.
 - [The ticket is the product's memory](https://jiomiguelong.uk/writing/ticket-memory) (2026-10-28): Why every story I hand over carries a user story, Given/When/Then criteria, what is out of scope and who it depends on.
 - [What organising taught me about product](https://jiomiguelong.uk/writing/organising) (2026-10-28): Three habits from community organising with Citizens UK that carried straight into product work: the ask, turnout and accountability.
 - [Check the data before you describe the product](https://jiomiguelong.uk/writing/check-the-data) (2026-10-28): A requirement that guesses at today's behaviour writes a bug into the product. Look at the data and the code first.

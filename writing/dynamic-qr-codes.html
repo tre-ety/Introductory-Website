@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dynamic QR codes as a cheap analytics layer — Jio Miguel Ong</title>
+<meta name="description" content="A dynamic QR code costs almost nothing and tells you which poster, flyer or venue actually drove a visit. How I used them as location-level analytics.">
+<meta name="author" content="Jio Miguel Ong">
+<meta name="post-tag" content="product">
+<meta name="theme-color" content="#FBFBFA">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Dynamic QR codes as a cheap analytics layer">
+<meta property="og:description" content="A dynamic QR code costs almost nothing and tells you which poster, flyer or venue actually drove a visit. How I used them as location-level analytics.">
+<meta property="og:url" content="https://jiomiguelong.uk/writing/dynamic-qr-codes">
+<meta property="og:image" content="https://jiomiguelong.uk/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="article:published_time" content="2026-12-04">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<link rel="canonical" href="https://jiomiguelong.uk/writing/dynamic-qr-codes">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,300..800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/shared.css">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Dynamic QR codes as a cheap analytics layer", "description": "A dynamic QR code costs almost nothing and tells you which poster, flyer or venue actually drove a visit. How I used them as location-level analytics.", "datePublished": "2026-12-04", "dateModified": "2026-12-04", "wordCount": 432, "keywords": "Product", "inLanguage": "en-GB", "url": "https://jiomiguelong.uk/writing/dynamic-qr-codes", "author": {"@type": "Person", "name": "Jio Miguel Ong", "url": "https://jiomiguelong.uk/"}, "image": "https://jiomiguelong.uk/og-image.png"}
+</script>
+<style>
+  .post-head { padding-block: calc(var(--nav-h) + 72px) 28px; }
+  .post-head h1 { font-size: clamp(36px, 5.5vw, 64px); max-width: 20ch; margin-bottom: 18px; }
+  .post-meta { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; font-size: var(--t-sm); color: var(--muted); }
+  .post-back { display: inline-block; margin-bottom: 26px; font-size: var(--t-sm); font-weight: 600; color: var(--amber-ink); }
+  .post-back:hover { text-decoration: underline; }
+  .post-body { padding-bottom: 96px; }
+  .post-body > * { max-width: 66ch; }
+  .post-body p { font-size: var(--t-md); line-height: 1.75; color: var(--ink-2); }
+  .post-body p + p { margin-top: 18px; }
+  .post-body strong { color: var(--ink); font-weight: 600; }
+  .post-body a { color: var(--ink); border-bottom: 1px solid var(--line-2); transition: border-color .18s; }
+  .post-body a:hover { border-color: var(--ink); }
+  .post-body .aside { font-size: var(--t-sm); color: var(--muted); padding-top: 14px; border-top: 1px solid var(--line); margin-top: 28px; }
+  .post-end { margin-top: 40px; padding-top: 24px; border-top: 1px solid var(--line-2); display: flex; gap: 10px; flex-wrap: wrap; }
+  @media (max-width: 820px) { .post-body { padding-bottom: 72px; } }
+</style>
+</head>
+<body>
+<a href="#main" class="skip-link">Skip to main content</a>
+
+<nav class="nav" aria-label="Main">
+  <a href="/" class="nav-brand">Jio Miguel Ong</a>
+  <ul class="nav-menu" id="nav-menu">
+    <li><a href="/" class="nav-link">About</a></li>
+    <li><a href="/work" class="nav-link">Work</a></li>
+    <li><a href="/writing" class="nav-link" aria-current="page">Writing</a></li>
+    <li><a href="/research" class="nav-link">Research</a></li>
+    <li><a href="/experience" class="nav-link">Experience</a></li>
+    <li><a href="/education" class="nav-link">Education</a></li>
+    <li><a href="/photography" class="nav-link">Photography</a></li>
+    <li><a href="/socials" class="nav-link">Socials</a></li>
+  </ul>
+  <div class="nav-end">
+    <button class="nav-toggle" aria-expanded="false" aria-controls="nav-menu" aria-label="Menu">
+      <svg class="ico-open" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 6h14M3 10h14M3 14h14"/></svg>
+      <svg class="ico-close" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 5l10 10M15 5 5 15"/></svg>
+    </button>
+  </div>
+</nav>
+
+<main id="main">
+  <header class="post-head shell">
+    <a href="/writing" class="post-back">← All writing</a>
+    <h1 class="display">Dynamic QR codes as a cheap analytics layer</h1>
+    <div class="post-meta"><time datetime="2026-12-04">4 December 2026</time><span>2 min read</span><span class="tag tag-amber">Product</span></div>
+  </header>
+
+  <article class="shell post-body">
+    <p>Physical marketing has an old problem: you put a poster up, a few people visit your site, and you have no idea whether the poster had anything to do with it. At CIRQL, an early-stage events app with no budget for an analytics stack, dynamic QR codes turned out to be a cheap and surprisingly useful answer.</p>
+    <p>A static QR code points to one fixed address. <strong>A dynamic QR code points to a redirect you control</strong>, which means two things. You can change where it goes after it has been printed, and every scan passes through a place you can count. Give each location its own code and you suddenly know which flyer, which venue and which channel people actually came from.</p>
+    <p><strong>One code per place, not one code per campaign.</strong> The value comes from granularity. A single code on every poster tells you that posters work in general. A separate code for each location tells you which places are worth printing for again, which is something you can act on next week.</p>
+    <p><strong>Name them before you print them.</strong> The redirects are only useful if you can read the results later. A simple naming scheme covering place, channel and date, decided before anything goes to print, is what makes the numbers readable afterwards.</p>
+    <p><strong>Use the redirect to fix mistakes.</strong> Because the destination can change, a printed code is not locked to a page that might later move or break. If a landing page changes, the codes keep working without reprinting anything.</p>
+    <p><strong>Count scans, then follow them.</strong> Scans alone measure curiosity. What matters is what happens after the scan: did the person look at an event, sign up, come back? Pairing the code with the landing page meant we could see the whole short journey rather than just the first step.</p>
+    <p>Alongside AI-assisted drafting of the landing page and link-in-bio copy, this approach cut production time by about 50 per cent compared with doing it manually, at a lower cost than an equivalent commercial tool. The copy still needed five revision passes, because the AI drafts contained errors that a person had to catch, but the measurement layer itself was close to free.</p>
+    <p>The broader point is that you do not need a sophisticated stack to make evidence-based decisions about distribution. <strong>You need a way to tell one channel from another, decided before you start.</strong> A dynamic QR code is a small, unglamorous version of that, and for a young product it was exactly the right size.</p>
+    <p class="aside">The same idea, learning from what people actually do, runs through <a href="/writing/live-streams">Thirty-five live streams</a>.</p>
+    <div class="post-end">
+      <a href="/writing" class="btn btn-ghost">More writing</a>
+      <a href="mailto:jiomiguelong@outlook.com" class="btn btn-amber">Write to me about this</a>
+    </div>
+  </article>
+</main>
+
+<footer>
+  <nav class="shell foot-cols" aria-label="Footer">
+    <div class="fc-brand">
+      <a href="/" class="fc-mark"><img src="/assets/favicon.svg" alt="" width="34" height="34">Jio Miguel Ong</a>
+      <p>Product Owner in London, from Cebu. Product, strategy, organising and communications.</p>
+    </div>
+    <div class="fc-col">
+      <p class="fc-title">Work</p>
+      <a href="/work">Case studies</a>
+      <a href="/writing">Writing</a>
+      <a href="/research">Research</a>
+    </div>
+    <div class="fc-col">
+      <p class="fc-title">Background</p>
+      <a href="/experience">Experience</a>
+      <a href="/education">Education</a>
+      <a href="/timeline">Timeline</a>
+    </div>
+    <div class="fc-col">
+      <p class="fc-title">More</p>
+      <a href="/photography">Photography</a>
+      <a href="/now">Now</a>
+      <a href="/uses">Uses</a>
+      <a href="/colophon">Colophon</a>
+    </div>
+    <div class="fc-col">
+      <p class="fc-title">Elsewhere</p>
+      <a href="mailto:jiomiguelong@outlook.com">Email</a>
+      <a href="https://www.linkedin.com/in/jiomiguelong" target="_blank" rel="noopener">LinkedIn</a>
+      <a href="/socials">All channels</a>
+    </div>
+  </nav>
+  <div class="shell foot">
+    <span>© 2026 Jio Miguel Ong, London</span>
+    <a href="#main">Back to top</a>
+  </div>
+</footer>
+
+<script src="/shared.js" defer></script>
+</body>
+</html>
