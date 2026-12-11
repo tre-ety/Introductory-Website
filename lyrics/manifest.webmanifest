@@ -1,6 +1,6 @@
 {
-  "name": "Lyrics",
-  "short_name": "Lyrics",
+  "name": "Lyrical",
+  "short_name": "Lyrical",
   "description": "Full-screen lyrics for whatever is playing on Spotify.",
   "id": "/lyrics/",
   "start_url": "/lyrics/",

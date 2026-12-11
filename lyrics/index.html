@@ -896,7 +896,7 @@
 
 <section id="setup" hidden>
   <div class="card">
-    <h1>Lyrics Screen</h1>
+    <h1>Lyrical</h1>
     <p id="setupIntro">One-off set-up. Paste the Client ID from your Spotify developer app, and add the redirect URI below to that app's settings.</p>
     <div id="clientBlock">
       <label for="clientId">Spotify Client ID</label>
@@ -2688,7 +2688,7 @@ function updateOffsetLabel() {
 function showHud() {
   const artists = (player.item?.artists || []).map((a) => a.name).join(', ');
   const kind = { synced: '', plain: ' · lyrics not time-synced', instrumental: ' · instrumental', none: ' · no lyrics' }[player.lyrics.kind] || '';
-  $('hudInfo').textContent = player.item ? player.item.name + ' — ' + artists + kind : 'Lyrics Screen';
+  $('hudInfo').textContent = player.item ? player.item.name + ' — ' + artists + kind : 'Lyrical';
   $('hud').hidden = false; $('hudInfo').hidden = false;
   root.classList.add('show-cursor');
   clearTimeout(hudTimer);
