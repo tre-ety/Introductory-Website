@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en-GB">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -9,6 +9,7 @@
 <meta property="og:title" content="Timeline — Jio Miguel Ong">
 <meta property="og:description" content="Cebu to London on one line: schools, roles, volunteering and certifications.">
 <meta property="og:image" content="https://jiomiguelong.uk/og-image.png">
+<meta property="og:type" content="website">
 <meta property="og:url" content="https://jiomiguelong.uk/timeline">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
@@ -21,7 +22,8 @@
 <style>
   .tl-wrap { padding-bottom: 120px; }
   .tl-wrap > * { max-width: 860px; }
-  .tl-filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 32px; }
+  .tl-filters { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 32px; }
+  .tl-noscript { color: var(--muted); }
   .tl-filter {
     display: inline-flex; align-items: center; gap: 8px;
     height: 40px; padding: 0 16px; border-radius: var(--radius-pill);
@@ -73,7 +75,7 @@
     <li><a href="/socials" class="nav-link">Socials</a></li>
   </ul>
   <div class="nav-end">
-    <button class="nav-toggle" aria-expanded="false" aria-controls="nav-menu" aria-label="Menu">
+    <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="nav-menu" aria-label="Menu">
       <svg class="ico-open" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 6h14M3 10h14M3 14h14"/></svg>
       <svg class="ico-close" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 5l10 10M15 5 5 15"/></svg>
     </button>
@@ -88,14 +90,80 @@
   </header>
 
   <section class="shell tl-wrap" aria-label="Timeline">
-    <div class="tl-filters" role="group" aria-label="Filter the timeline">
+    <div class="tl-filters" role="group" aria-label="Filter the timeline" hidden>
       <button type="button" class="tl-filter" data-type="all" aria-pressed="true">All</button>
       <button type="button" class="tl-filter" data-type="work" aria-pressed="false"><span class="dot" style="background:var(--amber)"></span>Work</button>
       <button type="button" class="tl-filter" data-type="education" aria-pressed="false"><span class="dot" style="background:var(--teal)"></span>Education</button>
       <button type="button" class="tl-filter" data-type="community" aria-pressed="false"><span class="dot" style="background:var(--plum)"></span>Community</button>
       <button type="button" class="tl-filter" data-type="certification" aria-pressed="false"><span class="dot" style="background:var(--ink)"></span>Certifications</button>
     </div>
-    <div class="tl-list" id="tl" aria-live="polite"></div>
+    <div class="tl-list" id="tl"></div>
+    <noscript><p class="tl-noscript">The timeline needs JavaScript to draw. The same history is on <a href="/experience">Experience</a> and <a href="/education">Education</a>.</p></noscript>
+    <script>
+    (function () {
+      /* type: work | education | community | certification | life. Dates are YYYY-MM; end null = present, end === start = a point in time. */
+      var items = [
+        { t: 'work', s: '2026-09', e: null, title: 'Product Owner', org: 'Car Planet UK', note: 'Backlog, roadmap and release testing for a portfolio of in-house products.', href: '/experience#strategy' },
+        { t: 'certification', s: '2026-10', e: '2026-10', title: 'Professional Scrum Product Owner I and II', org: 'Scrum.org', note: 'PSPO I at 100%, PSPO II at 99.3%.', href: '/education#certifications' },
+        { t: 'certification', s: '2026-09', e: '2026-09', title: 'Consultant Project Management', org: 'Mayerfeld Consulting', href: '/education#certifications' },
+        { t: 'work', s: '2026-08', e: '2026-09', title: 'Project Manager, consulting practicum', org: 'Mayerfeld Consulting', note: 'An AI project-management automation and a go/no-go business case.', href: '/work#mayerfeld' },
+        { t: 'certification', s: '2026-08', e: '2026-08', title: 'Product Management: An Introduction; Agile with Jira; Introduction to Confluence; AI Project Management and Automation', org: 'IBM, Atlassian and Mayerfeld Consulting', href: '/education#certifications' },
+        { t: 'education', s: '2026-06', e: '2026-06', title: 'Graduated BA (Hons) Politics, Upper Second Class', org: 'Queen Mary University of London', href: '/education#qmul' },
+        { t: 'work', s: '2026-04', e: '2026-09', title: 'Product Management and Strategy Associate', org: 'CIRQL', note: 'Research that recalibrated the roadmap; 20% community growth in early launch.', href: '/work#cirql' },
+        { t: 'work', s: '2026-01', e: '2026-04', title: 'Civil Society Organising Intern', org: 'Citizens UK, TELCO', note: 'The V&A Living Wage campaign, taken to the Mayor of London.', href: '/work#living-wage' },
+        { t: 'work', s: '2025-10', e: null, title: 'Regional Communications, Media and PR Officer', org: 'St John Ambulance', href: '/work#st-john' },
+        { t: 'work', s: '2025-09', e: '2026-06', title: 'Strategy Associate', org: 'Varaha Infra Limited', note: 'Indian coal and energy sector intelligence; UK investor liaison.', href: '/work#varaha' },
+        { t: 'community', s: '2025-09', e: null, title: 'Volunteer', org: "St Luke's Community Centre, Islington", href: '/experience#community' },
+        { t: 'education', s: '2023-09', e: '2026-06', title: 'BA (Hons) Politics', org: 'Queen Mary University of London', note: 'Dissertation on disinformation and memory politics in the 2022 Philippine election.', href: '/research' },
+        { t: 'work', s: '2023-09', e: '2025-09', title: 'Chef de Partie', org: 'Camino, Ibérica, The Lockdown Room and The Barre', href: '/experience#hospitality' },
+        { t: 'work', s: '2023-03', e: '2023-09', title: 'Supervisor', org: 'Five Guys', href: '/experience#hospitality' },
+        { t: 'community', s: '2022-09', e: '2023-09', title: 'PASS Mentor', org: 'Queen Mary University of London', href: '/experience#community' },
+        { t: 'education', s: '2022-09', e: '2023-06', title: 'International Foundation Certificate, Economics and Finance', org: 'Queen Mary University of London', href: '/education#qmul' },
+        { t: 'work', s: '2022-06', e: '2023-03', title: 'Crew Member', org: 'Five Guys', href: '/experience#hospitality' },
+        { t: 'life', s: '2022-06', e: '2022-06', title: 'Moved from Cebu to London', org: 'Philippines to the United Kingdom' },
+        { t: 'education', s: '2020-07', e: '2022-03', title: 'Senior High School, Accountancy, Business and Management', org: 'Sacred Heart School, Ateneo de Cebu', note: 'General average 95.', href: '/education#ateneo' },
+        { t: 'work', s: '2019-01', e: '2023-07', title: 'OSINT Analyst', org: 'Freelance, by contract', href: '/experience#strategy' },
+        { t: 'education', s: '2016-07', e: '2020-03', title: 'Junior High School', org: 'University of San Jose-Recoletos, Cebu', note: 'General average 92.', href: '/education#usjr' },
+        { t: 'work', s: '2016-01', e: '2022-03', title: 'Business Operations Assistant', org: 'Taza Mia and Rapidé, Cebu', href: '/experience#hospitality' },
+        { t: 'work', s: '2016-01', e: '2020-03', title: 'Social Media Manager', org: 'University of San Jose-Recoletos', href: '/experience#strategy' },
+        { t: 'education', s: '2010-06', e: '2016-03', title: 'Elementary Education', org: 'University of San Jose-Recoletos, Cebu', note: 'General average 94.', href: '/education#usjr' }
+      ];
+      var months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+      function fmt(ym) { var p = ym.split('-'); return months[+p[1] - 1] + ' ' + p[0]; }
+      function when(it) {
+        if (it.e === null) return fmt(it.s) + ' – present';
+        if (it.e === it.s) return fmt(it.s);
+        return fmt(it.s) + ' – ' + fmt(it.e);
+      }
+      items.sort(function (a, b) { return a.s < b.s ? 1 : a.s > b.s ? -1 : 0; });
+    
+      var root = document.getElementById('tl'), year = null, group = null;
+      items.forEach(function (it) {
+        var y = it.s.slice(0, 4);
+        if (y !== year) {
+          year = y; group = document.createElement('section'); group.className = 'tl-group'; group.setAttribute('aria-label', y);
+          group.innerHTML = '<div class="tl-year"><span>' + y + '</span><span aria-hidden="true"></span><span></span></div>';
+          root.appendChild(group);
+        }
+        var el = document.createElement('div'); el.className = 'tl-item'; el.dataset.type = it.t;
+        var title = it.href ? '<a href="' + it.href + '">' + it.title + '</a>' : it.title;
+        el.innerHTML = '<div class="tl-when">' + when(it) + '</div><span class="tl-dot ' + it.t + '" aria-hidden="true"></span><div class="tl-body"><div class="tl-title">' + title + '</div><div class="tl-org">' + it.org + '</div>' + (it.note ? '<div class="tl-note">' + it.note + '</div>' : '') + '</div>';
+        group.appendChild(el);
+      });
+    
+      var buttons = [].slice.call(document.querySelectorAll('.tl-filter'));
+      var bar = document.querySelector('.tl-filters'), status = document.createElement('span');
+      status.className = 'filter-count'; status.setAttribute('aria-live', 'polite'); bar.appendChild(status); bar.hidden = false;
+      function filter(type) {
+        buttons.forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.type === type)); });
+        [].forEach.call(root.querySelectorAll('.tl-item'), function (el) { el.hidden = !(type === 'all' || el.dataset.type === type || (type === 'all' && el.dataset.type === 'life')); });
+        [].forEach.call(root.querySelectorAll('.tl-group'), function (g) { g.hidden = !g.querySelector('.tl-item:not([hidden])'); });
+        var shown = root.querySelectorAll('.tl-item:not([hidden])').length, all = root.querySelectorAll('.tl-item').length;
+        status.textContent = type === 'all' ? '' : 'Showing ' + shown + ' of ' + all;
+      }
+      buttons.forEach(function (b) { b.addEventListener('click', function () { filter(b.dataset.type); }); });
+    })();
+    </script>
   </section>
 
   <section class="cta-band plate-ink" aria-label="Get in touch">
@@ -146,67 +214,6 @@
   </div>
 </footer>
 
-<script>
-(function () {
-  /* type: work | education | community | certification | life. Dates are YYYY-MM; end null = present, end === start = a point in time. */
-  var items = [
-    { t: 'work', s: '2026-09', e: null, title: 'Product Owner', org: 'Car Planet UK', note: 'Backlog, roadmap and release testing for a portfolio of in-house products.', href: '/experience#strategy' },
-    { t: 'certification', s: '2026-10', e: '2026-10', title: 'Professional Scrum Product Owner I and II', org: 'Scrum.org', note: 'PSPO I at 100%, PSPO II at 99.3%.', href: '/education#certifications' },
-    { t: 'certification', s: '2026-09', e: '2026-09', title: 'Consultant Project Management', org: 'Mayerfeld Consulting', href: '/education#certifications' },
-    { t: 'work', s: '2026-08', e: '2026-09', title: 'Project Manager, consulting practicum', org: 'Mayerfeld Consulting', note: 'An AI project-management automation and a go/no-go business case.', href: '/work#mayerfeld' },
-    { t: 'certification', s: '2026-08', e: '2026-08', title: 'Product Management: An Introduction; Agile with Jira; Introduction to Confluence; AI Project Management and Automation', org: 'IBM, Atlassian and Mayerfeld Consulting', href: '/education#certifications' },
-    { t: 'education', s: '2026-06', e: '2026-06', title: 'Graduated BA (Hons) Politics, Upper Second Class', org: 'Queen Mary University of London', href: '/education#qmul' },
-    { t: 'work', s: '2026-04', e: '2026-09', title: 'Product Management and Strategy Associate', org: 'CIRQL', note: 'Research that recalibrated the roadmap; 20% community growth in early launch.', href: '/work#cirql' },
-    { t: 'work', s: '2026-01', e: '2026-04', title: 'Civil Society Organising Intern', org: 'Citizens UK, TELCO', note: 'The V&A Living Wage campaign, taken to the Mayor of London.', href: '/work#living-wage' },
-    { t: 'work', s: '2025-10', e: null, title: 'Regional Communications, Media and PR Officer', org: 'St John Ambulance', href: '/work#st-john' },
-    { t: 'work', s: '2025-09', e: '2026-06', title: 'Strategy Associate', org: 'Varaha Infra Limited', note: 'Indian coal and energy sector intelligence; UK investor liaison.', href: '/work#varaha' },
-    { t: 'community', s: '2025-09', e: null, title: 'Volunteer', org: "St Luke's Community Centre, Islington", href: '/experience#community' },
-    { t: 'education', s: '2023-09', e: '2026-06', title: 'BA (Hons) Politics', org: 'Queen Mary University of London', note: 'Dissertation on disinformation and memory politics in the 2022 Philippine election.', href: '/research' },
-    { t: 'work', s: '2023-09', e: '2025-09', title: 'Chef de Partie', org: 'Camino, Ibérica, The Lockdown Room and The Barre', href: '/experience#hospitality' },
-    { t: 'work', s: '2023-03', e: '2023-09', title: 'Supervisor', org: 'Five Guys', href: '/experience#hospitality' },
-    { t: 'community', s: '2022-09', e: '2023-09', title: 'PASS Mentor', org: 'Queen Mary University of London', href: '/experience#community' },
-    { t: 'education', s: '2022-09', e: '2023-06', title: 'International Foundation Certificate, Economics and Finance', org: 'Queen Mary University of London', href: '/education#qmul' },
-    { t: 'work', s: '2022-06', e: '2023-03', title: 'Crew Member', org: 'Five Guys', href: '/experience#hospitality' },
-    { t: 'life', s: '2022-06', e: '2022-06', title: 'Moved from Cebu to London', org: 'Philippines to the United Kingdom' },
-    { t: 'education', s: '2020-07', e: '2022-03', title: 'Senior High School, Accountancy, Business and Management', org: 'Sacred Heart School, Ateneo de Cebu', note: 'General average 95.', href: '/education#ateneo' },
-    { t: 'work', s: '2019-01', e: '2023-07', title: 'OSINT Analyst', org: 'Freelance, by contract', href: '/experience#strategy' },
-    { t: 'education', s: '2016-07', e: '2020-03', title: 'Junior High School', org: 'University of San Jose-Recoletos, Cebu', note: 'General average 92.', href: '/education#usjr' },
-    { t: 'work', s: '2016-01', e: '2022-03', title: 'Business Operations Assistant', org: 'Taza Mia and Rapidé, Cebu', href: '/experience#hospitality' },
-    { t: 'work', s: '2016-01', e: '2020-03', title: 'Social Media Manager', org: 'University of San Jose-Recoletos', href: '/experience#strategy' },
-    { t: 'education', s: '2010-06', e: '2016-03', title: 'Elementary Education', org: 'University of San Jose-Recoletos, Cebu', note: 'General average 94.', href: '/education#usjr' }
-  ];
-  var months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-  function fmt(ym) { var p = ym.split('-'); return months[+p[1] - 1] + ' ' + p[0]; }
-  function when(it) {
-    if (it.e === null) return fmt(it.s) + ' – present';
-    if (it.e === it.s) return fmt(it.s);
-    return fmt(it.s) + ' – ' + fmt(it.e);
-  }
-  items.sort(function (a, b) { return a.s < b.s ? 1 : a.s > b.s ? -1 : 0; });
-
-  var root = document.getElementById('tl'), year = null, group = null;
-  items.forEach(function (it) {
-    var y = it.s.slice(0, 4);
-    if (y !== year) {
-      year = y; group = document.createElement('section'); group.className = 'tl-group'; group.setAttribute('aria-label', y);
-      group.innerHTML = '<div class="tl-year"><span>' + y + '</span><span aria-hidden="true"></span><span></span></div>';
-      root.appendChild(group);
-    }
-    var el = document.createElement('div'); el.className = 'tl-item'; el.dataset.type = it.t;
-    var title = it.href ? '<a href="' + it.href + '">' + it.title + '</a>' : it.title;
-    el.innerHTML = '<div class="tl-when">' + when(it) + '</div><span class="tl-dot ' + it.t + '" aria-hidden="true"></span><div class="tl-body"><div class="tl-title">' + title + '</div><div class="tl-org">' + it.org + '</div>' + (it.note ? '<div class="tl-note">' + it.note + '</div>' : '') + '</div>';
-    group.appendChild(el);
-  });
-
-  var buttons = [].slice.call(document.querySelectorAll('.tl-filter'));
-  function filter(type) {
-    buttons.forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.type === type)); });
-    [].forEach.call(root.querySelectorAll('.tl-item'), function (el) { el.hidden = !(type === 'all' || el.dataset.type === type || (type === 'all' && el.dataset.type === 'life')); });
-    [].forEach.call(root.querySelectorAll('.tl-group'), function (g) { g.hidden = !g.querySelector('.tl-item:not([hidden])'); });
-  }
-  buttons.forEach(function (b) { b.addEventListener('click', function () { filter(b.dataset.type); }); });
-})();
-</script>
 <script src="shared.js" defer></script>
 </body>
 </html>

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en-GB">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -9,6 +9,7 @@
 <meta property="og:title" content="Photography — Jio Miguel Ong">
 <meta property="og:description" content="Wildlife photography shot on a Nikon Z50, taken across London and beyond.">
 <meta property="og:image" content="https://jiomiguelong.uk/og-image.png">
+<meta property="og:type" content="website">
 <meta property="og:url" content="https://jiomiguelong.uk/photography">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
@@ -65,6 +66,7 @@
     font-size: var(--t-sm); line-height: 1.4; color: rgba(240,235,227,.85);
   }
 
+  .gallery-noscript { color: var(--muted); padding-block: 24px; }
   /* Lightbox */
   .lightbox {
     position: fixed; inset: 0; z-index: 200;
@@ -140,7 +142,7 @@
     <li><a href="/socials" class="nav-link">Socials</a></li>
   </ul>
   <div class="nav-end">
-    <button class="nav-toggle" aria-expanded="false" aria-controls="nav-menu" aria-label="Menu">
+    <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="nav-menu" aria-label="Menu">
       <svg class="ico-open" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 6h14M3 10h14M3 14h14"/></svg>
       <svg class="ico-close" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 5l10 10M15 5 5 15"/></svg>
     </button>
@@ -165,12 +167,66 @@
   <div class="shell">
     <div class="filters" data-filter-target="#gallery" data-tag-labels="birds=Birds;mammals=Mammals;insects=Insects;other=Everything else" role="group" aria-label="Filter photos" hidden></div>
     <section class="gallery" id="gallery" aria-label="Photo gallery"></section>
+    <noscript><p class="gallery-noscript">The gallery needs JavaScript to show the photos.</p></noscript>
     <section id="emptyState" hidden>
       <div class="empty-state">
         <h2>The gallery is ready and waiting for photos.</h2>
         <p>Add your image files to the <code>photos</code> folder and list them in <code>photography.html</code>. Name files clearly, for example <code>red-fox-richmond-park.jpg</code>.</p>
       </div>
     </section>
+    <script>
+    /* The gallery is drawn here, as the page is read, so nothing below it moves when it appears.
+       To add a photo, see photos/README.txt. */
+    var photos = [
+      {file:"dsc_0437.jpg",alt:"Black cat",tag:"mammals"},
+      {file:"dsc_0597.jpg",alt:"Greylag goose",tag:"birds"},
+      {file:"dsc_0633.jpg",alt:"Mirror reflection of a Nikon Z50 held in both hands",tag:"other"},
+      {file:"dsc_0652.jpg",alt:"Honeybee",tag:"insects"},
+      {file:"dsc_0661.jpg",alt:"Coot chicks on a floating reed nest, with an adult coot swimming nearby",tag:"birds"},
+      {file:"dsc_0677.jpg",alt:"Dark-coated deer looking at the camera from beneath a wooden fence",tag:"mammals"},
+      {file:"dsc_0699.jpg",alt:"Pink camellia flower resting on a glossy leaf",tag:"other"},
+      {file:"dsc_0736.jpg",alt:"Pair of mallards among bluebells beside a lake",tag:"birds"},
+      {file:"dsc_0990.jpg",alt:"Greylag goose resting on a lakeside path, another swimming behind",tag:"birds"},
+      {file:"dsc_0993.jpg",alt:"Greylag goose resting on a lakeside path, facing the camera",tag:"birds"},
+      {file:"dsc_1004.jpg",alt:"Giraffe",tag:"mammals"},
+      {file:"dsc_1015.jpg",alt:"Giraffe peering around a wall in its indoor enclosure",tag:"mammals"},
+      {file:"dsc_1030.jpg",alt:"Warthog",tag:"mammals"},
+      {file:"dsc_1031.jpg",alt:"Warthog",tag:"mammals"},
+      {file:"dsc_1039.jpg",alt:"Warthog",tag:"mammals"},
+      {file:"dsc_1044.jpg",alt:"Okapi glimpsed through the mesh of its enclosure",tag:"mammals"},
+      {file:"dsc_1075.jpg",alt:"Flying fox",tag:"mammals"},
+      {file:"dsc_1079.jpg",alt:"Red-footed tortoise",tag:"other"},
+      {file:"dsc_1102.jpg",alt:"Mist drifting through branches inside a tropical glasshouse",tag:"other"},
+      {file:"dsc_1194.jpg",alt:"Owl butterfly",tag:"insects"},
+      {file:"dsc_1207.jpg",alt:"Butterfly with folded wings resting on a backlit leaf",tag:"insects"},
+      {file:"dsc_1234.jpg",alt:"Squirrel monkey",tag:"mammals"},
+      {file:"dsc_1239.jpg",alt:"Squirrel monkey",tag:"mammals"},
+      {file:"dsc_1262.jpg",alt:"Blue-grey pigeon with a red eye, half-hidden among large leaves",tag:"birds"},
+      {file:"dsc_1286.jpg",alt:"Trogon",tag:"birds"},
+      {file:"dsc_1421.jpg",alt:"Llama",tag:"mammals"},
+      {file:"dsc_1445.jpg",alt:"Alpaca",tag:"mammals"}
+    ];
+
+    var gallery = document.getElementById('gallery');
+    var emptyState = document.getElementById('emptyState');
+
+    function render(list) {
+      gallery.innerHTML = '';
+      list.forEach(function (p, i) {
+        var btn = document.createElement('button');
+        btn.className = 'photo';
+        btn.dataset.tags = p.tag;
+        btn.type = 'button';
+        btn.setAttribute('aria-label', p.alt + ', photo ' + (i + 1) + ' of ' + list.length);
+        var big = i % 6 === 0;
+        btn.innerHTML = '<img loading="' + (i < 6 ? 'eager' : 'lazy') + '"' + (i === 0 ? ' fetchpriority="high"' : '') + ' src="photos/thumbs/' + p.file + '" alt="' + p.alt + '" width="' + (big ? 900 : 420) + '" height="' + (big ? 600 : 280) + '"><span class="photo-cap" aria-hidden="true">' + p.alt + '</span>';
+        btn.addEventListener('click', function () { openLightbox(i); });
+        gallery.appendChild(btn);
+      });
+    }
+
+    if (!photos.length) { emptyState.hidden = false; gallery.hidden = true; } else { render(photos); }
+    </script>
   </div>
 
   <section class="cta-band plate-ink" aria-label="Get in touch">
@@ -185,11 +241,11 @@
 
 <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Photo viewer" aria-hidden="true">
   <span class="lb-count" id="lbCount" aria-live="polite"></span>
-  <button class="lb-btn lb-close" id="lbClose" aria-label="Close"><svg viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 5l10 10M15 5 5 15"/></svg></button>
-  <button class="lb-btn lb-prev" id="lbPrev" aria-label="Previous photo"><svg viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4l-6 6 6 6"/></svg></button>
+  <button type="button" class="lb-btn lb-close" id="lbClose" aria-label="Close"><svg viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 5l10 10M15 5 5 15"/></svg></button>
+  <button type="button" class="lb-btn lb-prev" id="lbPrev" aria-label="Previous photo"><svg viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4l-6 6 6 6"/></svg></button>
   <img id="lbImg" alt="">
   <p class="lb-cap" id="lbCap"></p>
-  <button class="lb-btn lb-next" id="lbNext" aria-label="Next photo"><svg viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4l6 6-6 6"/></svg></button>
+  <button type="button" class="lb-btn lb-next" id="lbNext" aria-label="Next photo"><svg viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4l6 6-6 6"/></svg></button>
 </div>
 
 <footer>
@@ -231,56 +287,6 @@
 </footer>
 
 <script>
-var photos = [
-  {file:"dsc_0437.jpg",alt:"Black cat",tag:"mammals"},
-  {file:"dsc_0597.jpg",alt:"Greylag goose",tag:"birds"},
-  {file:"dsc_0633.jpg",alt:"Mirror reflection of a Nikon Z50 held in both hands",tag:"other"},
-  {file:"dsc_0652.jpg",alt:"Honeybee",tag:"insects"},
-  {file:"dsc_0661.jpg",alt:"Coot chicks on a floating reed nest, with an adult coot swimming nearby",tag:"birds"},
-  {file:"dsc_0677.jpg",alt:"Dark-coated deer looking at the camera from beneath a wooden fence",tag:"mammals"},
-  {file:"dsc_0699.jpg",alt:"Pink camellia flower resting on a glossy leaf",tag:"other"},
-  {file:"dsc_0736.jpg",alt:"Pair of mallards among bluebells beside a lake",tag:"birds"},
-  {file:"dsc_0990.jpg",alt:"Greylag goose resting on a lakeside path, another swimming behind",tag:"birds"},
-  {file:"dsc_0993.jpg",alt:"Greylag goose resting on a lakeside path, facing the camera",tag:"birds"},
-  {file:"dsc_1004.jpg",alt:"Giraffe",tag:"mammals"},
-  {file:"dsc_1015.jpg",alt:"Giraffe peering around a wall in its indoor enclosure",tag:"mammals"},
-  {file:"dsc_1030.jpg",alt:"Warthog",tag:"mammals"},
-  {file:"dsc_1031.jpg",alt:"Warthog",tag:"mammals"},
-  {file:"dsc_1039.jpg",alt:"Warthog",tag:"mammals"},
-  {file:"dsc_1044.jpg",alt:"Okapi glimpsed through the mesh of its enclosure",tag:"mammals"},
-  {file:"dsc_1075.jpg",alt:"Flying fox",tag:"mammals"},
-  {file:"dsc_1079.jpg",alt:"Red-footed tortoise",tag:"other"},
-  {file:"dsc_1102.jpg",alt:"Mist drifting through branches inside a tropical glasshouse",tag:"other"},
-  {file:"dsc_1194.jpg",alt:"Owl butterfly",tag:"insects"},
-  {file:"dsc_1207.jpg",alt:"Butterfly with folded wings resting on a backlit leaf",tag:"insects"},
-  {file:"dsc_1234.jpg",alt:"Squirrel monkey",tag:"mammals"},
-  {file:"dsc_1239.jpg",alt:"Squirrel monkey",tag:"mammals"},
-  {file:"dsc_1262.jpg",alt:"Blue-grey pigeon with a red eye, half-hidden among large leaves",tag:"birds"},
-  {file:"dsc_1286.jpg",alt:"Trogon",tag:"birds"},
-  {file:"dsc_1421.jpg",alt:"Llama",tag:"mammals"},
-  {file:"dsc_1445.jpg",alt:"Alpaca",tag:"mammals"}
-];
-
-var gallery = document.getElementById('gallery');
-var emptyState = document.getElementById('emptyState');
-
-function render(list) {
-  gallery.innerHTML = '';
-  list.forEach(function (p, i) {
-    var btn = document.createElement('button');
-    btn.className = 'photo';
-    btn.dataset.tags = p.tag;
-    btn.type = 'button';
-    btn.setAttribute('aria-label', p.alt + ', photo ' + (i + 1) + ' of ' + list.length);
-    var big = i % 6 === 0;
-    btn.innerHTML = '<img loading="' + (i < 6 ? 'eager' : 'lazy') + '" src="photos/thumbs/' + p.file + '" alt="' + p.alt + '" width="' + (big ? 900 : 420) + '" height="' + (big ? 600 : 280) + '"><span class="photo-cap" aria-hidden="true">' + p.alt + '</span>';
-    btn.addEventListener('click', function () { openLightbox(i); });
-    gallery.appendChild(btn);
-  });
-}
-
-if (!photos.length) { emptyState.hidden = false; gallery.hidden = true; } else { render(photos); }
-
 /* Lightbox */
 var lb = document.getElementById('lightbox');
 var lbImg = document.getElementById('lbImg');

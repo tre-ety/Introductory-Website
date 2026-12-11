@@ -40,7 +40,7 @@
     window.addEventListener('scroll', function () {
       if (!ticking) { ticking = true; window.requestAnimationFrame(update); }
     }, { passive: true });
-    update();
+    window.requestAnimationFrame(update);   /* first paint first: reading positions now would force an early layout */
   }
 
   /* Count-up figures: <span data-count="20" data-prefix="~" data-suffix="%">~20%</span>.
@@ -48,25 +48,45 @@
      starts as a figure below the fold edges into view, so nothing is ever left showing zero. */
   if (IO && !reduce) {
     [].forEach.call(document.querySelectorAll('[data-count]'), function (el) {
-      if (el.getBoundingClientRect().top < window.innerHeight) return;
-      var target = parseFloat(el.dataset.count), dec = (el.dataset.count.split('.')[1] || '').length;
-      var pre = el.dataset.prefix || '', suf = el.dataset.suffix || '', final = el.textContent;
-      var io = new IntersectionObserver(function (es) {
-        if (!es[0].isIntersecting) return;
-        io.disconnect();
-        var t0 = performance.now(), done = false;
-        el.textContent = pre + (0).toFixed(dec) + suf;
-        /* the true figure always lands, even if animation frames are throttled (background tab, slow device) */
-        setTimeout(function () { done = true; el.textContent = final; }, 1600);
-        (function frame(now) {
-          if (done) return;
-          var p = Math.min(1, (now - t0) / 1100), e = 1 - Math.pow(1 - p, 4);
-          el.textContent = p < 1 ? pre + (target * e).toFixed(dec) + suf : final;
-          if (p < 1) requestAnimationFrame(frame);
-        })(t0);
-      }, { rootMargin: '0px 0px -12% 0px' });
-      io.observe(el);
+      /* A figure already on screen when the page opens keeps its real value; the observer's first report says
+         where it is without forcing a layout while the page is still loading. */
+      var probe = new IntersectionObserver(function (es) {
+        probe.disconnect();
+        if (!es[0].isIntersecting) countUp(el);
+      });
+      probe.observe(el);
     });
+  }
+  function countUp(el) {
+    var target = parseFloat(el.dataset.count), dec = (el.dataset.count.split('.')[1] || '').length;
+    var pre = el.dataset.prefix || '', suf = el.dataset.suffix || '', final = el.textContent;
+    var io = new IntersectionObserver(function (es) {
+      if (!es[0].isIntersecting) return;
+      io.disconnect();
+      var t0 = performance.now(), done = false;
+      el.textContent = pre + (0).toFixed(dec) + suf;
+      /* the true figure always lands, even if animation frames are throttled (background tab, slow device) */
+      setTimeout(function () { done = true; el.textContent = final; }, 1600);
+      (function frame(now) {
+        if (done) return;
+        var p = Math.min(1, (now - t0) / 1100), e = 1 - Math.pow(1 - p, 4);
+        el.textContent = p < 1 ? pre + (target * e).toFixed(dec) + suf : final;
+        if (p < 1) requestAnimationFrame(frame);
+      })(t0);
+    }, { rootMargin: '0px 0px -12% 0px' });
+    io.observe(el);
+  }
+
+  /* Screen readers hear the result of a copy from one hidden status message (the button's own label is fixed). */
+  var status = null;
+  function announce(text) {
+    if (!status) {
+      status = document.createElement('span'); status.setAttribute('role', 'status');
+      status.style.cssText = 'position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap';
+      document.body.appendChild(status);
+    }
+    status.textContent = '';
+    setTimeout(function () { status.textContent = text; }, 60);   /* a change, so the same message is read again */
   }
 
   /* Copy buttons: <button class="copy-btn" data-copy="text">Copy</button>. Hidden where the clipboard is unavailable. */
@@ -76,8 +96,8 @@
     btn.addEventListener('click', function (e) {
       e.preventDefault(); e.stopPropagation();
       navigator.clipboard.writeText(btn.dataset.copy).then(function () {
-        label.textContent = 'Copied'; btn.classList.add('is-copied');
-      }, function () { label.textContent = 'Could not copy'; })
+        label.textContent = 'Copied'; btn.classList.add('is-copied'); announce('Copied');
+      }, function () { label.textContent = 'Could not copy'; announce('Could not copy'); })
         .then(function () { setTimeout(function () { label.textContent = idle; btn.classList.remove('is-copied'); }, 1800); });
     });
   });

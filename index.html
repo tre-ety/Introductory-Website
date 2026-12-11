@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en-GB">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -144,9 +144,10 @@
     display: flex; align-items: center; justify-content: center; padding: 44px;
   }
   .sc-art { width: 100%; max-width: 440px; transition: transform .8s cubic-bezier(.2,.7,.2,1), opacity .8s ease-out; }
-  .showcase.js .sc-text { opacity: .3; }
+  .showcase.js .sc-text { opacity: .7; }   /* the faintest fade that keeps every line at AA (body text needs 0.67) */
   .showcase.js .sc-item.is-active .sc-text { opacity: 1; }
-  .showcase.js .sc-art { opacity: .55; transform: translateY(22px) scale(.96); }
+  /* Cards out of focus recede by position and scale; the fade stays slight so their text keeps AA contrast. */
+  .showcase.js .sc-art { opacity: .94; transform: translateY(22px) scale(.96); }
   .showcase.js .sc-item.is-active .sc-art { opacity: 1; transform: none; }
   .sc-amber { background: var(--amber); color: #0D0B0A; }
   .sc-teal  { background: var(--teal); color: #F0EBE3; }
@@ -282,7 +283,7 @@
     <li><a href="/socials" class="nav-link">Socials</a></li>
   </ul>
   <div class="nav-end">
-    <button class="nav-toggle" aria-expanded="false" aria-controls="nav-menu" aria-label="Menu">
+    <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="nav-menu" aria-label="Menu">
       <svg class="ico-open" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 6h14M3 10h14M3 14h14"/></svg>
       <svg class="ico-close" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 5l10 10M15 5 5 15"/></svg>
     </button>
@@ -304,7 +305,7 @@
       <img data-src="photos/web/dsc_0652.jpg" alt="Honeybee" width="1800" height="1200">
       <img data-src="photos/web/dsc_0699.jpg" alt="Pink camellia flower resting on a glossy leaf" width="1800" height="1200">
       <figcaption class="reel-bar">
-        <span class="reel-cap"><span class="reel-now" aria-live="polite">Greylag goose</span>. Shot on a Nikon Z50. <a href="/photography">See the gallery</a></span>
+        <span class="reel-cap"><span class="reel-now">Greylag goose</span>. Shot on a Nikon Z50. <a href="/photography">See the gallery</a></span>
         <span class="reel-dots" hidden>
           <button type="button" class="reel-dot" aria-label="Show photo 1 of 4" aria-current="true"></button>
           <button type="button" class="reel-dot" aria-label="Show photo 2 of 4"></button>
@@ -618,10 +619,13 @@
     }
     /* Resting specks fade to a quiet texture once the hero has scrolled away, so body text stays easy to
        read; specks caught in the pointer's ring keep full colour anywhere on the page. */
-    var hero = document.querySelector('.hero');
+    /* The hero's bottom edge is measured on resize and once fonts and images settle, not on every frame:
+       reading layout each frame forced the browser to lay the page out again whenever anything changed. */
+    var hero = document.querySelector('.hero'), heroEnd = 0;
+    function measureHero() { heroEnd = hero ? hero.offsetTop + hero.offsetHeight : H; }
     function draw() {
       ctx.clearRect(0, 0, W, H); ctx.lineCap = 'round'; ctx.lineWidth = 2;
-      var end = hero ? hero.offsetTop + hero.offsetHeight : H, calm = Math.max(0.3, Math.min(1, 1 - 0.7 * (window.scrollY - end * 0.4) / (end * 0.6)));
+      var end = heroEnd || H, calm = Math.max(0.3, Math.min(1, 1 - 0.7 * (window.scrollY - end * 0.4) / (end * 0.6)));
       for (var i = 0; i < dots.length; i++) {
         var d = dots[i], f = d.inf, sp = Math.hypot(d.vx, d.vy) || 1;
         /* blend the speck's own heading with its direction of travel, so ringed specks point round the ring */
@@ -666,7 +670,9 @@
     function start() { if (!running && !reduce && !document.hidden) { running = true; requestAnimationFrame(tick); } }
     function aim(e) { P.x = e.clientX; P.y = e.clientY; P.on = true; start(); }
     function release() { P.on = false; }
-    size(); draw();
+    size(); measureHero(); draw();
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(measureHero);
+    window.addEventListener('load', measureHero);
     if (!reduce) {
       window.addEventListener('pointermove', aim, { passive: true });
       window.addEventListener('pointerdown', aim, { passive: true });
@@ -677,7 +683,7 @@
       document.addEventListener('visibilitychange', start);
       start();
     }
-    window.addEventListener('resize', function () { size(); if (!running) draw(); });
+    window.addEventListener('resize', function () { size(); measureHero(); if (!running) draw(); });
     window.addEventListener('scroll', function () { if (!running) draw(); }, { passive: true }); /* still field: redraw for the fade */
   }
 
@@ -692,7 +698,9 @@
       if (img.dataset.src && !img.getAttribute('src')) { img.src = img.dataset.src; }
       if (img.complete && img.naturalWidth) cb(); else img.addEventListener('load', cb, { once: true });
     }
-    function show(i) {
+    function show(i, byUser) {
+      /* announced only when the visitor picks a photo, not on every automatic crossfade */
+      now.setAttribute('aria-live', byUser ? 'polite' : 'off');
       load(imgs[i], function () {
         cur = i;
         imgs.forEach(function (im, j) { im.classList.toggle('on', j === i); });
@@ -713,7 +721,7 @@
       clearInterval(timer);
       timer = setInterval(function () { if (playing && seen && !document.hidden) show((cur + 1) % imgs.length); }, 6000);
     }
-    rdots.forEach(function (b, i) { b.addEventListener('click', function () { show(i); restart(); }); });
+    rdots.forEach(function (b, i) { b.addEventListener('click', function () { show(i, true); restart(); }); });
     toggle.addEventListener('click', function () { setPlaying(!playing); });
     if (IO) new IntersectionObserver(function (es) { seen = es[0].isIntersecting; }, { threshold: 0.3 }).observe(reel);
     setPlaying(playing);
