@@ -1,8 +1,8 @@
 /* ================================================================
    Jio Miguel Ong — Meridian, light edition
    One typeface: Bricolage Grotesque (variable: opsz, wdth, wght)
-   Light neutral ground, near-black ink; amber, plum and teal carry
-   accents and whole sections as flat plates. No blur, no gradients.
+   Light neutral ground, near-black ink. Teal leads (buttons, highlights,
+   page openers); amber means product, plum policy. Flat plates, no blur.
    ================================================================ */
 
 /* Bricolage Grotesque, self-hosted (SIL Open Font License, see /assets/fonts/OFL.txt).
@@ -24,9 +24,11 @@
   /* Base palette */
   --bg:        #FBFBFA;
   --ink:       #0D0B0A;
-  --amber:     #EDB183;   /* fill colour */
+  --amber:     #EDB183;   /* fill colour: product and strategy work only */
   --plum:      #D4636E;   /* fill colour */
   --teal:      #1E555C;   /* fill and text: 8.4:1 on bg */
+  --teal-deep: #12383D;   /* the second opener ground */
+  --teal-light:#9FD3DA;   /* teal on dark grounds */
 
   /* Neutral surfaces, a hair warm */
   --panel:     #F3F2F0;
@@ -49,6 +51,14 @@
   --amber-soft: rgba(237,177,131,.26);
   --plum-soft:  rgba(212,99,110,.14);
   --teal-soft:  rgba(30,85,92,.12);
+
+  /* The leading colour: every button, highlight, tick, focus ring and selection reads these, and each plate
+     re-tunes them. Change the lead here, never in a component. */
+  --lead:       var(--teal);
+  --lead-hover: #174449;
+  --on-lead:    #F0EBE3;
+  --lead-ink:   var(--teal);
+  --lead-soft:  var(--teal-soft);
 
   /* Type scale (base 17, ratio ~1.25) */
   --t-xs: 13px;
@@ -92,8 +102,8 @@ a { color: inherit; text-decoration: none; }
 img { display: block; max-width: 100%; }
 ul { list-style: none; }
 button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
-::selection { background: var(--amber); color: #0D0B0A; }
-:focus-visible { outline: 2px solid var(--amber-ink); outline-offset: 3px; border-radius: 4px; }
+::selection { background: var(--lead); color: var(--on-lead); }
+:focus-visible { outline: 2px solid var(--lead-ink); outline-offset: 3px; border-radius: 4px; }
 
 /* Display type: condensed, heavy, tight */
 .display {
@@ -106,7 +116,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 /* === SKIP LINK === */
 .skip-link {
   position: absolute; top: -100%; left: 16px; z-index: 300;
-  padding: 10px 18px; background: var(--amber); color: #0D0B0A;
+  padding: 10px 18px; background: var(--lead); color: var(--on-lead);
   border-radius: 0 0 10px 10px; font-size: var(--t-xs); font-weight: 600;
 }
 .skip-link:focus { top: 0; }
@@ -160,8 +170,9 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   transition: background-color .18s, border-color .18s, color .18s;
   white-space: nowrap;
 }
-.btn-amber { background: var(--amber); color: #0D0B0A; }
-.btn-amber:hover { background: #E6A471; }
+/* .btn-amber is the old name, still used by the blog posts until they are next re-rendered */
+.btn-lead, .btn-amber { background: var(--lead); color: var(--on-lead); }
+.btn-lead:hover, .btn-amber:hover { background: var(--lead-hover); }
 .btn-ghost { border-color: var(--line-strong); color: var(--ink); }
 .btn-ghost:hover { border-color: var(--ink); }
 .btn svg { width: 16px; height: 16px; flex: none; }
@@ -194,46 +205,47 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .chip-teal  { background: var(--teal);       color: #F0EBE3;         border-color: transparent; }
 
 /* === PLATES (flat colour bands; children inherit the re-tuned tokens) === */
-.plate-teal, .plate-amber { border-top: 0; color: var(--ink); }
-.plate-teal {
-  background: var(--teal);
+.plate-teal, .plate-deep, .plate-plum, .plate-ink { background: var(--plate); color: var(--ink); border-top: 0; }
+.plate-teal, .plate-deep {
+  --plate: #1E555C;
   --ink: #F0EBE3; --ink-2: rgba(240,235,227,.9); --muted: rgba(240,235,227,.8); --dim: rgba(240,235,227,.74);
   --line: rgba(240,235,227,.16); --line-2: rgba(240,235,227,.3); --line-strong: rgba(240,235,227,.45);
   --panel: rgba(13,11,10,.18); --panel-2: rgba(13,11,10,.28);
-  --amber-ink: var(--amber); --plum-ink: #F0A3AB; --teal-text: #9FD3DA;
+  --amber-ink: var(--amber); --plum-ink: #F0A3AB; --teal-text: var(--teal-light);
+  --lead: #F0EBE3; --lead-hover: #FFFFFF; --on-lead: #12383D; --lead-ink: #F0EBE3; --lead-soft: rgba(13,11,10,.26);
 }
-.plate-teal ::selection { background: var(--amber); color: #0D0B0A; }
-.plate-teal :focus-visible { outline-color: var(--amber); }
-.plate-amber {
-  background: var(--amber);
-  --ink: #0D0B0A; --ink-2: rgba(13,11,10,.86); --muted: rgba(13,11,10,.72); --dim: rgba(13,11,10,.66);
-  --line: rgba(13,11,10,.16); --line-2: rgba(13,11,10,.32); --line-strong: rgba(13,11,10,.45);
+.plate-deep { --plate: #12383D; --lead-soft: rgba(159,211,218,.16); }
+.plate-plum {
+  --plate: #D4636E;
+  --ink: #0D0B0A; --ink-2: #0D0B0A; --muted: rgba(13,11,10,.92); --dim: rgba(13,11,10,.9);
+  --line: rgba(13,11,10,.16); --line-2: rgba(13,11,10,.32); --line-strong: rgba(13,11,10,.5);
   --panel: rgba(13,11,10,.07); --panel-2: rgba(13,11,10,.12);
-  --amber-ink: #0D0B0A;
+  --lead: #0D0B0A; --lead-hover: #2B2420; --on-lead: #F0EBE3; --lead-ink: #0D0B0A; --lead-soft: rgba(251,251,250,.3);
 }
 /* Ink plate: the one dark section per page (Sanity's contrast). Children inherit light-on-dark tokens. */
 .plate-ink {
-  background: #0D0B0A; color: #F0EBE3;
+  --plate: #0D0B0A;
   --ink: #F0EBE3; --ink-2: rgba(240,235,227,.86); --muted: rgba(240,235,227,.72); --dim: rgba(240,235,227,.62);
   --line: rgba(240,235,227,.12); --line-2: rgba(240,235,227,.22); --line-strong: rgba(240,235,227,.42);
   --panel: rgba(240,235,227,.06); --panel-2: rgba(240,235,227,.1);
-  --amber-ink: var(--amber); --plum-ink: #F0A3AB; --teal-text: #9FD3DA; --amber-soft: rgba(237,177,131,.22);
+  --amber-ink: var(--amber); --plum-ink: #F0A3AB; --teal-text: var(--teal-light); --amber-soft: rgba(237,177,131,.22);
+  --lead: var(--teal-light); --lead-hover: #BCE2E7; --on-lead: #0D0B0A; --lead-ink: var(--teal-light); --lead-soft: rgba(159,211,218,.2);
 }
-.plate-ink ::selection { background: var(--amber); color: #0D0B0A; }
-.plate-ink :focus-visible { outline-color: var(--amber); }
-.plate-ink .btn-ghost:hover { border-color: #F0EBE3; }
-.plate-amber ::selection { background: #0D0B0A; color: var(--amber); }
-.plate-amber :focus-visible { outline-color: #0D0B0A; }
-.plate-amber .btn-amber { background: #0D0B0A; color: var(--amber); }
-.plate-amber .btn-amber:hover { background: #2B2420; }
-.plate-amber .btn-ghost:hover { border-color: #0D0B0A; }
 
-/* === PAGE HEAD (sub-pages) === */
-.page-head { padding-block: calc(var(--nav-h) + 96px) 48px; }
+/* === PAGE OPENER (sub-pages): a full-width colour plate, with one of Jio's photographs on some pages === */
+.page-head { position: relative; padding-block: calc(var(--nav-h) + 88px) 72px; margin-bottom: 64px; }
 .page-head h1 { font-size: clamp(44px, 7vw, 96px); margin-bottom: 22px; max-width: 12ch; }
 .page-head .lede {
   font-size: var(--t-lg); line-height: 1.5;
   color: var(--ink-2); max-width: 56ch;
+}
+/* The photo runs from the bar to the plate's foot and off the right edge. It is out of the flow (or has a fixed
+   ratio on phones), so it never moves the text while it loads. */
+.has-photo { --photo-w: 42vw; display: flex; align-items: center; min-height: 560px; }
+.has-photo .opener-text { max-width: calc(100vw - var(--photo-w) - max(var(--gutter), (100vw - var(--shell)) / 2 + var(--gutter)) - 48px); }
+.opener-photo {
+  position: absolute; top: var(--nav-h); right: 0; bottom: 0;
+  width: var(--photo-w); height: calc(100% - var(--nav-h)); object-fit: cover;
 }
 
 /* === RAIL LAYOUT (index on the left, content on the right) === */
@@ -277,12 +289,12 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   font-variant-numeric: tabular-nums;
   padding-top: 5px; line-height: 1.4;
 }
-.entry-when .now { color: var(--amber-ink); }
+.entry-when .now { color: var(--lead-ink); }
 .entry-role { font-size: var(--t-lg); font-weight: 700; letter-spacing: -.015em; line-height: 1.2; }
 .entry-org { font-size: var(--t-sm); color: var(--muted); margin-top: 4px; }
 .entry-bullets { margin-top: 16px; display: flex; flex-direction: column; gap: 10px; list-style: disc; padding-left: 20px; }
 .entry-bullets li { font-size: var(--t-sm); line-height: 1.6; color: var(--ink-2); padding-left: 4px; }
-.entry-bullets li::marker { color: var(--amber-ink); }
+.entry-bullets li::marker { color: var(--lead-ink); }
 .entry-foot { margin-top: 18px; display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
 
 /* === FOOTER (link columns above, copyright below) === */
@@ -308,7 +320,7 @@ footer {
 
 /* === HIGHLIGHT: one key phrase per page intro, marked like a highlighter pen (Notion) === */
 .hi {
-  color: var(--ink); background: var(--amber-soft);
+  color: var(--ink); background: var(--lead-soft);
   padding: .02em .25em; border-radius: 6px;
   -webkit-box-decoration-break: clone; box-decoration-break: clone;
 }
@@ -320,6 +332,9 @@ footer {
   text-decoration-color: var(--muted); transition: text-decoration-color .18s;
 }
 .text-link:hover { text-decoration-color: var(--ink); }
+/* Blog posts carry their own inline style, which still names amber and sets every link to ink */
+.post-head .post-back { color: var(--lead-ink); }
+.post-body .btn-lead, .post-body .btn-amber { color: var(--on-lead); }
 
 /* === CLOSING CALL TO ACTION (one per main page, before the footer; full-bleed on an ink plate) === */
 .cta-band { padding-block: 104px 112px; text-align: center; }
@@ -340,12 +355,12 @@ footer {
 .filter .n { font-weight: 500; opacity: .6; font-variant-numeric: tabular-nums; }
 .filter-count { font-size: var(--t-sm); color: var(--muted); margin-left: 6px; }
 
-/* === CHECKLIST (a small tick in a soft amber square) === */
+/* === CHECKLIST (a small tick in a soft square of the leading colour) === */
 .checks { list-style: none; padding: 0; display: grid; gap: 12px; }
 .checks li { position: relative; padding-left: 32px; }
 .checks li::before {
   content: ''; position: absolute; left: 0; top: .22em; width: 20px; height: 20px; border-radius: 6px;
-  background: var(--amber-soft) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 6.3 5 8.6l4.5-5' fill='none' stroke='%239A4F15' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 12px no-repeat;
+  background: var(--lead-soft) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 6.3 5 8.6l4.5-5' fill='none' stroke='%231E555C' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 12px no-repeat;
 }
 
 /* === COPY BUTTON === */
@@ -390,13 +405,21 @@ footer {
   }
   .nav-menu.is-open { display: flex; }
   .nav-link { padding: 12px 16px; font-size: var(--t-md); }
-  .page-head { padding-block: calc(var(--nav-h) + 64px) 36px; }
+  .page-head { padding-block: calc(var(--nav-h) + 48px) 44px; margin-bottom: 44px; }
+  .has-photo { display: block; min-height: 0; padding-bottom: 0; }
+  .has-photo .opener-text { max-width: none; }
+  .opener-photo { position: static; display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; margin-top: 36px; }
   .entry { grid-template-columns: 1fr; gap: 6px; padding: 24px 0; }
   .entry-when { padding-top: 0; }
   .foot { flex-direction: column; align-items: flex-start; }
   .foot-cols { grid-template-columns: 1fr 1fr; gap: 28px 20px; padding-block: 44px 28px; }
   .fc-brand { grid-column: 1 / -1; }
   .cta-band { padding-block: 72px 80px; }
+}
+@media print {
+  /* browsers leave plate colours off paper, so the light text has to go back to black */
+  .page-head { --ink: #000; --ink-2: #000; --lead-soft: transparent; background: none; color: #000; min-height: 0; margin-bottom: 16px; }
+  .opener-photo { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }

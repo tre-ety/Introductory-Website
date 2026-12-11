@@ -54,7 +54,7 @@
   .hero-lede .hi {
     color: var(--ink); padding: .04em .3em; border-radius: 8px;
     -webkit-box-decoration-break: clone; box-decoration-break: clone;
-    background: linear-gradient(var(--amber-soft), var(--amber-soft)) left center / 0% 100% no-repeat;
+    background: linear-gradient(var(--lead-soft), var(--lead-soft)) left center / 0% 100% no-repeat;
     animation: mark .6s .5s cubic-bezier(.2,.7,.2,1) forwards;
   }
   @keyframes mark { to { background-size: 100% 100%; } }
@@ -159,7 +159,6 @@
   .sc-amber { background: var(--amber); color: #0D0B0A; }
   .sc-teal  { background: var(--teal); color: #F0EBE3; }
   .sc-plum  { background: var(--plum); color: #0D0B0A; }
-  .sc-ink   { background: #0D0B0A; color: #F0EBE3; }
   .sc-panel { background: var(--panel); border: 1px solid var(--line); color: var(--ink); }
 
   /* Card art: a story ticket */
@@ -206,12 +205,12 @@
   .how-more { margin-top: 10px; }
   .how-more summary {
     display: inline-flex; align-items: center; gap: 8px; cursor: pointer; list-style: none;
-    font-size: var(--t-sm); font-weight: 600; color: var(--amber-ink);
+    font-size: var(--t-sm); font-weight: 600; color: var(--lead-ink);
     padding: 6px 12px 6px 10px; margin-left: -10px; border-radius: var(--radius-pill);
     transition: background-color .18s;
   }
   .how-more summary::-webkit-details-marker { display: none; }
-  .how-more summary:hover { background: var(--amber-soft); }
+  .how-more summary:hover { background: var(--lead-soft); }
   .how-more summary::before {
     content: ''; width: 6px; height: 6px; margin-left: 2px;
     border-right: 2px solid currentColor; border-bottom: 2px solid currentColor;
@@ -230,7 +229,7 @@
   .contact-more { margin-top: 8px; font-size: var(--t-sm); color: var(--muted); line-height: 1.6; }
   .contact-more a { color: var(--ink); border-bottom: 1px solid var(--line-2); transition: border-color .18s; }
   .contact-more a:hover { border-color: var(--ink); }
-  .copy-email.is-copied { background: #0D0B0A; color: var(--amber); border-color: #0D0B0A; }
+  .copy-email.is-copied { background: #0D0B0A; color: #F0EBE3; border-color: #0D0B0A; }
 
   /* Lists stagger in as they arrive; without JavaScript they are simply visible */
   .rev { opacity: 0; transform: translateY(10px); }
@@ -311,7 +310,7 @@
     <p class="hero-lede"><span class="hi">Product Owner at Car Planet UK.</span> Politics graduate and communications officer, from Cebu and based in London.</p>
     <div class="hero-cta">
       <a href="#work" class="btn btn-ghost">Selected work</a>
-      <a href="#contact" class="btn btn-amber">Get in touch</a>
+      <a href="#contact" class="btn btn-lead">Get in touch</a>
     </div>
     <figure class="reel" aria-label="Photography reel">
       <img class="on" src="photos/web/dsc_0597.jpg" srcset="photos/reel/dsc_0597-640.webp 640w, photos/reel/dsc_0597-1024.webp 1024w, photos/reel/dsc_0597-1600.webp 1600w, photos/reel/dsc_0597-1800.webp 1800w" sizes="(min-width: 1200px) 1136px, 92vw" alt="Greylag goose" width="1800" height="1200" fetchpriority="high">
@@ -408,7 +407,7 @@
         <p>At CIRQL, an AI-assisted competitor analysis of more than ten platforms surfaced the gaps that recalibrated the 2026 roadmap. At Varaha Infra, ten months of sector reporting informed leadership's planning and risk assessment.</p>
         <a href="/work#cirql" class="btn btn-ghost">The CIRQL case study</a>
       </div>
-      <div class="sc-card sc-teal">
+      <div class="sc-card sc-amber">
         <div class="sc-art figs">
           <div><strong>10+</strong><span>event-discovery and campus-social platforms analysed, including Eventbrite, Meetup and Ticketmaster UK</span></div>
           <div><strong>1–2 hrs</strong><span>for the analysis stage, against a full day of manual research</span></div>
@@ -440,7 +439,7 @@
         <p>As Regional Communications, Media and PR Officer for St John Ambulance I draft and place press releases, gather real case studies and work with the national press team on editorial and safeguarding standards.</p>
         <a href="/work#st-john" class="btn btn-ghost">The St John Ambulance case study</a>
       </div>
-      <div class="sc-card sc-ink">
+      <div class="sc-card sc-teal">
         <div class="sc-art press">
           <q>Published coverage in the Enfield Independent for National Volunteers' Week.</q>
           <p>One of the regional and national placements behind first-aid awareness and volunteer recruitment.</p>
@@ -536,14 +535,14 @@
     </div>
   </section>
 
-  <section id="contact" class="section contact plate-amber" aria-label="Contact">
+  <section id="contact" class="section contact plate-teal" aria-label="Contact">
     <div class="shell contact-grid">
       <div>
         <h2 class="display">Let's build something.</h2>
         <p class="contact-sub">Open to conversations about product and strategy, communications and campaigns. The fastest way to reach me is email or LinkedIn.</p>
       </div>
       <div class="contact-actions">
-        <a href="mailto:jiomiguelong@outlook.com" class="btn btn-amber">Email jiomiguelong@outlook.com</a>
+        <a href="mailto:jiomiguelong@outlook.com" class="btn btn-lead">Email jiomiguelong@outlook.com</a>
         <button type="button" class="btn btn-ghost copy-email" data-email="jiomiguelong@outlook.com" aria-live="polite">Copy the address</button>
         <a href="https://www.linkedin.com/in/jiomiguelong" target="_blank" rel="noopener" class="btn btn-ghost">Connect on LinkedIn</a>
         <p class="contact-more">Or read the <a href="/experience">full role history</a> and find <a href="/socials">all my channels</a>.</p>
