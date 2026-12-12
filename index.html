@@ -625,6 +625,9 @@
     var dpr = Math.min(window.devicePixelRatio || 1, 2);
     var BRAND = [[237, 177, 131], [30, 85, 92], [212, 99, 110]], INK = [13, 11, 10];
     var P = { x: -1e4, y: -1e4, k: 0, on: false };
+    /* Easter egg: a click or tap flings the nearby specks outwards, then they drift back to a ring round
+       that spot (or round the pointer, if it is still on the page) and carry on as before. B is the spot. */
+    var B = { x: 0, y: 0 }, FLY = 100, BACK = 78;
 
     function spawn(x, y) {
       var c = BRAND[Math.floor(Math.random() * 3)], up = 0.12 + Math.random() * 0.3;
@@ -679,22 +682,34 @@
         /* free drift: ease towards a slow upward float with a gentle sideways sway */
         d.vx += (Math.sin(t * 0.4 + d.ph) * 0.12 - d.vx) * 0.03;
         d.vy += (-d.up - d.vy) * 0.03;
-        if (P.k > 0.002) {
+        if (d.bt) {
+          /* burst speck: free flight first, then a spring back to the ring with damping that grows as it
+             arrives; it keeps its colour while it is out. Specks that were not flung skip all of this. */
+          if (d.bt < BACK) {
+            var cx = P.on ? P.x : B.x, cy = P.on ? P.y : B.y, bx = d.x - cx, by = d.y - cy, bd = Math.sqrt(bx * bx + by * by) || 1;
+            var ramp = Math.min(1, (BACK - d.bt) / 30), bp = (R * d.rj - bd) * 0.004 * ramp;
+            d.vx += bx / bd * bp; d.vy += by / bd * bp;
+            d.vx *= 1 - 0.05 * ramp; d.vy *= 1 - 0.05 * ramp;
+          }
+          w = Math.min(1, d.bt / 30); d.bt--;
+        }
+        if (P.k > 0.002 && !(d.bt >= BACK)) {
           var ex = d.x - P.x, ey = d.y - P.y, dq = ex * ex + ey * ey;
           if (dq < ROUT * ROUT && dq > 0.0001) {
             var dist = Math.sqrt(dq);
             var s = 1 - dist / ROUT, ux = ex / dist, uy = ey / dist;
-            w = P.k * s * s * (3 - 2 * s);
+            var rw = P.k * s * s * (3 - 2 * s);
             /* a spring towards the ring's radius, a steady sideways push to turn it, and extra damping */
-            var pull = (R * d.rj - dist) * 0.005 * w, spin = 0.1 * w;
+            var pull = (R * d.rj - dist) * 0.005 * rw, spin = 0.1 * rw;
             d.vx += ux * pull - uy * spin; d.vy += uy * pull + ux * spin;
-            d.vx *= 1 - 0.07 * w; d.vy *= 1 - 0.07 * w;
+            d.vx *= 1 - 0.07 * rw; d.vy *= 1 - 0.07 * rw;
+            if (rw > w) w = rw;
           }
         }
         d.x += d.vx; d.y += d.vy; d.a += d.va;
         d.inf += (w - d.inf) * 0.1;
-        if (d.y < -12 || d.y > H + 60) { d.x = Math.random() * W; d.y = H + 12; d.vx = 0; d.vy = -d.up; d.inf = 0; }
-        if (d.x < -12) d.x += W + 24; else if (d.x > W + 12) d.x -= W + 24;
+        if (d.y < -12 || d.y > H + 60) { d.x = Math.random() * W; d.y = H + 12; d.vx = 0; d.vy = -d.up; d.inf = 0; d.bt = 0; }
+        if (d.x < -12) { d.x += W + 24; d.bt = 0; } else if (d.x > W + 12) { d.x -= W + 24; d.bt = 0; }
       }
     }
     function tick(now) {
@@ -705,6 +720,33 @@
     function start() { if (!running && !reduce && !held && !document.hidden) { running = true; requestAnimationFrame(tick); } }
     function aim(e) { P.x = e.clientX; P.y = e.clientY; P.on = true; start(); }
     function release() { P.on = false; }
+    /* The burst: specks within reach of the click get an outward kick (stronger near the centre, a little
+       scattered), so the ring blows apart and reforms. Clicks on links, buttons and form fields, drags,
+       text selection and very fast repeat clicks are ignored; nothing happens while motion is paused. */
+    var downAt = null, lastBurst = 0, HOT = 'a, button, input, select, textarea, label, summary, video, [role="button"], [tabindex], [contenteditable]';
+    function burst(x, y) {
+      B.x = x; B.y = y;
+      var reach = ROUT * 1.15;
+      for (var i = 0; i < dots.length; i++) {
+        var d = dots[i], ex = d.x - x, ey = d.y - y, dq = ex * ex + ey * ey;
+        if (dq > reach * reach) continue;
+        var dist = Math.sqrt(dq), ang = dist > 4 ? Math.atan2(ey, ex) : Math.random() * 6.3;
+        ang += (Math.random() - 0.5) * 0.7;
+        var v = (4.5 + Math.random() * 5) * (0.55 + 0.45 * (1 - dist / reach));
+        d.vx = Math.cos(ang) * v; d.vy = Math.sin(ang) * v; d.bt = FLY;
+      }
+      start();
+    }
+    function onDown(e) { downAt = e.isPrimary && e.button === 0 ? { x: e.clientX, y: e.clientY } : null; }
+    function onUp(e) {
+      var at = downAt; downAt = null;
+      if (!at || held || !e.isPrimary || Math.abs(e.clientX - at.x) + Math.abs(e.clientY - at.y) > 12) return;
+      if (e.target && e.target.closest && e.target.closest(HOT)) return;
+      var sel = window.getSelection && window.getSelection();
+      if (sel && !sel.isCollapsed) return;
+      if (e.timeStamp - lastBurst < 300) return;
+      lastBurst = e.timeStamp; burst(e.clientX, e.clientY);
+    }
     size(); measureHero(); draw();
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(measureHero);
     window.addEventListener('load', measureHero);
@@ -713,6 +755,9 @@
       window.addEventListener('pointerdown', aim, { passive: true });
       window.addEventListener('pointerup', function (e) { if (e.pointerType !== 'mouse') release(); });
       window.addEventListener('pointercancel', release);
+      window.addEventListener('pointerdown', onDown, { passive: true });
+      window.addEventListener('pointerup', onUp, { passive: true });
+      window.addEventListener('pointercancel', function () { downAt = null; });
       document.addEventListener('mouseout', function (e) { if (!e.relatedTarget) release(); });
       window.addEventListener('blur', release);
       document.addEventListener('visibilitychange', start);
