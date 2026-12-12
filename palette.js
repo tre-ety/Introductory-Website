@@ -116,6 +116,9 @@
     '.cmdk-empty{padding:28px 12px;text-align:center;color:var(--muted,rgba(13,11,10,.66));font-size:var(--t-sm,15px)}' +
     '.cmdk-foot{display:flex;gap:16px;flex-wrap:wrap;padding:10px 18px;border-top:1px solid var(--line,rgba(13,11,10,.09));font-size:var(--t-xs,13px);color:var(--dim,rgba(13,11,10,.6))}' +
     '.cmdk-foot kbd,.cmdk-esc kbd{font:inherit}' +
+    '.cmdk-x{display:none}' +
+    /* touch and phones: a 44px "Close" instead of the Esc key hint */
+    '@media (max-width:600px),(hover:none){.cmdk-esc{min-height:44px;min-width:44px;padding:0 12px}.cmdk-esc kbd{display:none}.cmdk-x{display:inline}}' +
     '.cmdk-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}' +
     '@media (max-width:600px){.cmdk{margin-top:12px;max-height:calc(100dvh - 24px)}.cmdk-path,.cmdk-foot{display:none}}' +
     'html.cmdk-lock{overflow:hidden}';
@@ -132,7 +135,7 @@
         '<svg viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="8.5" cy="8.5" r="5.5"/><path d="m13 13 4 4"/></svg>' +
         '<input class="cmdk-input" type="text" role="combobox" aria-expanded="true" aria-autocomplete="list" aria-controls="cmdk-list" ' +
           'aria-label="Search pages, writing and work" placeholder="Jump to a page, post or case" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go">' +
-        '<button type="button" class="cmdk-esc" aria-label="Esc, close search"><kbd>Esc</kbd></button>' +
+        '<button type="button" class="cmdk-esc" aria-label="Close search"><kbd>Esc</kbd><span class="cmdk-x">Close</span></button>' +
       '</div>' +
       '<ul class="cmdk-list" id="cmdk-list" role="listbox" aria-label="Results"></ul>' +
       '<p class="cmdk-foot" aria-hidden="true"><span><kbd>↑</kbd> <kbd>↓</kbd> move</span><span><kbd>Enter</kbd> open</span><span><kbd>Esc</kbd> close</span></p>' +

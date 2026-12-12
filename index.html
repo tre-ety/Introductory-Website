@@ -105,8 +105,10 @@
   .marquee { position: relative; padding: 8px 0 8px; }
   .mq-window {
     overflow: hidden;
-    -webkit-mask-image: linear-gradient(90deg, transparent, #000 7%, #000 84%, transparent 95%);
-            mask-image: linear-gradient(90deg, transparent, #000 7%, #000 84%, transparent 95%);
+    /* names fade out before the pause button (its right edge plus 12px), so none sits under it */
+    --mq-cut: calc(max(var(--gutter), (100% - var(--shell)) / 2 + var(--gutter)) + 48px);
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 7%, #000 calc(100% - var(--mq-cut) - 90px), transparent calc(100% - var(--mq-cut)));
+            mask-image: linear-gradient(90deg, transparent, #000 7%, #000 calc(100% - var(--mq-cut) - 90px), transparent calc(100% - var(--mq-cut)));
   }
   .mq-track { display: flex; width: max-content; animation: mq 48s linear infinite; }
   .marquee:hover .mq-track, .marquee.is-paused .mq-track { animation-play-state: paused; }
@@ -232,8 +234,8 @@
   .copy-email.is-copied { background: #0D0B0A; color: #F0EBE3; border-color: #0D0B0A; }
 
   /* Lists stagger in as they arrive; without JavaScript they are simply visible */
-  .rev { opacity: 0; transform: translateY(10px); }
-  .rev.in { opacity: 1; transform: none; transition: opacity .55s cubic-bezier(.2,.7,.2,1), transform .55s cubic-bezier(.2,.7,.2,1); transition-delay: var(--d, 0ms); }
+  .rev { transform: translateY(10px); }   /* moves only: the text is never hidden (DESIGN, section 5) */
+  .rev.in { transform: none; transition: transform .55s cubic-bezier(.2,.7,.2,1); transition-delay: var(--d, 0ms); }
 
   @media (prefers-reduced-motion: reduce) {
     .hero-lede .hi { background-size: 100% 100%; animation: none; }
@@ -472,8 +474,8 @@
             <text x="302" y="105" text-anchor="middle" font-size="15" font-weight="700" fill="#0D0B0A">Networked</text>
             <text x="302" y="123" text-anchor="middle" font-size="15" font-weight="700" fill="#0D0B0A">disinformation</text>
             <text x="200" y="300" text-anchor="middle" font-size="15" font-weight="700" fill="#0D0B0A">Memory politics</text>
-            <text x="200" y="172" text-anchor="middle" font-size="12" font-weight="800" fill="#F0EBE3">Conditional</text>
-            <text x="200" y="187" text-anchor="middle" font-size="12" font-weight="800" fill="#F0EBE3">catalyst</text>
+            <text x="200" y="171" text-anchor="middle" font-size="14" font-weight="700" fill="#0D0B0A">Conditional</text>
+            <text x="200" y="188" text-anchor="middle" font-size="14" font-weight="700" fill="#0D0B0A">catalyst</text>
           </svg>
         </div>
       </div>

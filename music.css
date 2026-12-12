@@ -1,6 +1,7 @@
 /* Spotify listening: Now page card, Listening page, Year in music. Uses shared.css tokens only. */
 .music-status { font-size: var(--t-sm); color: var(--muted); line-height: 1.6; }
-[aria-busy="true"] { opacity: .55; transition: opacity .2s; }
+[aria-busy="true"] { opacity: .7; transition: opacity .2s; }
+[aria-busy="true"] .music-status { color: var(--ink); }   /* "Loading…" stays at AA while faded */
 
 /* Now playing card */
 .np { display: flex; align-items: center; gap: 20px; padding: 16px; border-radius: var(--radius-panel); background: var(--panel); max-width: 560px; }

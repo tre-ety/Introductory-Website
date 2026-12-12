@@ -38,7 +38,8 @@
   .channel-primary .channel-icon { background: var(--lead); border-color: transparent; }
   .channel-primary .channel-icon svg { fill: var(--on-lead); }
   .channel-ch { display: block; font-size: var(--t-xs); color: var(--muted); margin-bottom: 2px; }
-  .channel-handle { display: block; font-size: var(--t-lg); font-weight: 600; letter-spacing: -.015em; line-height: 1.15; overflow-wrap: anywhere; }
+  .channel-handle { display: block; font-size: var(--t-lg); font-weight: 600; letter-spacing: -.015em; line-height: 1.15; overflow-wrap: break-word; }
+  @media (max-width: 420px) { .channel-handle { font-size: var(--t-md); } }
   .channel-arrow { color: var(--muted); transition: transform .18s, color .18s; }
   .channel-arrow svg { width: 18px; height: 18px; display: block; }
   .channel:hover .channel-arrow { color: var(--lead-ink); transform: translateX(3px); }
@@ -103,7 +104,7 @@
       <div class="channel-row">
       <a class="channel channel-primary" href="mailto:jiomiguelong@outlook.com">
         <span class="channel-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 4H2a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h20a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm0 4.24-10 6.25L2 8.24V6l10 6.25L22 6v2.24z"/></svg></span>
-        <span><span class="channel-ch">Email</span><span class="channel-handle">jiomiguelong@outlook.com</span></span>
+        <span><span class="channel-ch">Email</span><span class="channel-handle">jiomiguelong@<wbr>outlook.com</span></span>
         <span class="channel-arrow" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10h12M11 5l5 5-5 5"/></svg></span>
       </a>
       <button type="button" class="copy-btn" data-copy="jiomiguelong@outlook.com" aria-label="Copy Email"><svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5"/><path d="M10.5 3.5v-.5A1.5 1.5 0 0 0 9 1.5H3A1.5 1.5 0 0 0 1.5 3v6A1.5 1.5 0 0 0 3 10.5h.5"/></svg><span>Copy</span></button>

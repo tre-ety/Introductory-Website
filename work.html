@@ -22,13 +22,14 @@
   .case:first-child { padding-top: 24px; }
   .case:last-child { border-bottom: 0; }
   .case h2 { font-size: var(--t-2xl); max-width: 24ch; }
+  .nowrap { white-space: nowrap; }
   .case-meta {
     display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center;
     margin: 12px 0 26px;
     font-size: var(--t-sm); color: var(--muted);
   }
   .case h3 { font-size: var(--t-sm); font-weight: 600; color: var(--ink); margin: 24px 0 8px; }
-  .case p, .case li { font-size: var(--t-md); line-height: 1.65; color: var(--ink-2); max-width: 68ch; }
+  .case p, .case li { font-size: var(--t-md); line-height: 1.65; color: var(--ink-2); max-width: 62ch; }
   /* Results: a coloured panel of figures, in the case's discipline colour */
   .outcomes {
     display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr)); gap: 22px 28px;
@@ -226,7 +227,7 @@
       </article>
 
       <article class="case" id="mayerfeld">
-        <h2>An AI project-management automation and a go/no-go business case</h2>
+        <h2>An AI project-management automation and a <span class="nowrap">go/no-go</span> business case</h2>
         <div class="case-meta">
           <span class="tag tag-amber">Project management</span>
           <span>Project Manager (consulting practicum), Mayerfeld Consulting</span>

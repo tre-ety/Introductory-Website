@@ -6,9 +6,12 @@
   var API = window.MUSIC_API || 'https://music.jiomiguelong.uk';
 
   function get(path) {
-    return fetch(API + path, { credentials: 'omit' }).then(function (r) {
+    /* give up after 10 s, so a hung Worker shows the offline state instead of "Checking Spotify…" for ever */
+    var ctl = window.AbortController ? new AbortController() : null;
+    var timer = ctl && setTimeout(function () { ctl.abort(); }, 10000);
+    return fetch(API + path, { credentials: 'omit', signal: ctl ? ctl.signal : undefined }).then(function (r) {
       return r.json().then(function (d) { if (!r.ok) { var e = new Error(d.error || r.status); e.status = r.status; e.data = d; throw e; } return d; });
-    });
+    }).finally(function () { clearTimeout(timer); });
   }
   function el(tag, cls, text) {
     var n = document.createElement(tag);
