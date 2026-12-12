@@ -1890,20 +1890,34 @@ function updateOffsetLabel() {
   const s = Math.abs(offsetMs / 1000).toFixed(2) + ' s';
   $('offsetLabel').textContent = offsetMs === 0 ? 'In sync' : offsetMs > 0 ? s + ' earlier' : s + ' later';
 }
+/* The controls dock along the bottom. While it shows, the lyrics area gives up its height (--hud-h), so the
+   lyrics refit above it (same mechanics as the Style panel) and no line is ever under a button. */
+function fitHud() {
+  const h = $('hud').hidden ? 0 : $('hud').offsetHeight;
+  if (root.style.getPropertyValue('--hud-h') !== h + 'px') { root.style.setProperty('--hud-h', h + 'px'); return true; }
+  return false;
+}
 function showHud() {
   const artists = (player.item?.artists || []).map((a) => a.name).join(', ');
-  const kind = { synced: '', plain: ' · lyrics not time-synced', instrumental: ' · instrumental', none: ' · no lyrics' }[player.lyrics.kind] || '';
-  $('hudInfo').textContent = player.item ? player.item.name + ' — ' + artists + kind : 'Lyrical';
-  $('hud').hidden = false; $('hudInfo').hidden = false;
+  const kind = { plain: 'Lyrics not time-synced', instrumental: 'Instrumental', none: 'No lyrics found' }[player.lyrics.kind] || '';
+  $('hudTitle').textContent = player.item ? player.item.name : 'Lyrical';
+  $('hudSub').textContent = [artists, kind].filter(Boolean).join(' · ');
+  const art = coverOf(player.item, true);
+  if (art) $('hudArt').src = art; else $('hudArt').removeAttribute('src');
+  const wasHidden = $('hud').hidden;
+  $('hud').hidden = false;
   updateControls();
   root.classList.add('show-cursor');
+  if (wasHidden && fitHud()) { syncShape(); invalidate(); render(); }
   clearTimeout(hudTimer);
   hudTimer = setTimeout(hideHud, HUD_TIMEOUT_MS);
 }
 function hideHud() {
   clearTimeout(hudTimer);
-  $('hud').hidden = true; $('hudInfo').hidden = true;
+  if ($('hud').hidden) return;
+  $('hud').hidden = true;
   root.classList.remove('show-cursor');
+  if (fitHud()) { syncShape(); invalidate(); render(); }
 }
 
 /* ---------- Styles ---------- */
@@ -2206,7 +2220,7 @@ function buildChooser() {
 let relayoutFrame = 0;
 function relayout() {
   cancelAnimationFrame(relayoutFrame);
-  relayoutFrame = requestAnimationFrame(() => { syncShape(); invalidate(); render(); });
+  relayoutFrame = requestAnimationFrame(() => { fitHud(); syncShape(); invalidate(); render(); });
 }
 const chooserOpen = () => !$('styleSheet').hidden;
 /* Opening the panel narrows (or shortens) the lyrics area at once and fits the lyrics to it in the same
@@ -2472,7 +2486,8 @@ function updateControls() {
   $('btnPlay').title = playing ? 'Pause' : 'Play';
   const item = player.item, saved = !!(fav.ids && item && fav.ids.has(item.id));
   const btn = $('btnSave');
-  btn.textContent = saved ? 'In favourites' : 'Save to favourites';
+  $('saveLabel').textContent = saved ? 'Saved' : 'Save';
+  btn.setAttribute('aria-label', saved ? 'Saved to Lyrics favourites' : 'Save to Lyrics favourites');
   btn.setAttribute('aria-pressed', String(saved));
   btn.classList.toggle('is-saved', saved);
   if (ok && !fav.ids && !fav.loading && canSave(item)) favIds().then(updateControls, () => {});
