@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <!-- Only Spotify (sign-in, now playing) and LRCLIB (lyrics) may be contacted; style fonts from Google Fonts.
      Scripts only from this site (lyrical.js): no inline script is allowed. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; connect-src 'self' https://api.spotify.com https://accounts.spotify.com https://lrclib.net; img-src 'self' data:; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; connect-src 'self' https://api.spotify.com https://accounts.spotify.com https://lrclib.net; img-src 'self' data: https://i.scdn.co https://*.spotifycdn.com; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0D0B0A">
 <meta name="robots" content="noindex, nofollow">
@@ -884,6 +884,87 @@
   .chips button { padding: 9px 15px; background: #3a3a3a; color: #fff; font-size: 17px; }
   .chips button[aria-pressed="true"] { background: #EDB183; color: #0D0B0A; }
 
+  /* Spotify controls (12 Dec): play, pause, skip and save sit in the first row of the controls. */
+  #hud { flex-direction: column; gap: 8px; width: max-content; }
+  .hud-row { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 10px; }
+  .hud-row[hidden], #hud button[hidden] { display: none; }
+  #hud button.icon { width: 52px; height: 52px; padding: 0; display: inline-grid; place-items: center; }
+  #hud button.icon.play { width: 62px; height: 62px; background: #FBFBFA; color: #0D0B0A; }
+  #hud button.icon svg { width: 24px; height: 24px; fill: currentColor; }
+  #hud button.icon.play svg { width: 28px; height: 28px; }
+  #btnPlay .i-pause, #btnPlay.is-playing .i-play { display: none; }
+  #btnPlay.is-playing .i-pause { display: inline; }
+  #hud #btnSave.is-saved { background: #EDB183; color: #0D0B0A; }
+  #hud #btnReconnect { background: #EDB183; color: #0D0B0A; }
+  #hud button:disabled { opacity: 0.6; cursor: progress; }
+  #toast {
+    position: fixed; z-index: 9; left: 50%; top: max(70px, 9vh); transform: translateX(-50%);
+    max-width: min(86vw, 560px); padding: 10px 18px; border-radius: 16px; text-align: center;
+    background: rgba(20, 20, 20, 0.94); color: #FBFBFA; font-size: 16px; line-height: 1.4;
+  }
+  #toast[hidden] { display: none; }
+
+  /* Album art when a song has no lyrics or is instrumental: same look in every style. */
+  #art {
+    position: absolute; inset: 0; z-index: 3; overflow: hidden; pointer-events: none;
+    display: flex; align-items: center; justify-content: center; background: #0D0B0A; color: #FBFBFA;
+  }
+  #art[hidden] { display: none; }
+  #art .art-blur {
+    position: absolute; inset: -10%; width: 120%; height: 120%; object-fit: cover;
+    filter: blur(48px) brightness(0.42) saturate(1.2);
+  }
+  #art figure {
+    position: relative; margin: 0; display: flex; align-items: center; gap: 5cqw;
+    max-width: 90cqw;
+  }
+  #art .art-cover {
+    width: min(64cqh, 46cqw); aspect-ratio: 1; object-fit: cover; border-radius: 1.2cqh;
+    box-shadow: 0 2cqh 6cqh rgba(0, 0, 0, 0.5); flex: none;
+  }
+  #art figcaption { display: flex; flex-direction: column; gap: 1.2cqh; min-width: 0; max-width: 36cqw; }
+  #art figcaption span:first-child {
+    font-size: min(1.8cqw, 2.6cqh); letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.75; font-weight: 700;
+  }
+  #art figcaption strong { font-size: min(4.2cqw, 6cqh); line-height: 1.1; font-weight: 800; overflow-wrap: anywhere; }
+  #art figcaption span:last-child { font-size: min(2.6cqw, 3.8cqh); opacity: 0.82; overflow-wrap: anywhere; }
+  html.screen-portrait #art figure { flex-direction: column; text-align: center; gap: 4cqh; }
+  html.screen-portrait #art .art-cover { width: min(78cqw, 52cqh); }
+  html.screen-portrait #art figcaption { max-width: 86cqw; align-items: center; }
+  html.screen-portrait #art figcaption strong { font-size: min(7cqw, 4.6cqh); }
+  html.screen-portrait #art figcaption span:last-child { font-size: min(4.6cqw, 3cqh); }
+  html.screen-portrait #art figcaption span:first-child { font-size: min(3.2cqw, 2cqh); }
+
+  /* Up next panel: the queue, and every line of the song to jump to. */
+  #songSheet { position: fixed; z-index: 8; top: 0; right: 0; bottom: 0; width: var(--panel-w); }
+  @media (orientation: portrait) {
+    #songSheet { top: auto; left: 0; width: auto; height: var(--panel-h); }
+  }
+  #songSheet[hidden] { display: none; }
+  .q-head { display: flex; align-items: center; justify-content: space-between; }
+  .q-head button.small { padding: 7px 14px; font-size: 14px; background: #3a3a3a; color: #fff; margin-top: 8px; }
+  .q-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+  .q-row { display: flex; align-items: center; gap: 12px; min-width: 0; }
+  .q-art { width: 48px; height: 48px; border-radius: 6px; object-fit: cover; flex: none; background: #2a2a2a; }
+  .q-text { display: flex; flex-direction: column; min-width: 0; font-size: 15px; }
+  .q-text strong, .q-text span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .q-text span { color: #b8b8b8; font-size: 14px; }
+  .q-note { color: #b8b8b8; font-size: 14px; margin: 6px 0; }
+  .q-note:empty { display: none; }
+  .jumps {
+    position: relative; display: flex; flex-direction: column; max-height: 44vh; overflow-y: auto;
+    overscroll-behavior: contain; border-radius: 12px; background: #1c1c1c; padding: 4px;
+  }
+  @media (orientation: portrait) { .jumps { max-height: 22vh; } }
+  .jumps:empty { display: none; }
+  .jump {
+    display: block; width: 100%; text-align: left; margin: 0; padding: 9px 12px; border-radius: 10px;
+    background: transparent; color: #d6d6d6; font-size: 17px; font-weight: 600; line-height: 1.35;
+  }
+  button.jump:hover { background: #262626; }
+  .jump[aria-current] { background: #EDB183; color: #0D0B0A; }
+  p.jump { color: #b8b8b8; font-weight: 500; padding: 4px 12px; }
+
   /* Full-screen button, top right */
   #btnFs {
     position: fixed; z-index: 7;
@@ -909,15 +990,39 @@
   <div id="backdrop" aria-hidden="true"></div>
   <main id="stage" aria-live="polite"></main>
   <div id="message" hidden></div>
+  <div id="art" hidden aria-live="polite">
+    <img class="art-blur" alt="" aria-hidden="true">
+    <figure>
+      <img id="artCover" class="art-cover" alt="">
+      <figcaption><span id="artNote"></span><strong id="artTitle"></strong><span id="artArtist"></span></figcaption>
+    </figure>
+  </div>
 </div>
 <div id="hudInfo" hidden></div>
 <div id="hud" hidden>
-  <button id="btnEarlier" type="button">Lyrics earlier</button>
-  <span class="offset" id="offsetLabel">In sync</span>
-  <button id="btnLater" type="button">Lyrics later</button>
-  <button id="btnStyle" type="button" aria-controls="styleSheet" aria-expanded="false">Style</button>
-  <button id="btnSignOut" type="button">Sign out</button>
+  <div class="hud-row" id="hudPlay">
+    <button id="btnPrev" class="icon" type="button" aria-label="Previous song" title="Previous song">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h2v14H6zM20 5v14L9.5 12z"/></svg>
+    </button>
+    <button id="btnPlay" class="icon play" type="button" aria-label="Play" title="Play">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-play" d="M7 4.5v15L19.5 12z"/><path class="i-pause" d="M6.5 4.5h4v15h-4zM13.5 4.5h4v15h-4z"/></svg>
+    </button>
+    <button id="btnNext" class="icon" type="button" aria-label="Next song" title="Next song">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 5h2v14h-2zM4 5v14l10.5-7z"/></svg>
+    </button>
+    <button id="btnSave" type="button" aria-pressed="false">Save to favourites</button>
+  </div>
+  <div class="hud-row">
+    <button id="btnReconnect" type="button" hidden>Reconnect Spotify for controls</button>
+    <button id="btnEarlier" type="button">Lyrics earlier</button>
+    <span class="offset" id="offsetLabel">In sync</span>
+    <button id="btnLater" type="button">Lyrics later</button>
+    <button id="btnSong" type="button" aria-controls="songSheet" aria-expanded="false">Up next</button>
+    <button id="btnStyle" type="button" aria-controls="styleSheet" aria-expanded="false">Style</button>
+    <button id="btnSignOut" type="button">Sign out</button>
+  </div>
 </div>
+<div id="toast" role="status" hidden></div>
 
 <div id="styleSheet" hidden>
   <div class="sheet" role="dialog" aria-modal="false" aria-labelledby="styleTitle">
@@ -928,6 +1033,20 @@
       <div id="fontGroups"></div>
       <h3>Size</h3>
       <div class="chips" id="sizeChips"></div>
+    </div>
+  </div>
+</div>
+
+<div id="songSheet" hidden>
+  <div class="sheet" role="dialog" aria-modal="false" aria-labelledby="songTitle">
+    <header><h2 id="songTitle">Up next</h2><button id="btnSongDone" type="button">Done</button></header>
+    <div class="sheet-body">
+      <h3>Lyrics</h3>
+      <p id="songLinesNote" class="q-note"></p>
+      <div id="songLines" class="jumps"></div>
+      <div class="q-head"><h3>Queue</h3><button id="btnRefreshQueue" class="small" type="button">Refresh</button></div>
+      <ol id="queueList" class="q-list"></ol>
+      <p id="queueNote" class="q-note"></p>
     </div>
   </div>
 </div>
@@ -957,6 +1076,6 @@
   </svg>
 </button>
 
-<script src="/lyrics/lyrical.js?v=3"></script>
+<script src="/lyrics/lyrical.js?v=4"></script>
 </body>
 </html>

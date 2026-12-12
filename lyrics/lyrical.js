@@ -7,7 +7,11 @@
 // Jio's Spotify developer app. A Client ID is public by design (PKCE has no secret); in Development
 // Mode only accounts listed under User Management in the Spotify dashboard can sign in with it.
 const DEFAULT_CLIENT_ID = 'd30acb6acac8486c9efc2a7b7eae6253';
-const SCOPES = 'user-read-currently-playing user-read-playback-state';
+// Reading what plays, plus (12 Dec) controlling playback and the "Lyrics favourites" playlist. Tokens from
+// before 12 Dec lack the newer scopes: the lyrics keep working and the controls offer "Reconnect Spotify".
+const SCOPES = 'user-read-currently-playing user-read-playback-state user-modify-playback-state ' +
+  'playlist-read-private playlist-modify-private playlist-modify-public';
+const CONTROL_SCOPES = ['user-modify-playback-state', 'playlist-read-private', 'playlist-modify-private'];
 const POLL_PLAYING_MS = 2000;     // how often to re-check Spotify while music plays (finds a seek within 2 s)
 const POLL_PAUSED_MS = 5000;      // while paused
 const POLL_IDLE_MS = 10000;       // nothing playing
@@ -84,12 +88,13 @@ async function tokenRequest(body) {
   }
   return data;
 }
-function saveTokens(data, previousRefresh) {
+function saveTokens(data, previousRefresh, previousScope) {
   const tokens = {
     access: data.access_token,
     // Spotify may rotate the refresh token; keep the old one if none is returned.
     refresh: data.refresh_token || previousRefresh,
     expiresAt: Date.now() + (data.expires_in || 3600) * 1000,
+    scope: data.scope || previousScope || '',   // what Spotify actually granted (space-separated)
   };
   store.set(KEY.tokens, JSON.stringify(tokens));
   return tokens;
@@ -117,7 +122,7 @@ async function accessToken(forceRefresh = false) {
   if (!refreshing) {
     refreshing = tokenRequest({
       grant_type: 'refresh_token', refresh_token: tokens.refresh, client_id: clientId(),
-    }).then((data) => saveTokens(data, tokens.refresh).access)
+    }).then((data) => saveTokens(data, tokens.refresh, tokens.scope).access)
       .catch((err) => {
         if (err.code === 'invalid_grant' || err.code === 'invalid_client') {
           store.del(KEY.tokens);
@@ -1723,6 +1728,16 @@ function scheduleNextLine(view) {
 function render() {
   if (!started || !$('setup').hidden) return;
   const L = player.lyrics;
+  if (songOpen()) refreshSongPanel();
+  // No lyrics, or an instrumental: the song's cover instead (when it has one and it loads).
+  if (player.trackId && (L.kind === 'none' || L.kind === 'instrumental') && showArt(L.kind)) {
+    if (renderedKey !== 'art:' + player.trackId) {
+      setMessage(''); resetStage('message');
+      renderedKey = 'art:' + player.trackId; builtKey = '';
+    }
+    return;
+  }
+  hideArt();
   if (!player.trackId) return setMessage(player.idleMessage || 'Nothing playing on Spotify');
   if (L.kind === 'loading') {
     if (renderedKey !== 'loading:' + player.trackId) { setMessage(''); stage.replaceChildren(); renderedKey = 'loading:' + player.trackId; builtKey = ''; }
@@ -1792,8 +1807,12 @@ async function poll() {
         loadLyrics(item); // LRCLIB was unreachable last time; try again
       }
       player.idleMessage = '';
-      applySample(data, result);
-      if (player.playing) {
+      // An answer from before our own play, pause or seek reached Spotify is ignored; ask again shortly.
+      const held = guardRejects(data, result);
+      if (!held) applySample(data, result);
+      if (held) {
+        next = 500;
+      } else if (player.playing) {
         // Check again shortly after the song should end, so the next song's lyrics appear quickly.
         const remaining = player.durationMs - (positionMs() - offsetMs);
         next = Math.max(800, Math.min(POLL_PLAYING_MS, remaining + 300));
@@ -1802,6 +1821,7 @@ async function poll() {
       } else {
         next = POLL_PAUSED_MS;
       }
+      if (quickPolls > 0) { quickPolls--; next = Math.min(next, 500); }
     }
   } catch (err) {
     if (err.code === 'signed_out') { showSetup('Your Spotify sign-in expired. Please connect again.'); return; }
@@ -1813,6 +1833,7 @@ async function poll() {
     else if (err.code === 'rate_limited') { next = err.waitMs; }
     else { failures++; next = Math.min(60000, 5000 * 2 ** Math.min(failures - 1, 4)); }
   }
+  if (!player.trackId && quickPolls > 0) { quickPolls--; next = Math.min(next, 500); }
   render();   // apply a new clock, track or message now rather than on the next tick
   schedulePoll(next);
 }
@@ -1874,6 +1895,7 @@ function showHud() {
   const kind = { synced: '', plain: ' · lyrics not time-synced', instrumental: ' · instrumental', none: ' · no lyrics' }[player.lyrics.kind] || '';
   $('hudInfo').textContent = player.item ? player.item.name + ' — ' + artists + kind : 'Lyrical';
   $('hud').hidden = false; $('hudInfo').hidden = false;
+  updateControls();
   root.classList.add('show-cursor');
   clearTimeout(hudTimer);
   hudTimer = setTimeout(hideHud, HUD_TIMEOUT_MS);
@@ -2191,6 +2213,7 @@ const chooserOpen = () => !$('styleSheet').hidden;
    frame, so the lyrics never sit under the panel. */
 function openChooser() {
   if (chooserOpen()) return;
+  closeSong();
   Object.keys(FONTS).forEach(loadFont);   // so every preview and font button shows its own typeface
   hideHud();
   $('styleSheet').hidden = false;
@@ -2228,7 +2251,7 @@ $('styleSheet').addEventListener('click', (e) => {
   } else return;
   applyStyle();
 });
-document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && chooserOpen()) closeChooser(); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { closeChooser(); closeSong(); } });
 buildChooser();
 applyStyle();
 
@@ -2239,9 +2262,12 @@ function nudge(ms) {
 }
 // Tap the lyrics to show the controls; tap again to hide them.
 // While the Style panel is open, a tap on the lyrics closes it instead.
-stage.addEventListener('click', () => {
+stage.addEventListener('click', (e) => {
   keepAwake(); refreshFsButton();
   if (chooserOpen()) { closeChooser(); return; }
+  if (songOpen()) { closeSong(); return; }
+  // With the controls showing, a tap on a lyric line other than the current one jumps the song to it.
+  if (!$('hud').hidden && seekToTapped(e.target)) { showHud(); return; }
   if ($('hud').hidden) showHud(); else hideHud();
 });
 // position = progress + offset, so a larger offset makes each line appear earlier.
@@ -2254,9 +2280,352 @@ $('btnSignOut').addEventListener('click', (e) => {
   showSetup('Signed out.');
 });
 
+/* ---------- Spotify controls (12 Dec): play, pause, skip, jump to a line, up next, Lyrics favourites ----------
+   All of these need Spotify Premium and the newer scopes (CONTROL_SCOPES). Spotify only controls a device
+   that is already playing or paused, so with nothing active the calls fail with 404 and say so. */
+function hasControlScopes() {
+  const granted = (store.json(KEY.tokens)?.scope || '').split(' ');
+  return CONTROL_SCOPES.every((s) => granted.includes(s));
+}
+async function spotify(method, path, body, retried = false) {
+  const token = await accessToken();
+  const url = path.startsWith('https://') ? path : 'https://api.spotify.com/v1' + path;
+  const headers = { Authorization: 'Bearer ' + token };
+  if (body) headers['Content-Type'] = 'application/json';
+  const res = await fetch(url, { method, headers, body: body ? JSON.stringify(body) : undefined });
+  if (res.status === 401 && !retried) { await accessToken(true); return spotify(method, path, body, true); }
+  const text = await res.text();
+  let data = null;
+  try { data = text ? JSON.parse(text) : null; } catch { /* the player answers some calls with plain text */ }
+  if (!res.ok) {
+    throw Object.assign(new Error(data?.error?.message || 'Spotify error ' + res.status),
+      { status: res.status, reason: data?.error?.reason || '' });
+  }
+  return data;
+}
+function controlError(err) {
+  if (err.code === 'signed_out') { showSetup('Your Spotify sign-in expired. Please connect again.'); return; }
+  const msg = String(err.message || '');
+  let text = 'Could not reach Spotify. Check the Wi-Fi and try again.';
+  if (err.status === 404) text = 'No active Spotify device. Start playing on a device, then try again.';
+  else if (err.status === 403 && err.reason === 'PREMIUM_REQUIRED') text = 'This needs Spotify Premium.';
+  else if (err.status === 403 && /scope/i.test(msg)) text = 'Reconnect Spotify to allow this (tap Reconnect).';
+  else if (err.status === 403) text = 'Spotify did not allow that: ' + msg;
+  else if (err.status === 429) text = 'Spotify is busy. Try again in a moment.';
+  else if (err.status) text = 'Spotify error ' + err.status + (msg ? ': ' + msg : '');
+  toast(text);
+}
+let toastTimer = null;
+function toast(text) {
+  const el = $('toast');
+  el.textContent = text; el.hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { el.hidden = true; }, 4000);
+}
+
+/* Our own play, pause or seek changes the clock at once. Spotify's next answers can still describe the moment
+   before the command arrived, so for a few seconds answers that disagree with it are ignored (see poll). */
+let cmdGuard = null;
+let quickPolls = 0;   // after a command, ask Spotify every 0.5 s a few times so its effect shows quickly
+function setLocalPlayback(playing, progress) {
+  const now = performance.now();
+  player.playing = playing;
+  clock.samples = []; clock.pending = null; clockFresh = 2;
+  if (playing) { player.progressMs = 0; player.sampledAt = now - progress; }
+  else { player.progressMs = progress; player.sampledAt = 0; }
+  player.clockGen++;
+  cmdGuard = { until: now + 3000, track: player.trackId, playing, start: now - progress, progress };
+  invalidate(); render(); updateControls();
+}
+function guardRejects(data, sample) {
+  if (!cmdGuard) return false;
+  if (performance.now() > cmdGuard.until || !data.item || data.item.id !== cmdGuard.track) { cmdGuard = null; return false; }
+  if (!!data.is_playing !== cmdGuard.playing) return true;
+  const expected = cmdGuard.playing ? (sample.sentAt + sample.receivedAt) / 2 - cmdGuard.start : cmdGuard.progress;
+  if (Math.abs((data.progress_ms || 0) - expected) > 1500) return true;
+  cmdGuard = null;
+  return false;
+}
+function needScopes() {
+  if (hasControlScopes()) return false;
+  toast('Reconnect Spotify once to turn on the controls.');
+  showHud();
+  return true;
+}
+async function togglePlay() {
+  if (needScopes()) return;
+  const wasPlaying = player.playing;
+  if (player.trackId) setLocalPlayback(!wasPlaying, Math.max(0, positionMs() - offsetMs));
+  try {
+    await spotify('PUT', '/me/player/' + (wasPlaying ? 'pause' : 'play'));
+  } catch (err) { cmdGuard = null; controlError(err); }
+  quickPolls = 3; schedulePoll(400);
+}
+async function skip(direction) {
+  if (needScopes()) return;
+  cmdGuard = null;
+  try { await spotify('POST', '/me/player/' + direction); } catch (err) { controlError(err); }
+  quickPolls = 4; schedulePoll(300);
+}
+async function seekTo(progress) {
+  if (needScopes()) return;
+  progress = Math.round(Math.max(0, Math.min(progress, (player.durationMs || Infinity) - 500)));
+  setLocalPlayback(player.playing, progress);
+  try { await spotify('PUT', '/me/player/seek?position_ms=' + progress); }
+  catch (err) { cmdGuard = null; controlError(err); schedulePoll(0); return; }
+  quickPolls = 3; schedulePoll(500);
+}
+// The song position that puts line i on screen: lines show when progress + offset reaches their time.
+const lineProgress = (i) => player.lyrics.lines[i].t - offsetMs + 30;
+/* A tap on the lyrics while the controls show: find the line tapped (by its text, as every style draws lines
+   its own way) and jump there. The current line, or anything that is not a line, returns false. */
+const normLine = (t) => (t || '').replace(/\s+/g, ' ').trim().toLowerCase();
+function seekToTapped(target) {
+  if (player.lyrics.kind !== 'synced') return false;
+  const lines = player.lyrics.lines, view = currentView();
+  for (let el = target; el && el !== stage; el = el.parentElement) {
+    if (el.getAttribute('aria-hidden') === 'true' && el.parentElement !== stage) continue;
+    const text = normLine(el.dataset.full || el.querySelector(':scope > .sr')?.textContent || el.textContent);
+    if (!text) continue;
+    // The nearest line with that text (a chorus repeats: the copy nearest the current line is the one shown).
+    for (let d = 0; d < lines.length; d++) {
+      for (const i of d ? [view.idx - d, view.idx + d] : [view.idx]) {
+        if (i < 0 || i >= lines.length || normLine(lines[i].text || '♪') !== text) continue;
+        if (i === view.idx) return false;
+        seekTo(lineProgress(i));
+        return true;
+      }
+    }
+  }
+  return false;
+}
+
+/* Lyrics favourites: a private playlist of Jio's, found by name (created on first save). Looked up once per
+   visit rather than remembered, so a playlist deleted in Spotify is not written to again. */
+const FAV_NAME = 'Lyrics favourites';
+const fav = { id: null, ids: null, loading: null };
+const apiNext = (page) => page?.next || null;
+async function favPlaylist(create) {
+  if (fav.id) return fav.id;
+  const me = await spotify('GET', '/me');
+  for (let url = '/me/playlists?limit=50', n = 0; url && n < 20; n++) {
+    const page = await spotify('GET', url);
+    const hit = (page?.items || []).find((p) => p && p.name === FAV_NAME && p.owner?.id === me.id);
+    if (hit) { fav.id = hit.id; return fav.id; }
+    url = apiNext(page);
+  }
+  if (!create) return null;
+  const made = await spotify('POST', '/me/playlists', {
+    name: FAV_NAME, public: false, description: 'Songs saved from Lyrical, the lyrics screen.',
+  });
+  fav.id = made.id; fav.ids = fav.ids || new Set();   // a new playlist is empty
+  return fav.id;
+}
+function favIds() {
+  if (fav.ids) return Promise.resolve(fav.ids);
+  if (!fav.loading) {
+    fav.loading = (async () => {
+      const id = await favPlaylist(false);
+      const ids = new Set();
+      if (id) {
+        for (let url = `/playlists/${id}/items?limit=50`, n = 0; url && n < 40; n++) {
+          const page = await spotify('GET', url);
+          for (const x of page?.items || []) { const t = x?.item || x?.track; if (t?.id) ids.add(t.id); }
+          url = apiNext(page);
+        }
+      }
+      fav.ids = ids;
+      return ids;
+    })().finally(() => { fav.loading = null; });
+  }
+  return fav.loading;
+}
+const canSave = (item) => !!item && !item.is_local && /^spotify:track:/.test(item.uri || '');
+async function saveCurrent() {
+  if (needScopes()) return;
+  const item = player.item;
+  if (!canSave(item)) { toast(item ? 'Only Spotify songs can be saved, not local files or podcasts.' : 'Nothing playing to save.'); return; }
+  const btn = $('btnSave');
+  btn.disabled = true;
+  try {
+    const ids = await favIds();
+    if (ids.has(item.id)) toast('Already in ' + FAV_NAME + '.');
+    else {
+      const id = await favPlaylist(true);
+      await spotify('POST', `/playlists/${id}/items`, { uris: [item.uri] });
+      ids.add(item.id);
+      toast('Saved to ' + FAV_NAME + '.');
+    }
+  } catch (err) { controlError(err); }
+  btn.disabled = false;
+  updateControls();
+}
+
+/* The controls' state: play or pause, saved or not, or Reconnect when the sign-in predates the controls. */
+function updateControls() {
+  const ok = hasControlScopes();
+  $('hudPlay').hidden = !ok;
+  $('btnReconnect').hidden = ok;
+  const playing = player.playing && !!player.trackId;
+  $('btnPlay').classList.toggle('is-playing', playing);
+  $('btnPlay').setAttribute('aria-label', playing ? 'Pause' : 'Play');
+  $('btnPlay').title = playing ? 'Pause' : 'Play';
+  const item = player.item, saved = !!(fav.ids && item && fav.ids.has(item.id));
+  const btn = $('btnSave');
+  btn.textContent = saved ? 'In favourites' : 'Save to favourites';
+  btn.setAttribute('aria-pressed', String(saved));
+  btn.classList.toggle('is-saved', saved);
+  if (ok && !fav.ids && !fav.loading && canSave(item)) favIds().then(updateControls, () => {});
+}
+$('hud').addEventListener('click', (e) => e.stopPropagation());
+$('btnPlay').addEventListener('click', () => { showHud(); togglePlay(); });
+$('btnPrev').addEventListener('click', () => { showHud(); skip('previous'); });
+$('btnNext').addEventListener('click', () => { showHud(); skip('next'); });
+$('btnSave').addEventListener('click', () => { showHud(); saveCurrent(); });
+$('btnReconnect').addEventListener('click', () => {
+  startSignIn().catch((err) => toast('Could not start sign-in: ' + err.message));
+});
+
+/* Album art when there are no lyrics (or an instrumental): the cover, large, over a blurred copy of itself. */
+const artFailed = new Set();
+function coverOf(item, small) {
+  const imgs = item?.album?.images || item?.images || item?.show?.images || [];
+  if (!imgs.length) return '';
+  return (small ? imgs[imgs.length - 1] : imgs[0]).url || '';
+}
+function showArt(kind) {
+  const url = coverOf(player.item);
+  if (!url || artFailed.has(url)) { hideArt(); return false; }
+  const art = $('art');
+  const key = url + '|' + kind + '|' + player.trackId;
+  if (art.dataset.key !== key) {
+    art.dataset.key = key;
+    art.querySelectorAll('img').forEach((img) => { img.src = url; });
+    const artists = (player.item?.artists || []).map((a) => a.name).join(', ');
+    $('artNote').textContent = kind === 'instrumental' ? 'Instrumental' : 'No lyrics found';
+    $('artTitle').textContent = player.item?.name || '';
+    $('artArtist').textContent = artists;
+  }
+  if (art.hidden) { art.hidden = false; root.classList.add('has-art'); }
+  return true;
+}
+function hideArt() {
+  const art = $('art');
+  if (art.hidden) return;
+  art.hidden = true; root.classList.remove('has-art');
+}
+$('artCover').addEventListener('error', () => {
+  const url = $('artCover').getAttribute('src');
+  if (!url) return;
+  artFailed.add(url); hideArt(); $('art').dataset.key = '';
+  invalidate(); render();
+});
+
+/* Up next: a panel like Style's (beside the lyrics, which keep playing), with Spotify's queue and every line of
+   the song; tapping a line jumps there. */
+const songOpen = () => !$('songSheet').hidden;
+const song = { key: '', idx: -2, queueAt: 0, queueTrack: null, scrolledAt: -1e9 };
+function openSong() {
+  if (songOpen()) return;
+  closeChooser();
+  hideHud();
+  $('songSheet').hidden = false;
+  root.classList.add('show-cursor', 'panel-open');
+  $('btnSong').setAttribute('aria-expanded', 'true');
+  song.key = ''; song.idx = -2;
+  syncShape(); invalidate(); render();
+  loadQueue();
+  $('btnSongDone').focus({ preventScroll: true });
+}
+function closeSong() {
+  if (!songOpen()) return;
+  const hadFocus = $('songSheet').contains(document.activeElement);
+  $('songSheet').hidden = true;
+  root.classList.remove('show-cursor', 'panel-open');
+  $('btnSong').setAttribute('aria-expanded', 'false');
+  syncShape(); invalidate(); render();
+  if (hadFocus) document.activeElement.blur();
+}
+function itemRow(item, tag = 'li') {
+  const row = document.createElement(tag);
+  row.className = 'q-row';
+  const src = coverOf(item, true);
+  const img = document.createElement(src ? 'img' : 'span');
+  img.className = 'q-art';
+  if (src) { img.src = src; img.alt = ''; img.loading = 'lazy'; }
+  const text = document.createElement('span');
+  text.className = 'q-text';
+  const name = document.createElement('strong');
+  name.textContent = item?.name || 'Unknown';
+  const by = document.createElement('span');
+  by.textContent = (item?.artists || []).map((a) => a.name).join(', ') || item?.show?.name || '';
+  text.append(name, by);
+  row.append(img, text);
+  return row;
+}
+async function loadQueue() {
+  song.queueAt = performance.now(); song.queueTrack = player.trackId;
+  const list = $('queueList'), note = $('queueNote');
+  try {
+    const data = await spotify('GET', '/me/player/queue');
+    const items = (data?.queue || []).filter(Boolean).slice(0, 10);
+    list.replaceChildren(...items.map((it) => itemRow(it)));
+    note.textContent = items.length ? '' : 'Nothing queued.';
+  } catch (err) {
+    list.replaceChildren();
+    note.textContent = err.status === 404 || !player.trackId ? 'Nothing playing.' : 'Could not load the queue.';
+    if (err.code === 'signed_out') controlError(err);
+  }
+}
+function refreshSongPanel() {
+  const L = player.lyrics;
+  // A new song: the queue has moved on as well.
+  if (song.queueTrack !== player.trackId && performance.now() - song.queueAt > 1500) loadQueue();
+  const key = [player.trackId, L.kind, L.lines?.length || 0, offsetMs].join('|');
+  const box = $('songLines'), note = $('songLinesNote');
+  if (key !== song.key) {
+    song.key = key; song.idx = -2;
+    const lines = L.kind === 'synced' || L.kind === 'plain' ? L.lines : [];
+    box.replaceChildren(...lines.map((ln, i) => {
+      const b = document.createElement(L.kind === 'synced' ? 'button' : 'p');
+      b.className = 'jump';
+      b.textContent = ln.text || '♪';
+      if (L.kind === 'synced') { b.type = 'button'; b.dataset.line = String(i); }
+      return b;
+    }));
+    note.textContent = L.kind === 'synced' ? 'Tap a line to jump to it.' :
+      L.kind === 'plain' ? 'These lyrics are not timed, so they cannot jump to a line.' :
+      L.kind === 'loading' ? 'Finding the lyrics…' : L.kind === 'instrumental' ? 'Instrumental.' : 'No lyrics for this song.';
+  }
+  if (L.kind !== 'synced') return;
+  const idx = currentView().idx;
+  if (idx === song.idx) return;
+  box.querySelector('[aria-current]')?.removeAttribute('aria-current');
+  const cur = box.children[idx];
+  if (cur) {
+    cur.setAttribute('aria-current', 'true');
+    // Keep the current line in view, unless the list was scrolled by hand in the last few seconds.
+    const first = song.idx === -2;
+    if (first || performance.now() - song.scrolledAt > 5000) {
+      // Scroll the list itself (not the panel), with the current line in the middle.
+      box.scrollTo({ top: cur.offsetTop - box.clientHeight / 2 + cur.offsetHeight / 2, behavior: first || reducedMotion.matches ? 'instant' : 'smooth' });
+    }
+  }
+  song.idx = idx;
+}
+$('btnSong').addEventListener('click', (e) => { e.stopPropagation(); openSong(); });
+$('btnSongDone').addEventListener('click', (e) => { e.stopPropagation(); closeSong(); });
+$('songSheet').addEventListener('click', (e) => {
+  e.stopPropagation();
+  const b = e.target.closest('button[data-line]');
+  if (b && player.lyrics.kind === 'synced') seekTo(lineProgress(Number(b.dataset.line)));
+});
+['wheel', 'touchmove'].forEach((t) => $('songSheet').addEventListener(t, () => { song.scrolledAt = performance.now(); }, { passive: true }));
+$('btnRefreshQueue').addEventListener('click', (e) => { e.stopPropagation(); loadQueue(); });
+
 /* ---------- Set-up screen ---------- */
 function showSetup(errorText = '') {
-  closeChooser();
+  closeChooser(); closeSong(); hideArt();
   clearTimeout(pollTimer);
   stage.replaceChildren(); setMessage('');
   hideHud();
