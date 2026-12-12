@@ -457,3 +457,29 @@ footer {
     animation-delay: 0ms !important;
   }
 }
+
+/* === SEARCH BUTTON (command palette hint; the button is added by shared.js, the palette lives in palette.js) === */
+.nav-end { min-width: 128px; justify-content: flex-end; }   /* room held for the button, so the menu never shifts */
+.nav-search {
+  display: inline-flex; align-items: center; gap: 8px;
+  height: 36px; padding: 0 8px 0 10px;
+  border: 1px solid var(--line-2); border-radius: var(--radius-pill);
+  font-size: var(--t-xs); color: var(--muted);
+  transition: color .18s, background-color .18s, border-color .18s;
+}
+.nav-search:hover { color: var(--ink); background: var(--panel); border-color: var(--line-strong); }
+.nav-search svg { width: 15px; height: 15px; flex: none; }
+.nav-search kbd {
+  font: inherit; font-size: 12px; line-height: 1; color: var(--dim);
+  padding: 3px 5px; border-radius: var(--radius-chip); background: var(--panel-2);
+}
+@media (max-width: 1080px) {
+  .nav-end { min-width: 76px; }
+  .nav-search-label { display: none; }
+}
+@media (max-width: 820px), (hover: none) {
+  .nav-end { min-width: 0; }
+  .nav-search { width: 40px; height: 40px; padding: 0; justify-content: center; border-color: transparent; color: var(--ink); }
+  .nav-search svg { width: 19px; height: 19px; }
+  .nav-search kbd, .nav-search-label { display: none; }
+}

@@ -150,3 +150,41 @@
   }
   if (document.readyState === 'complete') load(); else window.addEventListener('load', load);
 })();
+
+/* Command palette: Ctrl+K / Cmd+K, or the Search button added to the nav, jumps to any page, post or case.
+   Only this small hook loads with the page; palette.js is fetched on first use (or on hover, to feel instant). */
+(function () {
+  'use strict';
+  var end = document.querySelector('.nav-end');
+  var mac = /Mac|iPhone|iPad|iPod/.test(navigator.platform || navigator.userAgent);
+  var loading = null;
+  function load() {
+    if (window.sitePalette) return Promise.resolve();
+    if (!loading) loading = new Promise(function (ok, fail) {
+      var s = document.createElement('script'); s.src = '/palette.js'; s.async = true;
+      s.onload = ok; s.onerror = function () { loading = null; fail(); };
+      document.head.appendChild(s);
+    });
+    return loading;
+  }
+  function open() { load().then(function () { window.sitePalette.open(); }, function () { location.href = '/writing'; }); }
+  if (end) {
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = 'nav-search';
+    b.setAttribute('aria-label', 'Search the site');
+    b.setAttribute('aria-haspopup', 'dialog');
+    b.setAttribute('aria-keyshortcuts', mac ? 'Meta+K' : 'Control+K');
+    b.innerHTML = '<svg viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="8.5" cy="8.5" r="5.5"/><path d="m13 13 4 4"/></svg>' +
+      '<span class="nav-search-label" aria-hidden="true">Search</span><kbd aria-hidden="true">' + (mac ? '⌘K' : 'Ctrl K') + '</kbd>';
+    b.addEventListener('click', open);
+    b.addEventListener('pointerenter', load, { once: true });
+    b.addEventListener('focus', load, { once: true });
+    end.insertBefore(b, end.firstChild);
+  }
+  document.addEventListener('keydown', function (e) {
+    if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && (e.key === 'k' || e.key === 'K')) {
+      e.preventDefault();
+      if (window.sitePalette) window.sitePalette.toggle(); else open();
+    }
+  });
+})();
