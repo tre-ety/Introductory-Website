@@ -25,7 +25,7 @@
 {"@type":"WebSite","@id":"https://jiomiguelong.uk/#website","url":"https://jiomiguelong.uk/","name":"Jio Miguel Ong","about":{"@id":"https://jiomiguelong.uk/#person"},"inLanguage":"en-GB"}
 ]}
 </script>
-<link rel="preload" href="/assets/fonts/bricolage-grotesque-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/bricolage-grotesque-core.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="shared.css">
 <style>
 
@@ -313,10 +313,10 @@
       <a href="#contact" class="btn btn-lead">Get in touch</a>
     </div>
     <figure class="reel" aria-label="Photography reel">
-      <img class="on" src="photos/web/dsc_0597.jpg" srcset="photos/reel/dsc_0597-640.webp 640w, photos/reel/dsc_0597-1024.webp 1024w, photos/reel/dsc_0597-1600.webp 1600w, photos/reel/dsc_0597-1800.webp 1800w" sizes="(min-width: 1200px) 1136px, 92vw" alt="Greylag goose" width="1800" height="1200" fetchpriority="high">
-      <img data-src="photos/web/dsc_1262.jpg" data-srcset="photos/reel/dsc_1262-640.webp 640w, photos/reel/dsc_1262-1024.webp 1024w, photos/reel/dsc_1262-1600.webp 1600w, photos/reel/dsc_1262-1800.webp 1800w" sizes="(min-width: 1200px) 1136px, 92vw" alt="Blue-grey pigeon with a red eye, half-hidden among large leaves" width="1800" height="1200">
-      <img data-src="photos/web/dsc_0652.jpg" data-srcset="photos/reel/dsc_0652-640.webp 640w, photos/reel/dsc_0652-1024.webp 1024w, photos/reel/dsc_0652-1600.webp 1600w, photos/reel/dsc_0652-1800.webp 1800w" sizes="(min-width: 1200px) 1136px, 92vw" alt="Honeybee" width="1800" height="1200">
-      <img data-src="photos/web/dsc_0699.jpg" data-srcset="photos/reel/dsc_0699-640.webp 640w, photos/reel/dsc_0699-1024.webp 1024w, photos/reel/dsc_0699-1600.webp 1600w, photos/reel/dsc_0699-1800.webp 1800w" sizes="(min-width: 1200px) 1136px, 92vw" alt="Pink camellia flower resting on a glossy leaf" width="1800" height="1200">
+      <img class="on" src="photos/web/dsc_0597.jpg" srcset="photos/reel/dsc_0597-640.webp 640w, photos/reel/dsc_0597-768.webp 768w, photos/reel/dsc_0597-1024.webp 1024w, photos/reel/dsc_0597-1600.webp 1600w, photos/reel/dsc_0597-1800.webp 1800w" sizes="(min-width: 1200px) 1136px, 92vw" alt="Greylag goose" width="1800" height="1200" fetchpriority="high">
+      <img data-src="photos/web/dsc_1262.jpg" data-srcset="photos/reel/dsc_1262-640.webp 640w, photos/reel/dsc_1262-768.webp 768w, photos/reel/dsc_1262-1024.webp 1024w, photos/reel/dsc_1262-1600.webp 1600w, photos/reel/dsc_1262-1800.webp 1800w" sizes="(min-width: 1200px) 1136px, 92vw" alt="Blue-grey pigeon with a red eye, half-hidden among large leaves" width="1800" height="1200">
+      <img data-src="photos/web/dsc_0652.jpg" data-srcset="photos/reel/dsc_0652-640.webp 640w, photos/reel/dsc_0652-768.webp 768w, photos/reel/dsc_0652-1024.webp 1024w, photos/reel/dsc_0652-1600.webp 1600w, photos/reel/dsc_0652-1800.webp 1800w" sizes="(min-width: 1200px) 1136px, 92vw" alt="Honeybee" width="1800" height="1200">
+      <img data-src="photos/web/dsc_0699.jpg" data-srcset="photos/reel/dsc_0699-640.webp 640w, photos/reel/dsc_0699-768.webp 768w, photos/reel/dsc_0699-1024.webp 1024w, photos/reel/dsc_0699-1600.webp 1600w, photos/reel/dsc_0699-1800.webp 1800w" sizes="(min-width: 1200px) 1136px, 92vw" alt="Pink camellia flower resting on a glossy leaf" width="1800" height="1200">
       <figcaption class="reel-bar">
         <span class="reel-cap"><span class="reel-now">Greylag goose</span>. Shot on a Nikon Z50. <a href="/photography">See the gallery</a></span>
         <span class="reel-dots" hidden>
@@ -652,12 +652,16 @@
       ctx.clearRect(0, 0, W, H); ctx.lineCap = 'round'; ctx.lineWidth = 2;
       var end = heroEnd || H, calm = Math.max(0.3, Math.min(1, 1 - 0.7 * (window.scrollY - end * 0.4) / (end * 0.6)));
       for (var i = 0; i < dots.length; i++) {
-        var d = dots[i], f = d.inf, sp = Math.hypot(d.vx, d.vy) || 1;
+        var d = dots[i], f = d.inf, sp = Math.sqrt(d.vx * d.vx + d.vy * d.vy) || 1;
         /* blend the speck's own heading with its direction of travel, so ringed specks point round the ring */
-        var hx = Math.cos(d.a) * (1 - f) + d.vx / sp * f, hy = Math.sin(d.a) * (1 - f) + d.vy / sp * f, hl0 = Math.hypot(hx, hy) || 1;
+        var hx = Math.cos(d.a) * (1 - f) + d.vx / sp * f, hy = Math.sin(d.a) * (1 - f) + d.vy / sp * f, hl0 = Math.sqrt(hx * hx + hy * hy) || 1;
         var hl = d.len * (1 + f * 0.5) / 2, dx = hx / hl0 * hl, dy = hy / hl0 * hl;
-        var r = Math.round(d.rest[0] + (d.c[0] - d.rest[0]) * f), g = Math.round(d.rest[1] + (d.c[1] - d.rest[1]) * f), b = Math.round(d.rest[2] + (d.c[2] - d.rest[2]) * f);
-        ctx.strokeStyle = 'rgb(' + r + ',' + g + ',' + b + ')';
+        /* most specks are at rest (f = 0): reuse their colour string rather than build one per speck per frame */
+        if (f < 0.002) ctx.strokeStyle = d.rs || (d.rs = 'rgb(' + d.rest[0] + ',' + d.rest[1] + ',' + d.rest[2] + ')');
+        else {
+          var r = Math.round(d.rest[0] + (d.c[0] - d.rest[0]) * f), g = Math.round(d.rest[1] + (d.c[1] - d.rest[1]) * f), b = Math.round(d.rest[2] + (d.c[2] - d.rest[2]) * f);
+          ctx.strokeStyle = 'rgb(' + r + ',' + g + ',' + b + ')';
+        }
         ctx.globalAlpha = d.o * calm + (0.9 - d.o * calm) * f;
         ctx.beginPath(); ctx.moveTo(d.x - dx, d.y - dy); ctx.lineTo(d.x + dx, d.y + dy); ctx.stroke();
       }
@@ -671,8 +675,9 @@
         d.vx += (Math.sin(t * 0.4 + d.ph) * 0.12 - d.vx) * 0.03;
         d.vy += (-d.up - d.vy) * 0.03;
         if (P.k > 0.002) {
-          var ex = d.x - P.x, ey = d.y - P.y, dist = Math.hypot(ex, ey);
-          if (dist < ROUT && dist > 0.01) {
+          var ex = d.x - P.x, ey = d.y - P.y, dq = ex * ex + ey * ey;
+          if (dq < ROUT * ROUT && dq > 0.0001) {
+            var dist = Math.sqrt(dq);
             var s = 1 - dist / ROUT, ux = ex / dist, uy = ey / dist;
             w = P.k * s * s * (3 - 2 * s);
             /* a spring towards the ring's radius, a steady sideways push to turn it, and extra damping */
@@ -706,7 +711,8 @@
       document.addEventListener('mouseout', function (e) { if (!e.relatedTarget) release(); });
       window.addEventListener('blur', release);
       document.addEventListener('visibilitychange', start);
-      start();
+      /* the first frame is drawn above; the drift starts once the page has loaded, so it never competes with loading */
+      if (document.readyState === 'complete') start(); else window.addEventListener('load', function () { setTimeout(start, 0); }, { once: true });
       movers.push({ moving: function () { return !held; }, set: function (on) { held = !on; start(); } });
     }
     window.addEventListener('resize', function () { size(); measureHero(); if (!running) draw(); });

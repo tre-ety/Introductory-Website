@@ -12,10 +12,17 @@
   src: url(/assets/fonts/bricolage-grotesque-latin-ext.woff2) format('woff2');
   unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
+/* Core: the characters the pages actually use (ASCII plus a few marks), preloaded on every page. The rest of
+   Latin-1 loads only if a page (or a Spotify title) needs it. Lyrical keeps the whole latin file. */
 @font-face {
   font-family: 'Bricolage Grotesque'; font-style: normal; font-weight: 200 800; font-stretch: 75% 100%; font-display: swap;
-  src: url(/assets/fonts/bricolage-grotesque-latin.woff2) format('woff2');
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+  src: url(/assets/fonts/bricolage-grotesque-core.woff2) format('woff2');
+  unicode-range: U+0020-007E, U+00A0, U+00A3, U+00A9, U+00B7, U+00D7, U+00E9, U+2013-2014, U+2018-2019, U+201C-201D, U+2022, U+2026, U+20AC, U+2122;
+}
+@font-face {
+  font-family: 'Bricolage Grotesque'; font-style: normal; font-weight: 200 800; font-stretch: 75% 100%; font-display: swap;
+  src: url(/assets/fonts/bricolage-grotesque-latin-rest.woff2) format('woff2');
+  unicode-range: U+00A1-00A2, U+00A5-00A8, U+00AA-00AC, U+00AE-00B6, U+00B8-00D6, U+00D8-00E8, U+00EA-00FF, U+0102, U+0131, U+0152-0153, U+02C6, U+02DA, U+02DC, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+2002, U+2009, U+200B, U+201A, U+201E, U+2032-2033, U+2039-203A, U+2044, U+2191, U+2193, U+2212;
 }
 
 :root {

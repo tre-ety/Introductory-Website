@@ -14,7 +14,13 @@ resized copies and one line in photography.html.
       {file:"red-fox.jpg",alt:"Red fox crossing a path in Richmond Park"},
    The alt text is what screen readers announce, so describe the photo.
 
-3. Every sixth photo is shown as a large tile. Keep the total number of
+3. Make the WebP copies the page actually shows (smaller and sharper per byte):
+      python _not-for-repo/tools/photo_webp.py
+   This writes photos/gallery/NAME-480/960/1200/1800.webp from photos/web.
+   If you skip it, the photo still appears (the page falls back to the
+   JPEGs), it just loads more slowly.
+
+4. Every sixth photo is shown as a large tile. Keep the total number of
    photos a multiple of three, otherwise the grid ends with a gap.
 
 Original camera files do not belong in this folder; keep them outside the

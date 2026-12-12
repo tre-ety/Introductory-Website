@@ -15,7 +15,7 @@
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 <link rel="canonical" href="https://jiomiguelong.uk/photography">
-<link rel="preload" href="/assets/fonts/bricolage-grotesque-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/bricolage-grotesque-core.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="shared.css">
 <style>
   .gear {
@@ -155,7 +155,7 @@
         <div><dt>Lens</dt><dd>NIKKOR Z DX 16–50mm f/3.5–6.3 VR</dd></div>
       </dl>
     </div></div>
-    <img class="opener-photo" src="photos/web/dsc_0699.jpg" srcset="photos/reel/dsc_0699-640.webp 640w, photos/reel/dsc_0699-1024.webp 1024w, photos/reel/dsc_0699-1600.webp 1600w" sizes="(max-width: 820px) 100vw, max(42vw, 840px)" alt="Pink camellia flower resting on a glossy leaf" width="1800" height="1200" style="object-position: 46% 50%" fetchpriority="high">
+    <img class="opener-photo" src="photos/web/dsc_0699.jpg" srcset="photos/reel/dsc_0699-640.webp 640w, photos/reel/dsc_0699-768.webp 768w, photos/reel/dsc_0699-1024.webp 1024w, photos/reel/dsc_0699-1600.webp 1600w" sizes="(max-width: 820px) 100vw, max(42vw, 840px)" alt="Pink camellia flower resting on a glossy leaf" width="1800" height="1200" style="object-position: 46% 50%" fetchpriority="high">
   </header>
 
   <div class="shell">
@@ -213,7 +213,12 @@
         btn.type = 'button';
         btn.setAttribute('aria-label', p.alt + ', photo ' + (i + 1) + ' of ' + list.length);
         var big = i % 6 === 0;
-        btn.innerHTML = '<img loading="' + (i < 6 ? 'eager' : 'lazy') + '"' + (i === 0 ? ' fetchpriority="high"' : '') + ' src="photos/thumbs/' + p.file + '" alt="' + p.alt + '" width="' + (big ? 900 : 420) + '" height="' + (big ? 600 : 280) + '"><span class="photo-cap" aria-hidden="true">' + p.alt + '</span>';
+        /* WebP copies sized to the tile (photos/gallery, made by photo_webp.py); a photo without them falls back to its JPEG.
+           Only the first row loads straight away, so the opener photo above keeps the bandwidth. */
+        var stem = 'photos/gallery/' + p.file.replace(/\.jpg$/, '');
+        btn.innerHTML = '<img loading="' + (i < 3 ? 'eager' : 'lazy') + '" decoding="async" src="' + stem + '-960.webp" srcset="' + stem + '-480.webp 480w, ' + stem + '-960.webp 960w" sizes="' + (big ? '(max-width: 820px) 92vw, 760px' : '(max-width: 820px) 46vw, 380px') + '" alt="' + p.alt + '" width="' + (big ? 900 : 420) + '" height="' + (big ? 600 : 280) + '"><span class="photo-cap" aria-hidden="true">' + p.alt + '</span>';
+        var im = btn.firstChild;
+        im.addEventListener('error', function () { if (im.srcset) { im.removeAttribute('srcset'); im.src = 'photos/thumbs/' + p.file; } }, { once: true });
         btn.addEventListener('click', function () { openLightbox(i); });
         gallery.appendChild(btn);
       });
@@ -303,7 +308,14 @@ function visible() {
 }
 function showLb() {
   var p = photos[lbIndex], vis = visible();
-  lbImg.src = 'photos/web/' + p.file;
+  var stem = 'photos/gallery/' + p.file.replace(/\.jpg$/, '');
+  lbImg.onerror = function () { lbImg.onerror = null; lbImg.removeAttribute('srcset'); lbImg.src = 'photos/web/' + p.file; };
+  lbImg.srcset = stem + '-1200.webp 1200w, ' + stem + '-1800.webp 1800w';
+  lbImg.sizes = '100vw';
+  lbImg.src = stem + '-1800.webp';
+  /* warm the next photo so stepping through feels instant */
+  var nx = vis[(vis.indexOf(lbIndex) + 1) % vis.length];
+  if (nx !== undefined) { var pre = new Image(); pre.sizes = '100vw'; pre.srcset = 'photos/gallery/' + photos[nx].file.replace(/\.jpg$/, '') + '-1200.webp 1200w, photos/gallery/' + photos[nx].file.replace(/\.jpg$/, '') + '-1800.webp 1800w'; }
   lbImg.alt = p.alt;
   document.getElementById('lbCap').textContent = p.alt;
   lbCount.textContent = (vis.indexOf(lbIndex) + 1) + ' / ' + vis.length;
