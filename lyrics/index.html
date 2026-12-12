@@ -708,7 +708,7 @@
 
   /* Style panel: a side panel (bottom panel on a portrait window) beside the lyrics, which shrink into
      the space left and show every choice live. Stays open until Done, a tap on the lyrics, or Escape. */
-  :root { --panel-w: clamp(340px, 34vw, 460px); --panel-h: clamp(300px, 46vh, 620px); }
+  :root { --panel-w: clamp(360px, 37vw, 460px); --panel-h: clamp(300px, 52vh, 700px); }
   html.panel-open { --panel-right: var(--panel-w); }
   @media (orientation: portrait) {
     html.panel-open { --panel-right: 0px; --panel-bottom: var(--panel-h); }
@@ -745,13 +745,28 @@
     display: flex; flex-direction: column; text-align: left; font-size: 14px;
   }
   .tile[aria-pressed="true"] { outline: 3px solid #EDB183; outline-offset: 2px; }
-  .tile-name { padding: 7px 10px 8px; font-weight: 700; font-size: 14px; }
+  /* Name bar: 48 px tall, the name on the left, the favourite star (its own button) on the right */
+  .tile-name {
+    display: flex; align-items: center; gap: 6px; min-height: 48px; padding: 6px 50px 6px 12px;
+    font-weight: 700; font-size: 15px; line-height: 1.2;
+  }
+  .tile[aria-pressed="true"] .tile-name { background: #EDB183; color: #0D0B0A; }
+  .tile[aria-pressed="true"] .tile-name::before {   /* a tick as well as colour, for the one in use */
+    content: ""; flex: none; width: 14px; height: 8px; margin: -4px 2px 0 0;
+    border: solid currentColor; border-width: 0 0 2.5px 2.5px; rotate: -45deg;
+  }
+  .tile { position: relative; }
+  .tile:has(.own) .tile-art[data-layout="font"] { padding-top: 28px; }   /* sample clear of the badge */
+  .tile .own {
+    position: absolute; top: 6px; left: 6px; z-index: 1; padding: 3px 8px; border-radius: 999px;
+    background: rgba(13, 11, 10, 0.86); color: #FBFBFA; font-size: 12px; font-weight: 700; box-shadow: 0 0 0 1px rgba(251, 251, 250, 0.35);
+  }
   .tile-art {
     --rule: 13px; --band: 4px;
-    /* the top 32px is kept clear for the favourite star */
-    position: relative; height: 124px; overflow: hidden;
+    /* the favourite star sits in the name bar below, so the whole preview is free */
+    position: relative; height: 100px; overflow: hidden;
     display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 3px;
-    padding: 32px 10px 8px; text-align: center;
+    padding: 8px 10px 8px; text-align: center;
     background: var(--surface), var(--bg);
     font-family: var(--line-font); font-weight: var(--line-weight); font-stretch: var(--line-stretch);
     letter-spacing: var(--line-tracking); text-transform: var(--case); line-height: 1.15;
@@ -778,7 +793,7 @@
   .tile-art[data-layout="spotlight"] .n { color: var(--cur); opacity: 0.55; }
   .tile-art[data-layout="credits"] .p, .tile-art[data-layout="credits"] .n { color: var(--cur); opacity: 0.36; }
   .tile-art[data-layout="credits"] .c { font-size: calc(13px * var(--font-fit)); }
-  .tile-art[data-layout="typewriter"] { justify-content: flex-start; padding-top: 38px; }
+  .tile-art[data-layout="typewriter"] { justify-content: flex-start; padding-top: 14px; }
   .tile-art[data-layout="typewriter"] .n { display: none; }
   .tile-art[data-layout="poster"] .p { display: none; }
   .tile-art[data-layout="poster"] .c { font-size: calc(25px * var(--font-fit)); line-height: 0.95; white-space: normal; }
@@ -836,7 +851,7 @@
   .tile-art[data-layout="labelmaker"] .p, .tile-art[data-layout="labelmaker"] .n,
   .tile-art[data-layout="echo"] .p, .tile-art[data-layout="comic"] .p { display: none; }
   .tile-art[data-layout="sticker"] .c { font-size: calc(23px * var(--font-fit)); white-space: normal; overflow: visible; rotate: -4deg; }
-  .tile-art[data-layout="comic"] { justify-content: flex-start; padding-top: 36px; }
+  .tile-art[data-layout="comic"] { justify-content: flex-start; padding-top: 12px; }
   .tile-art[data-layout="comic"] .c {
     position: relative; overflow: visible; white-space: normal; max-width: 86%;
     font-size: calc(12px * var(--font-fit)); line-height: 1.1; padding: 7px 14px 8px;
@@ -878,12 +893,12 @@
   .tile-art[data-layout="echo"] .m { position: relative; }
   .tile-art[data-layout="echo"] .n { font-size: calc(8px * var(--font-fit)); margin-top: 4px; }
   .tile-art[data-layout="stickynotes"] .p, .tile-art[data-layout="stickynotes"] .n {
-    position: absolute; top: 40px; width: 62px; height: 62px; padding: 6px; white-space: normal;
+    position: absolute; top: 16px; width: 62px; height: 62px; padding: 6px; white-space: normal;
     font-size: 8px; color: #0D0B0A; -webkit-text-fill-color: #0D0B0A; text-shadow: none;
     box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3); filter: brightness(0.8);
   }
   .tile-art[data-layout="stickynotes"] .p { left: calc(50% - 52px); background: var(--note-b); rotate: -8deg; }
-  .tile-art[data-layout="stickynotes"] .n { left: calc(50% - 6px); top: 35px; background: var(--note-c); rotate: 7deg; }
+  .tile-art[data-layout="stickynotes"] .n { left: calc(50% - 6px); top: 11px; background: var(--note-c); rotate: 7deg; }
   .tile-art[data-layout="stickynotes"] .c {
     position: relative; z-index: 1; width: 70px; height: 70px; margin-top: 10px; padding: 6px; white-space: normal;
     display: flex; align-items: center; justify-content: center; background: var(--note-a); rotate: 2.5deg;
@@ -893,7 +908,7 @@
   /* Font tiles: a sample line in each font, in the colours of the style now selected */
   .sheet h4 { font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: #8a8a8a; margin: 14px 0 8px; font-weight: 700; }
   .tiles.fonts { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
-  .tile-art[data-layout="font"] { height: 96px; padding: 34px 10px 8px; }   /* top band clear for the star */
+  .tile-art[data-layout="font"] { height: 72px; padding: 10px 10px 8px; }
   .tile-art[data-layout="font"] .c {
     font-size: calc(18px * var(--font-fit)); line-height: min(var(--line-leading), 1.3);
     white-space: normal; text-wrap: balance; overflow: visible;
@@ -911,15 +926,15 @@
   .card { position: relative; display: flex; min-width: 0; }
   .card > .tile { flex: 1 1 auto; min-width: 0; }
   .fav {
-    position: absolute; top: 0; right: 0; z-index: 1; width: 44px; height: 44px; padding: 0;
-    border-radius: 0 14px 0 14px; background: none; color: #FBFBFA;
+    position: absolute; bottom: 0; right: 0; z-index: 1; width: 48px; height: 48px; padding: 0;
+    border-radius: 14px 0 14px 0; background: none; color: #FBFBFA;
   }
   .fav::before {
-    content: ""; position: absolute; top: 5px; right: 5px; width: 26px; height: 26px; border-radius: 50%;
+    content: ""; position: absolute; top: 11px; right: 11px; width: 26px; height: 26px; border-radius: 50%;
     background: rgba(13, 11, 10, 0.82); box-shadow: 0 0 0 1.5px rgba(251, 251, 250, 0.6);
   }
   .fav svg {
-    position: absolute; top: 9px; right: 9px; width: 18px; height: 18px;
+    position: absolute; top: 15px; right: 15px; width: 18px; height: 18px;
     fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linejoin: round;
   }
   .fav[aria-pressed="true"] { color: #EDB183; }
@@ -929,7 +944,80 @@
   .chips { display: flex; flex-wrap: wrap; gap: 8px; }
   .chips button { padding: 9px 15px; background: #3a3a3a; color: #fff; font-size: 17px; }
   .chips button[aria-pressed="true"] { background: #EDB183; color: #0D0B0A; }
-  .signout { background: transparent; color: #F0A0A7; box-shadow: inset 0 0 0 1.5px rgba(240, 160, 167, 0.5); padding: 10px 18px; font-size: 15px; }
+  .signout { background: transparent; color: #F0A0A7; box-shadow: inset 0 0 0 1.5px rgba(240, 160, 167, 0.5); min-height: 48px; padding: 10px 20px; font-size: 16px; }
+
+  /* ---------- Style panel layout (redesigned 12 Dec) ----------
+     Header: title, a one-line summary of what is in use, Done. Then three tabs (Styles, Fonts, Size) so
+     each part is one tap away instead of 65 cards down. Inside Styles and Fonts a sticky row of group
+     chips jumps to a group. Every control is at least 48 px tall. */
+  #styleSheet .sheet header { padding: 10px 12px 8px 20px; border-bottom: 0; }
+  #styleSheet .sheet-title { min-width: 0; }
+  #styleSheet .sheet h2 { font-size: 22px; line-height: 1.15; }
+  #styleSheet .summary {
+    margin: 2px 0 0; font-size: 14px; color: #b9b9b9; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  #styleSheet .summary b { color: #EDB183; font-weight: 700; }
+  #styleSheet header button { min-height: 48px; padding: 10px 24px; }
+  .tabs {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin: 0 16px 0 20px; padding: 4px;
+    background: #232323; border-radius: 14px;
+  }
+  .tabs button {
+    min-height: 48px; padding: 8px 6px; border-radius: 10px; background: transparent; color: #d0d0d0; font-size: 16px;
+  }
+  .tabs button[aria-selected="true"] { background: #FBFBFA; color: #0D0B0A; }
+  .tabs button:focus-visible { outline: 3px solid #EDB183; outline-offset: 1px; }
+  #styleSheet .sheet-body { padding: 0 16px 24px 20px; margin-top: 10px; border-top: 1px solid #2a2a2a; }
+  .tab-panel[hidden] { display: none; }
+  /* group chips: stay at the top of the list while scrolling */
+  .jumps-bar {
+    position: sticky; top: 0; z-index: 2;
+    margin: 0 -16px 0 -20px; padding: 10px 0 10px 20px; background: #161616; box-shadow: 0 1px 0 #2a2a2a;
+  }
+  .jumps-row {
+    display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding-right: 28px;
+    /* a fade at the right edge says there are more chips to swipe to */
+    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 32px), transparent);
+    mask-image: linear-gradient(to right, #000 calc(100% - 32px), transparent);
+  }
+  .jumps-row::-webkit-scrollbar { display: none; }
+  .jumps-bar button {
+    flex: none; min-height: 48px; padding: 8px 16px; background: #2b2b2b; color: #eee; font-size: 15px; font-weight: 700;
+  }
+  .jumps-bar button[aria-current="true"] { background: #3d3d3d; box-shadow: inset 0 0 0 2px #EDB183; }
+  .jumps-bar .n { font-weight: 600; color: #a8a8a8; margin-left: 4px; }
+  /* group headings: name and count, clear of the sticky chips when jumped to */
+  #styleSheet .grp {
+    display: flex; align-items: baseline; gap: 8px; scroll-margin-top: 76px;
+    margin: 20px 0 10px; font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase; color: #b0b0b0; font-weight: 700;
+  }
+  #styleSheet .grp .n { letter-spacing: 0; text-transform: none; font-weight: 600; color: #8a8a8a; }
+  #styleSheet .fav-block .grp { color: #EDB183; }
+  .font-reset {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    margin: 14px 0 4px; padding: 10px 12px 10px 14px; border-radius: 14px; background: #232323;
+  }
+  .font-reset[hidden] { display: none; }
+  .font-reset p { margin: 0; font-size: 14px; color: #cfcfcf; line-height: 1.35; }
+  .font-reset button { min-height: 48px; font-size: 15px; padding: 10px 18px; }
+  /* Size: one big four-way control, each step showing its own size */
+  #panel-size h3 { margin: 20px 0 10px; }
+  .size-pick { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .size-pick button {
+    min-height: 76px; border-radius: 14px; background: #2b2b2b; color: #eee;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 8px 4px;
+  }
+  .size-pick .aa { font-weight: 800; line-height: 1; }
+  .size-pick .lbl { font-size: 13px; font-weight: 600; color: inherit; opacity: 0.8; }
+  .size-pick button[aria-pressed="true"] { background: #EDB183; color: #0D0B0A; }
+  .size-pick button:focus-visible { outline: 3px solid #FBFBFA; outline-offset: 2px; }
+  #styleSheet .hint { margin: 10px 0 0; font-size: 14px; color: #a8a8a8; line-height: 1.4; }
+  .account { margin-top: 28px; padding-top: 4px; border-top: 1px solid #2a2a2a; }
+  .account .signout { margin-top: 14px; }
+  @media (orientation: portrait) {
+    #styleSheet .sheet header { padding-top: 8px; }
+    .tabs { margin-right: 20px; }
+  }
 
   #toast {
     position: fixed; z-index: 9; left: 50%; top: max(70px, 9vh); transform: translateX(-50%);
@@ -1075,15 +1163,41 @@
 
 <div id="styleSheet" hidden>
   <div class="sheet" role="dialog" aria-modal="false" aria-labelledby="styleTitle">
-    <header><h2 id="styleTitle">Style</h2><button id="btnStyleDone" type="button">Done</button></header>
+    <header>
+      <div class="sheet-title">
+        <h2 id="styleTitle">Style</h2>
+        <p id="styleSummary" class="summary" aria-live="polite"></p>
+      </div>
+      <button id="btnStyleDone" type="button">Done</button>
+    </header>
+    <div class="tabs" role="tablist" aria-label="Style settings">
+      <button id="tab-styles" type="button" role="tab" aria-selected="true" aria-controls="panel-styles" data-tab="styles">Styles</button>
+      <button id="tab-fonts" type="button" role="tab" aria-selected="false" aria-controls="panel-fonts" data-tab="fonts" tabindex="-1">Fonts</button>
+      <button id="tab-size" type="button" role="tab" aria-selected="false" aria-controls="panel-size" data-tab="size" tabindex="-1">Size</button>
+    </div>
     <div class="sheet-body">
-      <div id="styleGroups"></div>
-      <h3>Font</h3>
-      <div id="fontGroups"></div>
-      <h3>Size</h3>
-      <div class="chips" id="sizeChips"></div>
-      <h3>Spotify</h3>
-      <button id="btnSignOut" class="signout" type="button">Sign out of Spotify</button>
+      <section id="panel-styles" class="tab-panel" role="tabpanel" aria-labelledby="tab-styles">
+        <nav class="jumps-bar" aria-label="Style groups" id="styleJumps"></nav>
+        <div id="styleGroups"></div>
+      </section>
+      <section id="panel-fonts" class="tab-panel" role="tabpanel" aria-labelledby="tab-fonts" hidden>
+        <div class="font-reset" id="fontReset" hidden>
+          <p>Using <strong id="fontResetUsing"></strong> instead of this style's own font.</p>
+          <button id="btnFontReset" type="button" class="secondary">Use <span id="fontResetName"></span></button>
+        </div>
+        <nav class="jumps-bar" aria-label="Font groups" id="fontJumps"></nav>
+        <div id="fontGroups"></div>
+      </section>
+      <section id="panel-size" class="tab-panel" role="tabpanel" aria-labelledby="tab-size" hidden>
+        <h3 id="sizeTitle">Text size</h3>
+        <div class="size-pick" id="sizeChips" role="group" aria-labelledby="sizeTitle"></div>
+        <p class="hint">Changes every style. The current line always fits on screen.</p>
+        <div class="account">
+          <h3>Spotify account</h3>
+          <p class="hint">Your styles, fonts, size and favourites stay on this tablet.</p>
+          <button id="btnSignOut" class="signout" type="button">Sign out of Spotify</button>
+        </div>
+      </section>
     </div>
   </div>
 </div>
@@ -1127,6 +1241,6 @@
   </svg>
 </button>
 
-<script src="/lyrics/lyrical.js?v=5"></script>
+<script src="/lyrics/lyrical.js?v=6"></script>
 </body>
 </html>

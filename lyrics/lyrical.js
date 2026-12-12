@@ -2146,14 +2146,36 @@ function renderFavs(kind) {
   if (!favs[kind].length) return;
   const block = document.createElement('div');
   block.className = 'fav-block';
-  const h = document.createElement(kind === 'style' ? 'h3' : 'h4');
+  const h = document.createElement('h3');
+  h.className = 'grp'; h.id = 'grp-' + kind + '-fav';
   h.textContent = 'Favourites';
   const grid = document.createElement('div');
   grid.className = kind === 'style' ? 'tiles' : 'tiles fonts';
   for (const id of favs[kind]) grid.appendChild(kind === 'style' ? styleCard(id) : fontCard(id));
   block.append(h, grid);
   host.prepend(block);
+  renderJumps(kind);
 }
+/* The sticky row of group chips at the top of Styles and Fonts: Favourites (when there are any), then each
+   group with its count. A chip scrolls its group to the top of the list. */
+function renderJumps(kind) {
+  const bar = $(kind === 'style' ? 'styleJumps' : 'fontJumps');
+  const groups = kind === 'style'
+    ? GROUPS.map((g) => [g, Object.values(STYLES).filter((x) => x.group === g).length])
+    : FONT_GROUPS.map((g) => [g, Object.values(FONTS).filter((x) => x.group === g).length]);
+  const items = (favs[kind].length ? [['Favourites', favs[kind].length, 'fav']] : []).concat(groups.map(([g, n]) => [g, n, slug(g)]));
+  const row = document.createElement('div'); row.className = 'jumps-row';
+  bar.replaceChildren(row);
+  row.append(...items.map(([label, n, key]) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.dataset.jump = 'grp-' + kind + '-' + key;
+    b.append(label === 'Favourites' ? '★ Favourites' : label === 'Mono and retro' ? 'Mono' : label);
+    const c = document.createElement('span'); c.className = 'n'; c.textContent = n; b.append(c);
+    b.setAttribute('aria-label', label + ', ' + n);
+    return b;
+  }));
+}
+const slug = (g) => g.toLowerCase().replace(/[^a-z]+/g, '-');
 /* Selected marks and stars, on every copy of a card. */
 function markChooser() {
   document.querySelectorAll('#styleSheet [data-pick-style]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.pickStyle === currentStyle)));
@@ -2166,6 +2188,24 @@ function markChooser() {
     b.setAttribute('aria-pressed', String(on));
     b.setAttribute('aria-label', (on ? 'Remove ' : 'Add ') + b.dataset.name + (on ? ' from favourites' : ' to favourites'));
   });
+  // "Style's font" on the font card that belongs to the style in use
+  const own = STYLES[currentStyle].font;
+  document.querySelectorAll('#fontGroups [data-pick-font]').forEach((b) => {
+    b.querySelector('.own')?.remove();
+    if (b.dataset.pickFont === own) {
+      const t = document.createElement('span'); t.className = 'own'; t.textContent = 'Style\u2019s font';
+      b.append(t);   // a badge over the preview's top left corner; read out with the card's name
+    }
+  });
+  // One line in the header saying what is in use; and, when the font is not the style's own, a way back.
+  const sizeName = { 0.85: 'S', 1: 'M', 1.15: 'L', 1.3: 'XL' }[currentScale] || 'M';
+  const sum = $('styleSummary');
+  sum.replaceChildren();
+  const bit = (t) => { const e = document.createElement('b'); e.textContent = t; return e; };
+  sum.append(bit(STYLES[currentStyle].name), ' · ', FONTS[currentFont].name, ' · Size ', sizeName);
+  $('fontReset').hidden = currentFont === own;
+  $('fontResetUsing').textContent = FONTS[currentFont].name;
+  $('fontResetName').textContent = FONTS[own].name;
 }
 /* Star or un-star. Only stars: never chooses the card or changes the lyrics. The card tapped stays where
    it is on screen while the Favourites row above it appears, grows, shrinks or goes. */
@@ -2175,7 +2215,7 @@ function toggleFav(star, fromKeyboard) {
   const at = list.indexOf(id);
   if (at >= 0) list.splice(at, 1); else list.push(id);
   store.set(kind === 'style' ? KEY.favStyles : KEY.favFonts, JSON.stringify(list));
-  const body = document.querySelector('.sheet-body');
+  const body = document.querySelector('#styleSheet .sheet-body');
   const before = star.getBoundingClientRect().top;
   renderFavs(kind);
   markChooser();
@@ -2192,29 +2232,63 @@ function buildChooser() {
   for (const group of GROUPS) {
     const ids = Object.keys(STYLES).filter((id) => STYLES[id].group === group);
     if (!ids.length) continue;
-    const h = document.createElement('h3');
-    h.textContent = group;
+    groups.append(groupHeading('style', group, ids.length));
     const grid = document.createElement('div');
     grid.className = 'tiles';
     for (const id of ids) grid.appendChild(styleCard(id));
-    groups.append(h, grid);
+    groups.append(grid);
   }
   for (const group of FONT_GROUPS) {
-    const h = document.createElement('h4');
-    h.textContent = group;
+    const keys = Object.keys(FONTS).filter((k) => FONTS[k].group === group);
     const grid = document.createElement('div');
     grid.className = 'tiles fonts';
-    for (const [key, f] of Object.entries(FONTS)) if (f.group === group) grid.appendChild(fontCard(key));
-    $('fontGroups').append(h, grid);
+    for (const key of keys) grid.appendChild(fontCard(key));
+    $('fontGroups').append(groupHeading('font', group, keys.length), grid);
   }
-  renderFavs('style');
-  renderFavs('font');
-  [['S', 0.85], ['M', 1], ['L', 1.15], ['XL', 1.3]].forEach(([label, v]) => {
+  renderFavs('style'); renderJumps('style');
+  renderFavs('font'); renderJumps('font');
+  [['S', 'Small', 0.85], ['M', 'Medium', 1], ['L', 'Large', 1.15], ['XL', 'Extra large', 1.3]].forEach(([label, long, v]) => {
     const b = document.createElement('button');
-    b.type = 'button'; b.dataset.pickScale = String(v); b.textContent = label;
+    b.type = 'button'; b.dataset.pickScale = String(v); b.setAttribute('aria-label', long);
+    const aa = document.createElement('span'); aa.className = 'aa'; aa.textContent = 'Aa'; aa.style.fontSize = Math.round(20 * v) + 'px';
+    aa.setAttribute('aria-hidden', 'true');
+    const l = document.createElement('span'); l.className = 'lbl'; l.textContent = label; l.setAttribute('aria-hidden', 'true');
+    b.append(aa, l);
     $('sizeChips').appendChild(b);
   });
 }
+function groupHeading(kind, group, n) {
+  const h = document.createElement('h3');
+  h.className = 'grp'; h.id = 'grp-' + kind + '-' + slug(group);
+  h.append(group);
+  const c = document.createElement('span'); c.className = 'n'; c.textContent = String(n);
+  c.setAttribute('aria-hidden', 'true');
+  h.append(c);
+  return h;
+}
+/* Tabs: Styles, Fonts, Size. Arrow keys move between them (one tab stop); each keeps its own scroll. */
+const TABS = ['styles', 'fonts', 'size'];
+let chooserTab = 'styles';
+const tabScroll = {};
+function showChooserTab(name, focus = false) {
+  const body = document.querySelector('#styleSheet .sheet-body');
+  tabScroll[chooserTab] = body.scrollTop;
+  chooserTab = name;
+  for (const t of TABS) {
+    const tab = $('tab-' + t), on = t === name;
+    tab.setAttribute('aria-selected', String(on)); tab.tabIndex = on ? 0 : -1;
+    $('panel-' + t).hidden = !on;
+  }
+  body.scrollTop = tabScroll[name] || 0;
+  if (focus) $('tab-' + name).focus();
+}
+document.querySelector('#styleSheet .tabs').addEventListener('keydown', (e) => {
+  const i = TABS.indexOf(chooserTab);
+  const to = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: TABS.length - 1 }[e.key];
+  if (to === undefined) return;
+  e.preventDefault();
+  showChooserTab(TABS[(to + TABS.length) % TABS.length], true);
+});
 /* The lyrics area changed size (rotation, window resize, Style panel opened or closed): fit again,
    once per frame however many times this is called. */
 let relayoutFrame = 0;
@@ -2234,8 +2308,12 @@ function openChooser() {
   root.classList.add('show-cursor', 'panel-open');
   syncShape(); invalidate(); render();
   $('btnStyle').setAttribute('aria-expanded', 'true');
-  const selected = document.querySelector('#styleSheet [data-pick-style][aria-pressed="true"]');
-  if (selected) selected.scrollIntoView({ block: 'nearest' });
+  if (chooserTab !== 'size') {
+    const sel = chooserTab === 'styles' ? '#styleGroups > .tiles [data-pick-style][aria-pressed="true"]' : '#fontGroups > .tiles [data-pick-font][aria-pressed="true"]';
+    const selected = document.querySelector(sel);
+    // keep it clear of the sticky group chips
+    if (selected) { selected.style.scrollMarginTop = '76px'; selected.scrollIntoView({ block: 'nearest' }); }
+  }
   $('btnStyleDone').focus({ preventScroll: true });
 }
 function closeChooser() {
@@ -2254,6 +2332,16 @@ $('styleSheet').addEventListener('click', (e) => {
   const b = e.target.closest('button');
   if (!b) return;
   if (b.dataset.fav) { toggleFav(b, e.detail === 0); return; }   // detail 0: Enter or Space, not a tap
+  if (b.dataset.tab) { showChooserTab(b.dataset.tab); return; }
+  if (b.dataset.jump) {
+    const h = $(b.dataset.jump);
+    if (h) h.scrollIntoView({ block: 'start', behavior: reducedMotion.matches ? 'auto' : 'smooth' });
+    return;
+  }
+  if (b.id === 'btnFontReset') {
+    currentFont = STYLES[currentStyle].font; store.set(KEY.font, currentFont);
+    applyStyle(); return;
+  }
   if (b.dataset.pickStyle) {
     // A style resets the font to its own; Size stays as chosen.
     currentStyle = b.dataset.pickStyle; currentFont = STYLES[currentStyle].font;

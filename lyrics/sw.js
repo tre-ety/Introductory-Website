@@ -1,7 +1,7 @@
 // Service worker for the lyrics screen. It only keeps the page itself (page, script, manifest, icon) available
 // offline so the installed app opens instantly; Spotify and LRCLIB requests always go to the network.
-const CACHE = 'lyrics-shell-v6';
-const SHELL = ['/lyrics/', '/lyrics/lyrical.js?v=5', '/lyrics/manifest.webmanifest', '/lyrics/icon-192.png'];
+const CACHE = 'lyrics-shell-v7';
+const SHELL = ['/lyrics/', '/lyrics/lyrical.js?v=6', '/lyrics/manifest.webmanifest', '/lyrics/icon-192.png'];
 // On weak Wi-Fi, wait this long for the network before opening the copy saved last time.
 const NETWORK_WAIT_MS = 4000;
 
