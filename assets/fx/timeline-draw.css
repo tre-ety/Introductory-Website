@@ -1,0 +1,38 @@
+/* Scroll-drawn timeline (Experience). A line in the gap between the dates and the roles fills in teal as the
+   reader scrolls, and each role's dot fills when the line reaches it. Purely decorative: the script adds
+   .tl-on, so without it the page looks exactly as before. Reduced motion shows the finished line. */
+.tl-on .group { position: relative; }
+.tl-track, .tl-dot { position: absolute; pointer-events: none; }
+.tl-track {
+  left: 180px; width: 2px; margin-left: -1px; border-radius: 2px;
+  background: var(--line);
+  overflow: hidden;
+}
+.tl-fill {
+  display: block; width: 100%; height: 100%;
+  background: var(--lead-ink);
+  transform-origin: 50% 0;
+  transform: scaleY(var(--tl-p, 0));
+  will-change: transform;
+}
+.tl-dot {
+  left: 180px; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px;
+  border-radius: 50%;
+  background: var(--bg);
+  box-shadow: inset 0 0 0 2px var(--line-2);
+  transition: background-color .35s cubic-bezier(.2,.7,.2,1), box-shadow .35s cubic-bezier(.2,.7,.2,1), transform .35s cubic-bezier(.2,.7,.2,1);
+}
+.tl-dot.is-reached { background: var(--lead-ink); box-shadow: inset 0 0 0 2px var(--lead-ink), 0 0 0 4px var(--bg); transform: scale(1.1); }
+
+@media (max-width: 820px) {
+  .tl-track, .tl-dot { left: 5px; }
+  .tl-on .entry { padding-left: 24px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tl-fill { transform: none; }
+  .tl-dot { background: var(--lead-ink); box-shadow: inset 0 0 0 2px var(--lead-ink), 0 0 0 4px var(--bg); transform: none; }
+}
+@media print {
+  .tl-track, .tl-dot { display: none; }
+  .tl-on .entry { padding-left: 0; }
+}
