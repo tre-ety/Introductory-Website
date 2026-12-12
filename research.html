@@ -50,12 +50,12 @@
   .facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-block: 1px solid var(--line-2); margin-top: 8px; }
   .facts > div { padding: 20px 18px 20px 0; }
   .facts > div + div { padding-left: 18px; border-left: 1px solid var(--line); }
-  .facts strong { display: block; font-size: clamp(30px, 3.4vw, 44px); font-weight: 800; letter-spacing: -.035em; line-height: 1; font-variation-settings: "wdth" 84; }
+  .facts strong { display: block; font-size: clamp(30px, 3.4vw, 44px); font-weight: 440; letter-spacing: -.035em; line-height: 1; }
   .facts span { display: block; margin-top: 8px; font-size: var(--t-sm); line-height: 1.45; color: var(--muted); }
   /* Citation pill: dark, with a copy button */
   .cite {
     display: flex; gap: 18px; align-items: flex-start; justify-content: space-between;
-    padding: 20px 22px; border-radius: 16px; background: #0D0B0A; color: #F0EBE3;
+    padding: 20px 22px; border-radius: var(--radius-card); background: #0D0B0A; color: #F0EBE3;
   }
   .cite p { font-size: var(--t-sm); line-height: 1.6; color: rgba(240,235,227,.88); }
   .cite .copy-btn { border-color: rgba(240,235,227,.4); color: #F0EBE3; }
