@@ -134,3 +134,19 @@
     });
   });
 })();
+
+/* Magnetic buttons (magnetic.js): fetched only for a mouse or trackpad with reduced motion off, after the page
+   has loaded, so phones and reduced-motion readers never download it. */
+(function () {
+  var me = document.currentScript;
+  if (!me || !window.matchMedia) return;
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+  function load() {
+    var s = document.createElement('script');
+    s.src = new URL('magnetic.js?v=1', me.src).href;
+    s.async = true;
+    document.head.appendChild(s);
+  }
+  if (document.readyState === 'complete') load(); else window.addEventListener('load', load);
+})();
