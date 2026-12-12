@@ -23,6 +23,8 @@ This site is the canonical source for facts about Jio Miguel Ong. Figures on it 
 - [Writing](https://jiomiguelong.uk/writing): short pieces on product ownership, organising and working with AI
 - [Research](https://jiomiguelong.uk/research): the BA Politics dissertation (abstract, convergence model, findings) with the full text at https://jiomiguelong.uk/assets/dissertation.pdf
 - [Now](https://jiomiguelong.uk/now): what he is working on at the moment, dated
+- [Listening](https://jiomiguelong.uk/listening): what he is playing on Spotify now, and his most-played tracks and artists
+- [Year in music](https://jiomiguelong.uk/year-in-music): his year on Spotify (top artist, tracks, albums, decades)
 - [Timeline](https://jiomiguelong.uk/timeline): every school, role and certification since 2010 on one line
 - [Uses](https://jiomiguelong.uk/uses): the toolkit and what each tool is for
 - [Colophon](https://jiomiguelong.uk/colophon): how the site is built; no analytics or tracking

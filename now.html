@@ -17,6 +17,7 @@
 <link rel="canonical" href="https://jiomiguelong.uk/now">
 <link rel="preload" href="/assets/fonts/bricolage-grotesque-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="shared.css">
+<link rel="stylesheet" href="music.css">
 <style>
   .now { padding-bottom: 120px; }
   .now > * { max-width: 70ch; }
@@ -27,6 +28,8 @@
   .now-item dd { font-size: var(--t-md); line-height: 1.65; color: var(--ink-2); }
   .now-item dd a { color: var(--ink); border-bottom: 1px solid var(--line-2); transition: border-color .18s; }
   .now-item dd a:hover { border-color: var(--ink); }
+  .now-item dd .np a { border-bottom: 0; }
+  .now-music-more { margin-top: 12px; font-size: var(--t-sm); color: var(--muted); }
   .now-note { margin-top: 28px; font-size: var(--t-sm); color: var(--muted); line-height: 1.6; }
   .now-note a { color: var(--ink); border-bottom: 1px solid var(--line-2); }
   @media (max-width: 820px) {
@@ -91,6 +94,10 @@
         <dt>Shooting</dt>
         <dd>Wildlife on a Nikon Z50 with the 16–50mm kit lens, across London's parks and zoos. The latest are in <a href="/photography">the gallery</a>.</dd>
       </div>
+      <div class="now-item" data-music-optional>
+        <dt>Listening to</dt>
+        <dd><div data-now-playing><p class="music-status">Checking Spotify…</p></div><p class="now-music-more">Live from my Spotify. <a href="/listening">What I've had on repeat</a> and <a href="/year-in-music">my year in music</a>.</p></dd>
+      </div>
       <div class="now-item">
         <dt>Open to</dt>
         <dd>Conversations about product and strategy roles, campaigns and communications, and anything to do with Philippine politics and disinformation. <a href="mailto:jiomiguelong@outlook.com">Email</a> is fastest.</dd>
@@ -148,5 +155,6 @@
 </footer>
 
 <script src="shared.js" defer></script>
+<script src="music.js" defer></script>
 </body>
 </html>
