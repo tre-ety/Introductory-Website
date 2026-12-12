@@ -15,7 +15,7 @@
        (on the gallery) minus the tile's own offset, so one circle of light spans several tiles. */
     '#gallery .photo::after { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;' +
     '  background: radial-gradient(circle var(--spot-r, 340px) at calc(var(--spot-x, -999px) - var(--tile-x, 0px)) calc(var(--spot-y, -999px) - var(--tile-y, 0px)),' +
-    '    rgba(13,11,10,0) 0, rgba(13,11,10,0) 30%, rgba(13,11,10,.3) 68%, rgba(13,11,10,.56) 100%);' +
+    '    rgba(13,11,10,0) 0, rgba(13,11,10,0) 45%, rgba(13,11,10,.08) 72%, rgba(13,11,10,.18) 100%);   /* softer since the 12 Dec audit (was .3/.56) */' +
     '  opacity: 0; transition: opacity .35s cubic-bezier(.2,.7,.2,1); }' +
     '#gallery.is-lit .photo::after { opacity: 1; }' +
     '#gallery .photo-cap { z-index: 2; }' +

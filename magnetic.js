@@ -12,8 +12,9 @@
   /* [selector, pull (share of the pointer's offset from the centre), cap in px]. Inline text links are left
      alone so that reading stays steady. */
   var KINDS = [
-    ['.btn, .copy-btn', 0.22, 6],
-    ['.nav-link, .nav-brand, a.chip, button.chip', 0.18, 3]
+    /* Design audit, 12 Dec: only the closing email buttons lean, and gently. On the hero the speck ring is the
+       pointer effect, and nav links, chips and copy buttons moving in turn made the site feel busy. */
+    ['.cta-band .btn-lead, .contact .btn-lead', 0.12, 3]
   ];
   var SELECTOR = KINDS.map(function (k) { return k[0]; }).join(', ');
 

@@ -175,7 +175,8 @@
     b.setAttribute('aria-haspopup', 'dialog');
     b.setAttribute('aria-keyshortcuts', mac ? 'Meta+K' : 'Control+K');
     b.innerHTML = '<svg viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="8.5" cy="8.5" r="5.5"/><path d="m13 13 4 4"/></svg>' +
-      '<span class="nav-search-label" aria-hidden="true">Search</span><kbd aria-hidden="true">' + (mac ? '⌘K' : 'Ctrl K') + '</kbd>';
+      '<span class="nav-search-label" aria-hidden="true">Search</span>';
+    b.title = 'Search (' + (mac ? '⌘K' : 'Ctrl+K') + ')';   /* the shortcut is in the tooltip, not printed in the bar */
     b.addEventListener('click', open);
     b.addEventListener('pointerenter', load, { once: true });
     b.addEventListener('focus', load, { once: true });

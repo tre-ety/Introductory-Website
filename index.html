@@ -725,7 +725,7 @@
     /* The burst: specks within reach of the click get an outward kick (stronger near the centre, a little
        scattered), so the ring blows apart and reforms. Clicks on links, buttons and form fields, drags,
        text selection and very fast repeat clicks are ignored; nothing happens while motion is paused. */
-    var downAt = null, lastBurst = 0, HOT = 'a, button, input, select, textarea, label, summary, video, [role="button"], [tabindex], [contenteditable]';
+    var downAt = null, lastBurst = 0, HOT = 'a, button, input, select, textarea, label, summary, video, [role="button"], [tabindex], [contenteditable], .reel, p, h1, h2, h3, li';
     function burst(x, y) {
       B.x = x; B.y = y;
       var reach = ROUT * 1.15;
@@ -744,6 +744,9 @@
       var at = downAt; downAt = null;
       if (!at || held || !e.isPrimary || Math.abs(e.clientX - at.x) + Math.abs(e.clientY - at.y) > 12) return;
       if (e.target && e.target.closest && e.target.closest(HOT)) return;
+      /* only in the hero, so a tap that stops a scroll further down never throws specks over body text */
+      var heroEl = document.querySelector('.hero');
+      if (!heroEl || e.clientY > heroEl.getBoundingClientRect().bottom) return;
       var sel = window.getSelection && window.getSelection();
       if (sel && !sel.isCollapsed) return;
       if (e.timeStamp - lastBurst < 300) return;
@@ -880,6 +883,5 @@
 })();
 </script>
 <script src="shared.js" defer></script>
-<script src="scramble.js" defer></script>
 </body>
 </html>
